@@ -1,0 +1,217 @@
+{
+  "version": "0.2.0",
+  "lessons": [
+    {
+      "id": "school_english_modals",
+      "categoryId": "english_in_use",
+      "topicId": "01-can-could-able-to",
+      "title": "01. Dominando Can, Could y Be Able To",
+      "description": "El Prof. Memo te explica cuándo usar cada modal sin caer en la trampa clásica del futuro.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "greeting",
+          "boardTitle": "CAN · COULD · BE ABLE TO",
+          "text": "¡Hola, mente brillante! Bienvenido a la Escuela de Memorix. Hoy vamos a desbloquear los verbos modales de capacidad en inglés sin aburrirnos ni un segundo."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "CAN + verbo base",
+          "text": "Empieza por lo fácil: usa CAN para habilidades en el presente, permiso o posibilidad. Siempre va seguido del verbo en forma base, ¡sin 'to' y sin '-s' en tercera persona! Ejemplo: She can speak English."
+        },
+        {
+          "id": 3,
+          "animation": "warning",
+          "boardTitle": "ERROR: I will can ❌",
+          "text": "¡ALERTA ROJA GRAMATICAL! Jamás digas 'I will can' ni 'I have could'. CAN no tiene futuro ni tiempos compuestos. Si dices eso, a un lingüista le da un microinfarto."
+        },
+        {
+          "id": 4,
+          "animation": "eureka",
+          "boardTitle": "WILL BE ABLE TO ✔",
+          "text": "¡Aquí entra nuestro salvador: BE ABLE TO! Como sí se conjuga en todos los tiempos, puedes decir 'I will be able to drive next year' o 'I have been able to finish'."
+        },
+        {
+          "id": 5,
+          "animation": "thinking",
+          "boardTitle": "COULD vs WAS ABLE TO",
+          "text": "Pregunta trampa de examen: en pasado, usa COULD para habilidades generales ('I could swim at six'), pero usa WAS/WERE ABLE TO o MANAGED TO para un logro concreto en una situación difícil."
+        },
+        {
+          "id": 6,
+          "animation": "celebrating",
+          "boardTitle": "¡LISTO PARA PRACTICAR!",
+          "text": "¡Brutal! Ya tienes el mapa mental completo. Ahora pásate por las Flashcards o reta a tu memoria en Cartas Boca Abajo para fijarlo al 100%."
+        }
+      ]
+    },
+    {
+      "id": "school_flutter_widgets",
+      "categoryId": "flutter",
+      "topicId": "01-introduccion-Flutter",
+      "title": "01. Cómo piensa Flutter (Todo es un Widget)",
+      "description": "Entiende el árbol de widgets, Stateless vs Stateful y por qué Flutter dibuja tan rápido.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "greeting",
+          "boardTitle": "FLUTTER & DART",
+          "text": "¡Qué pasa, dev! Saca el casco porque hoy entramos al motor de Flutter. Una sola base de código en Dart para móvil, web y escritorio."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "Todo es un Widget",
+          "text": "En Flutter literalmente todo es un widget: un texto, un botón, un padding, una columna e incluso el tema de tu app. Juntos forman un árbol declarativo: UI = f(estado)."
+        },
+        {
+          "id": 3,
+          "animation": "thinking",
+          "boardTitle": "Stateless vs Stateful",
+          "text": "¿Cuándo usar StatelessWidget y cuándo StatefulWidget? Si la pieza solo muestra datos que recibe por constructor, es Stateless. Si cambia con interacciones o animaciones internas, usa Stateful."
+        },
+        {
+          "id": 4,
+          "animation": "warning",
+          "boardTitle": "Ojo con rebuilds gigantes",
+          "text": "¡Cuidado! No llames a setState() en lo más alto de toda la pantalla si solo cambió un numerito. Divide en widgets pequeños y usa const siempre que puedas."
+        },
+        {
+          "id": 5,
+          "animation": "coffee",
+          "boardTitle": "Hot Reload ☕",
+          "text": "Consejo de supervivencia: aprovecha Hot Reload para iterar diseños en milisegundos, pero recuerda hacer Hot Restart cuando cambies inicializaciones globales o estados profundos."
+        },
+        {
+          "id": 6,
+          "animation": "celebrating",
+          "boardTitle": "MODO DEV ACTIVADO",
+          "text": "¡Genial! Con esto ya entiendes la filosofía central de Flutter. ¡Ahora a repasar Dart Essentials y Basic Widgets!"
+        }
+      ]
+    },
+    {
+      "id": "school_hack_leaks_opsec",
+      "categoryId": "hack_leaks",
+      "topicId": "01-proteccion-fuentes",
+      "title": "01. Protección de Fuentes y Terminal Segura",
+      "description": "Principios prácticos de OPSEC, metadatos y trabajo seguro con datasets en línea de comandos.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "greeting",
+          "boardTitle": "HACK LEAKS · OPSEC",
+          "text": "¡Bienvenido a la clase secreta! Hoy hablamos de proteger fuentes, adquirir datos sin comprometer la integridad y dominar la terminal."
+        },
+        {
+          "id": 2,
+          "animation": "warning",
+          "boardTitle": "METADATOS OCULTOS",
+          "text": "¡Ojo! Un documento o foto puede delatar a una fuente aunque cambies el nombre del archivo. Los metadatos EXIF, propiedades del PDF y marcas de impresora guardan rastros."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "HASHING & INTEGRIDAD",
+          "text": "Antes de analizar cualquier dataset, calcula su hash criptográfico (como SHA-256) y trabaja siempre sobre una copia de solo lectura para preservar la evidencia original."
+        },
+        {
+          "id": 4,
+          "animation": "eureka",
+          "boardTitle": "grep · awk · pipes",
+          "text": "¡La magia de la CLI! Combinar comandos con tuberías (|) permite filtrar millones de líneas en segundos sin congelar ningún editor gráfico."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "MISIÓN CUMPLIDA",
+          "text": "¡Excelente trabajo, agente! Repasa las tarjetas de Hack Leaks para memorizar cada comando y protocolo."
+        }
+      ]
+    },
+    {
+      "id": "school_java_modern",
+      "categoryId": "java_avanzado",
+      "topicId": "02-java-modern-features",
+      "title": "01. Java Moderno (17-21) sin Código Repetitivo",
+      "description": "Records, Sealed Classes, Pattern Matching y Virtual Threads explicados de forma directa.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "greeting",
+          "boardTitle": "JAVA 17 - 21",
+          "text": "¡Hola, arquitecto Java! Si todavía piensas que Java son 200 líneas de getters y setters, prepárate para actualizar tu cerebro."
+        },
+        {
+          "id": 2,
+          "animation": "eureka",
+          "boardTitle": "record User(String name) {}",
+          "text": "¡Boom! Con los Records defines clases inmutables de datos en UNA sola línea: el compilador genera constructor, equals, hashCode y toString automáticamente."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "Sealed + Pattern Matching",
+          "text": "Las Sealed Classes controlan exactamente qué clases pueden heredar de un tipo. Combinadas con Pattern Matching en switch, el compilador verifica que cubriste todos los casos."
+        },
+        {
+          "id": 4,
+          "animation": "coffee",
+          "boardTitle": "Virtual Threads (Java 21)",
+          "text": "Tómate un café tranquilo mientras los Virtual Threads manejan miles de peticiones concurrentes con un coste mínimo en memoria, sin complicar tu código bloqueante."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "NIVEL SENIOR +1",
+          "text": "¡Así se hace! Ahora pon a prueba tus reflejos con las tarjetas de Java Avanzado y JPA/Testing."
+        }
+      ]
+    },
+    {
+      "id": "school_linux_systemd",
+      "categoryId": "linux_systemd",
+      "topicId": "01-linux-systemd-boot-process-systemv-targets-services-dependencies",
+      "title": "01. El Viaje del Arranque en Linux y systemd",
+      "description": "Del botón de encendido a PID 1: firmware, GRUB, kernel, targets y systemctl.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "greeting",
+          "boardTitle": "LINUX · PID 1",
+          "text": "¡Saludos, sysadmin! ¿Alguna vez te preguntaste qué ocurre exactamente en esos segundos entre pulsar el botón de encendido y ver tu pantalla de login?"
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "UEFI -> GRUB -> Kernel -> systemd",
+          "text": "La cadena es clara: primero el firmware (BIOS/UEFI) lanza el gestor de arranque (GRUB), que carga el Kernel y el initramfs en memoria. Después, el Kernel arranca systemd como PID 1."
+        },
+        {
+          "id": 3,
+          "animation": "thinking",
+          "boardTitle": "Runlevels vs Targets",
+          "text": "Antes System V usaba runlevels numéricos secuenciales. Hoy systemd organiza el estado del sistema en 'targets' (como multi-user.target o graphical.target) y arranca servicios en paralelo."
+        },
+        {
+          "id": 4,
+          "animation": "warning",
+          "boardTitle": "start vs enable",
+          "text": "¡Clásico despiste de examen! 'systemctl start' arranca el servicio AHORA, pero tras reiniciar estará apagado. Para que arranque en cada boot necesitas 'systemctl enable' (o 'enable --now')."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "SYSADMIN READY",
+          "text": "¡Impecable! Ya dominas el arranque de Linux. Pasa a los minijuegos para memorizar las unidades y comandos de systemd."
+        }
+      ]
+    }
+  ]
+}

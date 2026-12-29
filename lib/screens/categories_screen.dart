@@ -271,24 +271,38 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           ),
                           itemBuilder: (context, index) {
                             final category = filtered[index];
-                            return _CategoryCard(
-                              category: category,
-                              completedTopicIds: store.profile.completedTopicIds,
-                              onTap: () {
-                                store.selectCategory(category.id);
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => CategoryDetailScreen(
-                                      store: store,
-                                      categoryId: category.id,
-                                      onEditTopic: (topic) {
-                                        Navigator.of(context).pop();
-                                        widget.onOpenEditor(topic);
-                                      },
-                                    ),
+                            return TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0.0, end: 1.0),
+                              duration: Duration(milliseconds: 260 + index * 70),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, value, child) {
+                                return Opacity(
+                                  opacity: value,
+                                  child: Transform.translate(
+                                    offset: Offset(0, (1 - value) * 18),
+                                    child: child,
                                   ),
                                 );
                               },
+                              child: _CategoryCard(
+                                category: category,
+                                completedTopicIds: store.profile.completedTopicIds,
+                                onTap: () {
+                                  store.selectCategory(category.id);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => CategoryDetailScreen(
+                                        store: store,
+                                        categoryId: category.id,
+                                        onEditTopic: (topic) {
+                                          Navigator.of(context).pop();
+                                          widget.onOpenEditor(topic);
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             );
                           },
                         );
@@ -347,7 +361,7 @@ class _HeroHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: const Text(
-                  'MEMORIX · v0.1.0',
+                  'MEMORIX · v0.2.0',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 11,
@@ -430,9 +444,9 @@ class _HeroHeader extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.add_box_outlined, size: 18),
+                icon: const Icon(Icons.edit_note_rounded, size: 18),
                 label: const Text(
-                  'Importar / Crear JSON',
+                  'Crear tarjetas',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),

@@ -6,8 +6,12 @@ import 'package:flutter/services.dart';
 import '../core/theme/app_theme.dart';
 import '../data/memorix_repository.dart';
 import '../models/flashcard.dart';
+import '../models/school_lesson.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import 'professor_classroom_screen.dart';
+
+enum EditorDomain { cards, school }
 
 class _EditableCardRow {
   _EditableCardRow({String concept = '', String definition = ''})
@@ -23,17 +27,39 @@ class _EditableCardRow {
   }
 }
 
+class _EditableDialogueRow {
+  _EditableDialogueRow({
+    this.animation = ProfessorAnimation.explaining,
+    String boardTitle = '',
+    String text = '',
+  })  : boardTitleCtrl = TextEditingController(text: boardTitle),
+        textCtrl = TextEditingController(text: text);
+
+  ProfessorAnimation animation;
+  final TextEditingController boardTitleCtrl;
+  final TextEditingController textCtrl;
+
+  void dispose() {
+    boardTitleCtrl.dispose();
+    textCtrl.dispose();
+  }
+}
+
 class JsonEditorScreen extends StatefulWidget {
   const JsonEditorScreen({
     super.key,
     required this.store,
+    this.initialDomain = EditorDomain.cards,
     this.initialTopic,
-    this.onConsumeInitialTopic,
+    this.initialLesson,
+    this.onConsumeInitialData,
   });
 
   final MemorixStore store;
+  final EditorDomain initialDomain;
   final StudyTopic? initialTopic;
-  final VoidCallback? onConsumeInitialTopic;
+  final SchoolLesson? initialLesson;
+  final VoidCallback? onConsumeInitialData;
 
   @override
   State<JsonEditorScreen> createState() => _JsonEditorScreenState();
@@ -41,39 +67,64 @@ class JsonEditorScreen extends StatefulWidget {
 
 class _JsonEditorScreenState extends State<JsonEditorScreen>
     with SingleTickerProviderStateMixin {
+  /// Tab 0 = Creador Visual (DEFAULT!), Tab 1 = Modo JSON (Importar / Código)
   late final TabController _tabController;
 
+  late EditorDomain _domain;
   String? _selectedCategoryId;
+
+  // --- CARDS STATE ---
   String? _editingTopicId;
-
-  // Tab 1: Raw JSON Import / Code Editor
-  final TextEditingController _rawJsonCtrl = TextEditingController();
-  final TextEditingController _importTitleOverrideCtrl = TextEditingController();
-  TopicParseResult? _liveParseResult;
-
-  // Tab 2: Visual JSON Builder
   final TextEditingController _visualTitleCtrl = TextEditingController();
   final TextEditingController _visualCourseCtrl = TextEditingController();
   final TextEditingController _visualSectionCtrl = TextEditingController();
   final TextEditingController _visualDescriptionCtrl = TextEditingController();
   final List<_EditableCardRow> _visualCards = [];
 
+  final TextEditingController _rawCardJsonCtrl = TextEditingController();
+  final TextEditingController _importCardTitleOverrideCtrl =
+      TextEditingController();
+  TopicParseResult? _liveCardParseResult;
+
+  // --- SCHOOL LESSON STATE ---
+  String? _editingLessonId;
+  final TextEditingController _schoolTitleCtrl = TextEditingController();
+  final TextEditingController _schoolDescCtrl = TextEditingController();
+  final TextEditingController _schoolProfNameCtrl =
+      TextEditingController(text: 'Prof. Memo');
+  final List<_EditableDialogueRow> _visualDialogues = [];
+
+  final TextEditingController _rawSchoolJsonCtrl = TextEditingController();
+  final TextEditingController _importSchoolTitleOverrideCtrl =
+      TextEditingController();
+  SchoolLessonParseResult? _liveSchoolParseResult;
+
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _domain = widget.initialDomain;
+    _tabController = TabController(length: 2, vsync: this, initialIndex: 0);
     _selectedCategoryId = widget.store.selectedCategory?.id ??
         (widget.store.categories.isNotEmpty
             ? widget.store.categories.first.id
             : null);
 
+    _resetVisualCardBuilder();
+    _rawCardJsonCtrl.text = MemorixRepository.sampleJsonTemplate();
+    _validateRawCardJson();
+
+    _resetVisualSchoolBuilder();
+    _rawSchoolJsonCtrl.text = MemorixRepository.sampleSchoolLessonJsonTemplate();
+    _validateRawSchoolJson();
+
     if (widget.initialTopic != null) {
+      _domain = EditorDomain.cards;
       _loadTopicIntoEditors(widget.initialTopic!);
-      widget.onConsumeInitialTopic?.call();
-    } else {
-      _resetVisualBuilder();
-      _rawJsonCtrl.text = MemorixRepository.sampleJsonTemplate();
-      _validateRawJson();
+      widget.onConsumeInitialData?.call();
+    } else if (widget.initialLesson != null) {
+      _domain = EditorDomain.school;
+      _loadLessonIntoEditors(widget.initialLesson!);
+      widget.onConsumeInitialData?.call();
     }
   }
 
@@ -82,16 +133,24 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     super.didUpdateWidget(oldWidget);
     if (widget.initialTopic != null &&
         widget.initialTopic != oldWidget.initialTopic) {
+      _domain = EditorDomain.cards;
       _loadTopicIntoEditors(widget.initialTopic!);
-      widget.onConsumeInitialTopic?.call();
+      _tabController.animateTo(0);
+      widget.onConsumeInitialData?.call();
+    } else if (widget.initialLesson != null &&
+        widget.initialLesson != oldWidget.initialLesson) {
+      _domain = EditorDomain.school;
+      _loadLessonIntoEditors(widget.initialLesson!);
+      _tabController.animateTo(0);
+      widget.onConsumeInitialData?.call();
+    } else if (widget.initialDomain != oldWidget.initialDomain) {
+      setState(() => _domain = widget.initialDomain);
     }
   }
 
   @override
   void dispose() {
     _tabController.dispose();
-    _rawJsonCtrl.dispose();
-    _importTitleOverrideCtrl.dispose();
     _visualTitleCtrl.dispose();
     _visualCourseCtrl.dispose();
     _visualSectionCtrl.dispose();
@@ -99,15 +158,28 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     for (final row in _visualCards) {
       row.dispose();
     }
+    _rawCardJsonCtrl.dispose();
+    _importCardTitleOverrideCtrl.dispose();
+
+    _schoolTitleCtrl.dispose();
+    _schoolDescCtrl.dispose();
+    _schoolProfNameCtrl.dispose();
+    for (final row in _visualDialogues) {
+      row.dispose();
+    }
+    _rawSchoolJsonCtrl.dispose();
+    _importSchoolTitleOverrideCtrl.dispose();
     super.dispose();
   }
+
+  // ==================== CARDS HELPERS ====================
 
   void _loadTopicIntoEditors(StudyTopic topic) {
     _editingTopicId = topic.isCustom ? topic.id : null;
     _selectedCategoryId = topic.categoryId;
-    _importTitleOverrideCtrl.text = topic.title;
-    _rawJsonCtrl.text = topic.toPrettyPortableJson();
-    _validateRawJson();
+    _importCardTitleOverrideCtrl.text = topic.title;
+    _rawCardJsonCtrl.text = topic.toPrettyPortableJson();
+    _validateRawCardJson();
 
     _visualTitleCtrl.text = topic.title;
     _visualCourseCtrl.text = topic.metadata.course;
@@ -128,7 +200,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
-  void _resetVisualBuilder() {
+  void _resetVisualCardBuilder() {
     _editingTopicId = null;
     _visualTitleCtrl.clear();
     _visualCourseCtrl.clear();
@@ -143,98 +215,17 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       ..add(_EditableCardRow());
   }
 
-  void _validateRawJson() {
+  void _validateRawCardJson() {
     final catId = _selectedCategoryId ?? 'general';
     final result = MemorixRepository.parsePortableTopicJson(
-      _rawJsonCtrl.text,
+      _rawCardJsonCtrl.text,
       categoryId: catId,
       customId: _editingTopicId,
-      titleOverride: _importTitleOverrideCtrl.text.trim().isEmpty
+      titleOverride: _importCardTitleOverrideCtrl.text.trim().isEmpty
           ? null
-          : _importTitleOverrideCtrl.text.trim(),
+          : _importCardTitleOverrideCtrl.text.trim(),
     );
-    setState(() {
-      _liveParseResult = result;
-    });
-  }
-
-  Future<void> _pickJsonFile() async {
-    try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-      );
-      if (file == null) return;
-      final bytes = await file.readAsBytes();
-      final content = utf8.decode(bytes);
-      setState(() {
-        _rawJsonCtrl.text = content;
-        if (_importTitleOverrideCtrl.text.trim().isEmpty) {
-          _importTitleOverrideCtrl.text =
-              file.name.replaceAll(RegExp(r'\.json$', caseSensitive: false), '');
-        }
-      });
-      _validateRawJson();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Archivo "${file.name}" cargado en el editor.')),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al abrir archivo: $e')),
-        );
-      }
-    }
-  }
-
-  void _formatRawJson() {
-    try {
-      final decoded = jsonDecode(_rawJsonCtrl.text);
-      const encoder = JsonEncoder.withIndent('  ');
-      setState(() {
-        _rawJsonCtrl.text = encoder.convert(decoded);
-      });
-      _validateRawJson();
-    } catch (_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Corrige primero los errores de sintaxis JSON.'),
-        ),
-      );
-    }
-  }
-
-  Future<void> _saveFromRawJson() async {
-    if (_selectedCategoryId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Selecciona primero una temática.')),
-      );
-      return;
-    }
-    _validateRawJson();
-    final parsed = _liveParseResult;
-    if (parsed == null || !parsed.isValid || parsed.topic == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(parsed?.error ?? 'Revisa el formato del JSON.'),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-      return;
-    }
-
-    await widget.store.saveCustomTopic(parsed.topic!);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Temario "${parsed.topic!.title}" guardado (${parsed.topic!.cards.length} tarjetas).',
-          ),
-        ),
-      );
-    }
+    setState(() => _liveCardParseResult = result);
   }
 
   StudyTopic? _buildTopicFromVisual() {
@@ -283,84 +274,13 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
-  void _previewGeneratedJson() {
+  Future<void> _saveCardsFromVisual() async {
     final topic = _buildTopicFromVisual();
     if (topic == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Completa al menos 1 tarjeta con Concepto y Definición para generar el JSON.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    final pretty = topic.toPrettyPortableJson();
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('JSON generado'),
-        content: SizedBox(
-          width: 620,
-          height: 380,
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SingleChildScrollView(
-              child: SelectableText(
-                pretty,
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  color: Color(0xFFE2E8F0),
-                ),
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: pretty));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('JSON copiado al portapapeles.')),
-              );
-            },
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copiar JSON'),
-          ),
-          TextButton(
-            onPressed: () {
-              setState(() {
-                _rawJsonCtrl.text = pretty;
-                _importTitleOverrideCtrl.text = topic.title;
-              });
-              _validateRawJson();
-              Navigator.pop(ctx);
-              _tabController.animateTo(0);
-            },
-            child: const Text('Abrir en código'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cerrar'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _saveFromVisualBuilder() async {
-    final topic = _buildTopicFromVisual();
-    if (topic == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Asegúrate de seleccionar una temática y completar Concepto y Definición en tus tarjetas.',
+            'Completa al menos 1 tarjeta con Concepto y Definición para guardar.',
           ),
           backgroundColor: Colors.redAccent,
         ),
@@ -370,10 +290,10 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
     await widget.store.saveCustomTopic(topic);
     setState(() {
-      _rawJsonCtrl.text = topic.toPrettyPortableJson();
-      _importTitleOverrideCtrl.text = topic.title;
+      _rawCardJsonCtrl.text = topic.toPrettyPortableJson();
+      _importCardTitleOverrideCtrl.text = topic.title;
     });
-    _validateRawJson();
+    _validateRawCardJson();
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -386,12 +306,337 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
+  Future<void> _saveCardsFromRawJson() async {
+    if (_selectedCategoryId == null) return;
+    _validateRawCardJson();
+    final parsed = _liveCardParseResult;
+    if (parsed == null || !parsed.isValid || parsed.topic == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(parsed?.error ?? 'Revisa el formato del JSON.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    await widget.store.saveCustomTopic(parsed.topic!);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Temario "${parsed.topic!.title}" guardado (${parsed.topic!.cards.length} tarjetas).',
+          ),
+        ),
+      );
+    }
+  }
+
+  // ==================== SCHOOL HELPERS ====================
+
+  void _loadLessonIntoEditors(SchoolLesson lesson) {
+    _editingLessonId = lesson.isCustom ? lesson.id : null;
+    _selectedCategoryId = lesson.categoryId;
+    _schoolTitleCtrl.text = lesson.title;
+    _schoolDescCtrl.text = lesson.description;
+    _schoolProfNameCtrl.text = lesson.professorName;
+
+    for (final row in _visualDialogues) {
+      row.dispose();
+    }
+    _visualDialogues.clear();
+    for (final d in lesson.dialogues) {
+      _visualDialogues.add(
+        _EditableDialogueRow(
+          animation: d.animation,
+          boardTitle: d.boardTitle,
+          text: d.text,
+        ),
+      );
+    }
+    if (_visualDialogues.isEmpty) {
+      _visualDialogues.add(
+        _EditableDialogueRow(animation: ProfessorAnimation.greeting),
+      );
+    }
+
+    _importSchoolTitleOverrideCtrl.text = lesson.title;
+    _rawSchoolJsonCtrl.text = lesson.toPrettyPortableJson();
+    _validateRawSchoolJson();
+  }
+
+  void _resetVisualSchoolBuilder() {
+    _editingLessonId = null;
+    _schoolTitleCtrl.clear();
+    _schoolDescCtrl.clear();
+    _schoolProfNameCtrl.text = 'Prof. Memo';
+    for (final row in _visualDialogues) {
+      row.dispose();
+    }
+    _visualDialogues
+      ..clear()
+      ..add(
+        _EditableDialogueRow(
+          animation: ProfessorAnimation.greeting,
+          boardTitle: 'BIENVENIDOS',
+          text: '',
+        ),
+      )
+      ..add(
+        _EditableDialogueRow(
+          animation: ProfessorAnimation.explaining,
+          boardTitle: 'IDEA CLAVE',
+          text: '',
+        ),
+      );
+  }
+
+  void _validateRawSchoolJson() {
+    final catId = _selectedCategoryId ?? 'general';
+    final result = MemorixRepository.parsePortableSchoolLessonJson(
+      _rawSchoolJsonCtrl.text,
+      categoryId: catId,
+      customId: _editingLessonId,
+      titleOverride: _importSchoolTitleOverrideCtrl.text.trim().isEmpty
+          ? null
+          : _importSchoolTitleOverrideCtrl.text.trim(),
+    );
+    setState(() => _liveSchoolParseResult = result);
+  }
+
+  SchoolLesson? _buildLessonFromVisual() {
+    final catId = _selectedCategoryId;
+    if (catId == null) return null;
+
+    final dialogues = <ProfessorDialogue>[];
+    for (var i = 0; i < _visualDialogues.length; i++) {
+      final row = _visualDialogues[i];
+      final txt = row.textCtrl.text.trim();
+      if (txt.isEmpty) continue;
+      dialogues.add(
+        ProfessorDialogue(
+          id: '${dialogues.length + 1}',
+          animation: row.animation,
+          boardTitle: row.boardTitleCtrl.text.trim(),
+          text: txt,
+        ),
+      );
+    }
+    if (dialogues.isEmpty) return null;
+
+    final title = _schoolTitleCtrl.text.trim().isEmpty
+        ? 'Nueva clase del profesor'
+        : _schoolTitleCtrl.text.trim();
+    final prof = _schoolProfNameCtrl.text.trim().isEmpty
+        ? 'Prof. Memo'
+        : _schoolProfNameCtrl.text.trim();
+
+    return SchoolLesson(
+      id: _editingLessonId ?? 'school_${DateTime.now().millisecondsSinceEpoch}',
+      categoryId: catId,
+      title: title,
+      description: _schoolDescCtrl.text.trim(),
+      professorName: prof,
+      dialogues: dialogues,
+      isCustom: true,
+    );
+  }
+
+  Future<void> _saveSchoolFromVisual({bool openPreview = false}) async {
+    final lesson = _buildLessonFromVisual();
+    if (lesson == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Escribe al menos 1 diálogo del profesor para guardar la clase.',
+          ),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    await widget.store.saveCustomSchoolLesson(lesson);
+    setState(() {
+      _rawSchoolJsonCtrl.text = lesson.toPrettyPortableJson();
+      _importSchoolTitleOverrideCtrl.text = lesson.title;
+    });
+    _validateRawSchoolJson();
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Clase "${lesson.title}" guardada con ${lesson.dialogues.length} diálogos.',
+        ),
+      ),
+    );
+
+    if (openPreview) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ProfessorClassroomScreen(
+            store: widget.store,
+            lesson: lesson,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _saveSchoolFromRawJson() async {
+    if (_selectedCategoryId == null) return;
+    _validateRawSchoolJson();
+    final parsed = _liveSchoolParseResult;
+    if (parsed == null || !parsed.isValid || parsed.lesson == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(parsed?.error ?? 'Revisa el JSON de la clase.'),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    await widget.store.saveCustomSchoolLesson(parsed.lesson!);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Clase "${parsed.lesson!.title}" guardada (${parsed.lesson!.dialogues.length} diálogos).',
+          ),
+        ),
+      );
+    }
+  }
+
+  // ==================== SHARED FILE & JSON PREVIEW ====================
+
+  Future<void> _pickJsonFile({required bool forSchool}) async {
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      final content = utf8.decode(bytes);
+      final cleanName =
+          file.name.replaceAll(RegExp(r'\.json$', caseSensitive: false), '');
+
+      setState(() {
+        if (forSchool) {
+          _rawSchoolJsonCtrl.text = content;
+          if (_importSchoolTitleOverrideCtrl.text.trim().isEmpty) {
+            _importSchoolTitleOverrideCtrl.text = cleanName;
+          }
+        } else {
+          _rawCardJsonCtrl.text = content;
+          if (_importCardTitleOverrideCtrl.text.trim().isEmpty) {
+            _importCardTitleOverrideCtrl.text = cleanName;
+          }
+        }
+      });
+
+      if (forSchool) {
+        _validateRawSchoolJson();
+      } else {
+        _validateRawCardJson();
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Archivo "${file.name}" cargado.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al abrir archivo: $e')),
+        );
+      }
+    }
+  }
+
+  void _formatJsonController(
+    TextEditingController ctrl,
+    VoidCallback revalidate,
+  ) {
+    try {
+      final decoded = jsonDecode(ctrl.text);
+      const encoder = JsonEncoder.withIndent('  ');
+      setState(() => ctrl.text = encoder.convert(decoded));
+      revalidate();
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Corrige primero los errores de sintaxis JSON.'),
+        ),
+      );
+    }
+  }
+
+  void _showGeneratedJsonModal(String title, String prettyJson, VoidCallback onOpenInCode) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: SizedBox(
+          width: 620,
+          height: 380,
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SingleChildScrollView(
+              child: SelectableText(
+                prettyJson,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Color(0xFFE2E8F0),
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: prettyJson));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('JSON copiado al portapapeles.')),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            label: const Text('Copiar JSON'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              onOpenInCode();
+            },
+            child: const Text('Abrir en modo JSON'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final categories = widget.store.categories;
     if (_selectedCategoryId == null && categories.isNotEmpty) {
       _selectedCategoryId = categories.first.id;
     }
+
+    final isSchool = _domain == EditorDomain.school;
 
     return SafeArea(
       child: Center(
@@ -401,12 +646,12 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'MEMORIX · EDITOR DE TEMARIOS',
+                      'MEMORIX · ESTUDIO DE CREACIÓN',
                       style: TextStyle(
                         color: AppTheme.primary,
                         fontSize: 12,
@@ -415,16 +660,43 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Importa o crea tus JSON locales',
-                      style: TextStyle(
-                        fontSize: 25,
+                    Text(
+                      isSchool
+                          ? 'Crea una clase para el Profesor'
+                          : 'Crea tus tarjetas de estudio',
+                      style: const TextStyle(
+                        fontSize: 24,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.textPrimary,
                         letterSpacing: -0.4,
                       ),
                     ),
                     const SizedBox(height: 12),
+
+                    // Domain Switcher: Cards vs School
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<EditorDomain>(
+                        segments: const [
+                          ButtonSegment(
+                            value: EditorDomain.cards,
+                            icon: Icon(Icons.style_rounded, size: 18),
+                            label: Text('Tarjetas de Estudio'),
+                          ),
+                          ButtonSegment(
+                            value: EditorDomain.school,
+                            icon: Icon(Icons.school_rounded, size: 18),
+                            label: Text('Escuela (Diálogos del Profesor)'),
+                          ),
+                        ],
+                        selected: {_domain},
+                        onSelectionChanged: (selection) {
+                          setState(() => _domain = selection.first);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
                     DropdownButtonFormField<String>(
                       key: ValueKey('editor_cat_$_selectedCategoryId'),
                       initialValue: _selectedCategoryId,
@@ -443,10 +715,13 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           .toList(),
                       onChanged: (val) {
                         setState(() => _selectedCategoryId = val);
-                        _validateRawJson();
+                        _validateRawCardJson();
+                        _validateRawSchoolJson();
                       },
                     ),
                     const SizedBox(height: 12),
+
+                    // Visual First (Tab 0) vs JSON Mode (Tab 1)
                     Container(
                       decoration: BoxDecoration(
                         color: AppTheme.surface,
@@ -464,14 +739,18 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                         labelColor: AppTheme.primary,
                         unselectedLabelColor: AppTheme.textMuted,
                         labelStyle: const TextStyle(fontWeight: FontWeight.w700),
-                        tabs: const [
+                        tabs: [
                           Tab(
-                            icon: Icon(Icons.upload_file_rounded, size: 18),
-                            text: 'Importar / Código JSON',
+                            icon: const Icon(Icons.edit_note_rounded, size: 18),
+                            text: isSchool
+                                ? 'Creador Visual de Diálogos'
+                                : 'Creador Visual (Sin JSON)',
                           ),
                           Tab(
-                            icon: Icon(Icons.edit_note_rounded, size: 18),
-                            text: 'Creador Visual de JSON',
+                            icon: const Icon(Icons.data_object_rounded, size: 18),
+                            text: isSchool
+                                ? 'Modo JSON de Escuela'
+                                : 'Modo JSON (Importar / Código)',
                           ),
                         ],
                       ),
@@ -482,10 +761,9 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
-                  children: [
-                    _buildRawJsonTab(),
-                    _buildVisualBuilderTab(),
-                  ],
+                  children: isSchool
+                      ? [_buildVisualSchoolTab(), _buildRawSchoolJsonTab()]
+                      : [_buildVisualCardsTab(), _buildRawCardsJsonTab()],
                 ),
               ),
             ],
@@ -495,127 +773,9 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
-  Widget _buildRawJsonTab() {
-    final parse = _liveParseResult;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilledButton.tonalIcon(
-              onPressed: _pickJsonFile,
-              icon: const Icon(Icons.folder_open_rounded, size: 18),
-              label: const Text('Cargar archivo .json'),
-            ),
-            OutlinedButton.icon(
-              onPressed: () {
-                setState(() {
-                  _editingTopicId = null;
-                  _importTitleOverrideCtrl.clear();
-                  _rawJsonCtrl.text = MemorixRepository.sampleJsonTemplate();
-                });
-                _validateRawJson();
-              },
-              icon: const Icon(Icons.description_outlined, size: 18),
-              label: const Text('Plantilla'),
-            ),
-            OutlinedButton.icon(
-              onPressed: _formatRawJson,
-              icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-              label: const Text('Formatear'),
-            ),
-            OutlinedButton.icon(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: _rawJsonCtrl.text));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('JSON copiado al portapapeles.')),
-                );
-              },
-              icon: const Icon(Icons.copy_rounded, size: 18),
-              label: const Text('Copiar'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: _importTitleOverrideCtrl,
-          onChanged: (_) => _validateRawJson(),
-          decoration: const InputDecoration(
-            labelText: 'Título visible en la lista (opcional)',
-            hintText: 'Si lo dejas vacío, se usa metadata.title del JSON',
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (parse != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: parse.isValid
-                  ? AppTheme.accentMint.withValues(alpha: 0.12)
-                  : Colors.redAccent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: parse.isValid
-                    ? AppTheme.accentMint.withValues(alpha: 0.4)
-                    : Colors.redAccent.withValues(alpha: 0.4),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  parse.isValid
-                      ? Icons.check_circle_rounded
-                      : Icons.warning_amber_rounded,
-                  color: parse.isValid ? AppTheme.accentMint : Colors.redAccent,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    parse.isValid
-                        ? 'JSON válido · "${parse.topic!.title}" (${parse.topic!.cards.length} tarjetas detectadas)'
-                        : parse.error ?? 'JSON inválido',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _rawJsonCtrl,
-          onChanged: (_) => _validateRawJson(),
-          maxLines: 16,
-          style: const TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 13,
-            height: 1.4,
-          ),
-          decoration: const InputDecoration(
-            labelText: 'Contenido JSON del temario',
-            alignLabelWithHint: true,
-            hintText: '{ "metadata": { ... }, "cards": [ ... ] }',
-          ),
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: _saveFromRawJson,
-            icon: const Icon(Icons.save_rounded),
-            label: const Text('Guardar temario JSON en Memorix'),
-          ),
-        ),
-      ],
-    );
-  }
+  // ==================== TAB: VISUAL CARDS (DEFAULT) ====================
 
-  Widget _buildVisualBuilderTab() {
+  Widget _buildVisualCardsTab() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
       children: [
@@ -626,7 +786,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Metadatos del temario',
+                  'Información del temario',
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                 ),
                 const SizedBox(height: 12),
@@ -644,7 +804,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       child: TextField(
                         controller: _visualCourseCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Curso (metadata.course)',
+                          labelText: 'Curso (opcional)',
                           hintText: 'Ej: Java Avanzado',
                         ),
                       ),
@@ -654,8 +814,8 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       child: TextField(
                         controller: _visualSectionCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Sección / slug',
-                          hintText: 'Ej: concurrencia-java',
+                          labelText: 'Sección / etiqueta',
+                          hintText: 'Ej: concurrencia',
                         ),
                       ),
                     ),
@@ -666,8 +826,8 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   controller: _visualDescriptionCtrl,
                   maxLines: 2,
                   decoration: const InputDecoration(
-                    labelText: 'Descripción',
-                    hintText: 'Resumen del contenido de las tarjetas',
+                    labelText: 'Descripción breve',
+                    hintText: '¿Qué vas a repasar con estas tarjetas?',
                   ),
                 ),
               ],
@@ -684,9 +844,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             ),
             FilledButton.tonalIcon(
               onPressed: () {
-                setState(() {
-                  _visualCards.add(_EditableCardRow());
-                });
+                setState(() => _visualCards.add(_EditableCardRow()));
               },
               icon: const Icon(Icons.add_rounded, size: 18),
               label: const Text('Añadir tarjeta'),
@@ -708,7 +866,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
+                            horizontal: 9,
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
@@ -746,7 +904,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                     TextField(
                       controller: row.conceptCtrl,
                       decoration: const InputDecoration(
-                        labelText: 'Concepto (concept)',
+                        labelText: 'Concepto',
                         hintText: 'Término o pregunta clave',
                       ),
                     ),
@@ -755,7 +913,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       controller: row.definitionCtrl,
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        labelText: 'Definición (definition)',
+                        labelText: 'Definición',
                         hintText: 'Explicación, ejemplo o respuesta',
                       ),
                     ),
@@ -770,26 +928,581 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
           spacing: 10,
           runSpacing: 10,
           children: [
-            OutlinedButton.icon(
-              onPressed: _previewGeneratedJson,
-              icon: const Icon(Icons.code_rounded, size: 18),
-              label: const Text('Ver / Copiar JSON generado'),
+            FilledButton.icon(
+              onPressed: _saveCardsFromVisual,
+              icon: const Icon(Icons.save_rounded, size: 18),
+              label: const Text('Guardar tarjetas'),
             ),
             OutlinedButton.icon(
               onPressed: () {
-                setState(() => _resetVisualBuilder());
+                final topic = _buildTopicFromVisual();
+                if (topic == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Completa al menos 1 tarjeta para ver el JSON.',
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                final pretty = topic.toPrettyPortableJson();
+                _showGeneratedJsonModal('JSON de tarjetas generado', pretty, () {
+                  setState(() {
+                    _rawCardJsonCtrl.text = pretty;
+                    _importCardTitleOverrideCtrl.text = topic.title;
+                  });
+                  _validateRawCardJson();
+                  _tabController.animateTo(1);
+                });
               },
+              icon: const Icon(Icons.code_rounded, size: 18),
+              label: const Text('Ver / Copiar JSON'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _resetVisualCardBuilder()),
               icon: const Icon(Icons.cleaning_services_outlined, size: 18),
               label: const Text('Limpiar'),
-            ),
-            FilledButton.icon(
-              onPressed: _saveFromVisualBuilder,
-              icon: const Icon(Icons.save_rounded, size: 18),
-              label: const Text('Guardar temario'),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  // ==================== TAB: RAW CARDS JSON ====================
+
+  Widget _buildRawCardsJsonTab() {
+    final parse = _liveCardParseResult;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.tonalIcon(
+              onPressed: () => _pickJsonFile(forSchool: false),
+              icon: const Icon(Icons.folder_open_rounded, size: 18),
+              label: const Text('Cargar .json'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _editingTopicId = null;
+                  _importCardTitleOverrideCtrl.clear();
+                  _rawCardJsonCtrl.text = MemorixRepository.sampleJsonTemplate();
+                });
+                _validateRawCardJson();
+              },
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text('Plantilla'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  _formatJsonController(_rawCardJsonCtrl, _validateRawCardJson),
+              icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+              label: const Text('Formatear'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: _rawCardJsonCtrl.text));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('JSON copiado.')),
+                );
+              },
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: const Text('Copiar'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _importCardTitleOverrideCtrl,
+          onChanged: (_) => _validateRawCardJson(),
+          decoration: const InputDecoration(
+            labelText: 'Título visible (opcional)',
+            hintText: 'Si lo dejas vacío, se usa metadata.title',
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (parse != null)
+          _ValidationBanner(
+            isValid: parse.isValid,
+            message: parse.isValid
+                ? 'JSON válido · "${parse.topic!.title}" (${parse.topic!.cards.length} tarjetas)'
+                : parse.error ?? 'JSON inválido',
+          ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _rawCardJsonCtrl,
+          onChanged: (_) => _validateRawCardJson(),
+          maxLines: 15,
+          style: const TextStyle(
+            fontFamily: 'monospace',
+            fontSize: 13,
+            height: 1.4,
+          ),
+          decoration: const InputDecoration(
+            labelText: 'Código JSON de tarjetas',
+            alignLabelWithHint: true,
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _saveCardsFromRawJson,
+            icon: const Icon(Icons.save_rounded),
+            label: const Text('Guardar temario JSON'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ==================== TAB: VISUAL SCHOOL BUILDER (DEFAULT) ====================
+
+  Widget _buildVisualSchoolTab() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(Icons.school_rounded, color: AppTheme.primary, size: 20),
+                    SizedBox(width: 8),
+                    Text(
+                      'Datos de la clase del Profesor',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _schoolTitleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Título de la clase *',
+                    hintText: 'Ej: 02. Secretos de Streams en Java',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _schoolDescCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Descripción breve',
+                          hintText: '¿Qué explicará el profesor?',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _schoolProfNameCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Nombre del profesor',
+                          hintText: 'Prof. Memo',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Diálogos y animaciones (${_visualDialogues.length})',
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
+            FilledButton.tonalIcon(
+              onPressed: () {
+                setState(() {
+                  _visualDialogues.add(
+                    _EditableDialogueRow(
+                      animation: ProfessorAnimation.explaining,
+                    ),
+                  );
+                });
+              },
+              icon: const Icon(Icons.add_comment_rounded, size: 18),
+              label: const Text('Añadir diálogo'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        ...List.generate(_visualDialogues.length, (index) {
+          final row = _visualDialogues[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: row.animation.color.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                row.animation.icon,
+                                size: 14,
+                                color: row.animation.color,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Diálogo #${index + 1} · ${row.animation.label}',
+                                style: TextStyle(
+                                  color: row.animation.color,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        if (index > 0)
+                          IconButton(
+                            tooltip: 'Subir',
+                            onPressed: () {
+                              setState(() {
+                                final item = _visualDialogues.removeAt(index);
+                                _visualDialogues.insert(index - 1, item);
+                              });
+                            },
+                            icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                          ),
+                        if (index < _visualDialogues.length - 1)
+                          IconButton(
+                            tooltip: 'Bajar',
+                            onPressed: () {
+                              setState(() {
+                                final item = _visualDialogues.removeAt(index);
+                                _visualDialogues.insert(index + 1, item);
+                              });
+                            },
+                            icon: const Icon(Icons.arrow_downward_rounded, size: 18),
+                          ),
+                        if (_visualDialogues.length > 1)
+                          IconButton(
+                            tooltip: 'Eliminar diálogo',
+                            onPressed: () {
+                              setState(() {
+                                final removed = _visualDialogues.removeAt(index);
+                                removed.dispose();
+                              });
+                            },
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              color: Colors.redAccent,
+                              size: 20,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Animación del profesor:',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: ProfessorAnimation.values.map((anim) {
+                        final selected = row.animation == anim;
+                        return ChoiceChip(
+                          avatar: Icon(
+                            anim.icon,
+                            size: 15,
+                            color: selected ? Colors.white : anim.color,
+                          ),
+                          label: Text(
+                            anim.label,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: selected
+                                  ? Colors.white
+                                  : AppTheme.textPrimary,
+                            ),
+                          ),
+                          selected: selected,
+                          selectedColor: anim.color,
+                          onSelected: (_) {
+                            setState(() => row.animation = anim);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      row.animation.shortHint,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: row.animation.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: row.boardTitleCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Texto en la pizarra inteligente (opcional)',
+                        hintText: 'Ej: WILL BE ABLE TO ✔',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: row.textCtrl,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        labelText: 'Mensaje del profesor en el cuadro de diálogo *',
+                        hintText:
+                            'Escribe lo que dirá el profesor con este gesto...',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            FilledButton.icon(
+              onPressed: () => _saveSchoolFromVisual(openPreview: true),
+              icon: const Icon(Icons.play_arrow_rounded, size: 19),
+              label: const Text('Guardar y probar en Escuela'),
+            ),
+            FilledButton.tonalIcon(
+              onPressed: () => _saveSchoolFromVisual(openPreview: false),
+              icon: const Icon(Icons.save_rounded, size: 18),
+              label: const Text('Solo guardar'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () {
+                final lesson = _buildLessonFromVisual();
+                if (lesson == null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Escribe al menos 1 diálogo para generar el JSON.',
+                      ),
+                    ),
+                  );
+                  return;
+                }
+                final pretty = lesson.toPrettyPortableJson();
+                _showGeneratedJsonModal('JSON de Escuela generado', pretty, () {
+                  setState(() {
+                    _rawSchoolJsonCtrl.text = pretty;
+                    _importSchoolTitleOverrideCtrl.text = lesson.title;
+                  });
+                  _validateRawSchoolJson();
+                  _tabController.animateTo(1);
+                });
+              },
+              icon: const Icon(Icons.code_rounded, size: 18),
+              label: const Text('Ver / Copiar JSON'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => setState(() => _resetVisualSchoolBuilder()),
+              icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+              label: const Text('Limpiar'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ==================== TAB: RAW SCHOOL JSON ====================
+
+  Widget _buildRawSchoolJsonTab() {
+    final parse = _liveSchoolParseResult;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.tonalIcon(
+              onPressed: () => _pickJsonFile(forSchool: true),
+              icon: const Icon(Icons.folder_open_rounded, size: 18),
+              label: const Text('Cargar .json'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _editingLessonId = null;
+                  _importSchoolTitleOverrideCtrl.clear();
+                  _rawSchoolJsonCtrl.text =
+                      MemorixRepository.sampleSchoolLessonJsonTemplate();
+                });
+                _validateRawSchoolJson();
+              },
+              icon: const Icon(Icons.description_outlined, size: 18),
+              label: const Text('Plantilla Escuela'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => _formatJsonController(
+                _rawSchoolJsonCtrl,
+                _validateRawSchoolJson,
+              ),
+              icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+              label: const Text('Formatear'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: _rawSchoolJsonCtrl.text));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('JSON de Escuela copiado.')),
+                );
+              },
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: const Text('Copiar'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppTheme.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Text(
+            'Animaciones válidas en "animation": greeting, explaining, eureka, thinking, warning, coffee, celebrating.',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.primaryDark,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _importSchoolTitleOverrideCtrl,
+          onChanged: (_) => _validateRawSchoolJson(),
+          decoration: const InputDecoration(
+            labelText: 'Título visible (opcional)',
+            hintText: 'Si lo dejas vacío, se usa metadata.title',
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (parse != null)
+          _ValidationBanner(
+            isValid: parse.isValid,
+            message: parse.isValid
+                ? 'JSON de Escuela válido · "${parse.lesson!.title}" (${parse.lesson!.dialogues.length} diálogos)'
+                : parse.error ?? 'JSON inválido',
+          ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _rawSchoolJsonCtrl,
+          onChanged: (_) => _validateRawSchoolJson(),
+          maxLines: 15,
+          style: const TextStyle(
+            fontFamily: 'monospace',
+            fontSize: 13,
+            height: 1.4,
+          ),
+          decoration: const InputDecoration(
+            labelText: 'Código JSON de clase para la Escuela',
+            alignLabelWithHint: true,
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: _saveSchoolFromRawJson,
+            icon: const Icon(Icons.save_rounded),
+            label: const Text('Guardar clase JSON en Escuela'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ValidationBanner extends StatelessWidget {
+  const _ValidationBanner({
+    required this.isValid,
+    required this.message,
+  });
+
+  final bool isValid;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isValid
+            ? AppTheme.accentMint.withValues(alpha: 0.12)
+            : Colors.redAccent.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isValid
+              ? AppTheme.accentMint.withValues(alpha: 0.4)
+              : Colors.redAccent.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isValid ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+            color: isValid ? AppTheme.accentMint : Colors.redAccent,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

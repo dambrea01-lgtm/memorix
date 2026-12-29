@@ -1,10 +1,18 @@
-# Memorix (v0.1.0)
+# Memorix (v0.2.0)
 
 **Memorix** es una aplicación multiplataforma desarrollada con **Flutter** para memorizar conceptos clave de diferentes temáticas mediante **tarjetas de estudio (flashcards)** y **minijuegos interactivos**, cargando todos los datos a nivel local a partir de archivos **JSON**.
 
 ---
 
-## Características de la v0.1.0
+## Características principales (v0.2.0)
+
+- **Sección Escuela con Flutter Flame**:
+  - Clases interactivas explicadas por el **Prof. Memo** con **7 animaciones modernas y graciosas** (`greeting`, `explaining`, `eureka`, `thinking`, `warning`, `coffee`, `celebrating`), pizarra inteligente dinámica y confeti/partículas.
+  - **Cuadrante de diálogos moderno estilo RPG** debajo de la animación con efecto máquina de escribir y flecha animada para continuar.
+  - 5 clases precargadas en `assets/data/school_lessons.json` + soporte para crear tus propias clases visuales o en JSON.
+- **Editor Visual por defecto (Tarjetas y Escuela) + Modo JSON**:
+  - Abre por defecto en el **Creador Visual (sin JSON)** tanto para Tarjetas de Estudio como para Clases de Escuela (diálogos + selector de animación).
+  - Mantiene el **Modo JSON** como segunda pestaña para importar archivos `.json`, pegar código, validar o exportar.
 
 - **Multiplataforma**: preparada para Android, iOS, Web, Windows, macOS y Linux con navegación adaptativa (`NavigationBar` en móvil y `NavigationRail` en escritorio/web).
 - **Gestión por Temáticas -> Temas -> Tarjetas**:

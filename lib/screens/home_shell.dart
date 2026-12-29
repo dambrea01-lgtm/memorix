@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import '../models/school_lesson.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import 'categories_screen.dart';
 import 'games_hub_screen.dart';
 import 'json_editor_screen.dart';
 import 'profile_screen.dart';
+import 'school_hub_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.store});
@@ -19,18 +21,31 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
+  EditorDomain _editorDomain = EditorDomain.cards;
   StudyTopic? _topicToEdit;
+  SchoolLesson? _lessonToEdit;
 
-  void _openEditorWithTopic(StudyTopic? topic) {
+  void _openCardsEditor(StudyTopic? topic) {
     setState(() {
+      _editorDomain = EditorDomain.cards;
       _topicToEdit = topic;
-      _selectedIndex = 2;
+      _lessonToEdit = null;
+      _selectedIndex = 3;
+    });
+  }
+
+  void _openSchoolEditor(SchoolLesson? lesson) {
+    setState(() {
+      _editorDomain = EditorDomain.school;
+      _lessonToEdit = lesson;
+      _topicToEdit = null;
+      _selectedIndex = 3;
     });
   }
 
   void _goToGamesTab() {
     setState(() {
-      _selectedIndex = 1;
+      _selectedIndex = 2;
     });
   }
 
@@ -48,7 +63,7 @@ class _HomeShellState extends State<HomeShell> {
                   CircularProgressIndicator(),
                   SizedBox(height: 16),
                   Text(
-                    'Cargando temarios locales de Memorix...',
+                    'Preparando Memorix v0.2.0...',
                     style: TextStyle(
                       color: AppTheme.textMuted,
                       fontWeight: FontWeight.w600,
@@ -62,26 +77,51 @@ class _HomeShellState extends State<HomeShell> {
 
         final pages = [
           CategoriesScreen(
+            key: const ValueKey('tab_categories'),
             store: widget.store,
-            onOpenEditor: _openEditorWithTopic,
+            onOpenEditor: _openCardsEditor,
             onOpenGames: _goToGamesTab,
           ),
-          GamesHubScreen(store: widget.store),
-          JsonEditorScreen(
+          SchoolHubScreen(
+            key: const ValueKey('tab_school'),
             store: widget.store,
+            onCreateOrEditLesson: _openSchoolEditor,
+          ),
+          GamesHubScreen(
+            key: const ValueKey('tab_games'),
+            store: widget.store,
+          ),
+          JsonEditorScreen(
+            key: const ValueKey('tab_editor'),
+            store: widget.store,
+            initialDomain: _editorDomain,
             initialTopic: _topicToEdit,
-            onConsumeInitialTopic: () {
-              if (_topicToEdit != null) {
+            initialLesson: _lessonToEdit,
+            onConsumeInitialData: () {
+              if (_topicToEdit != null || _lessonToEdit != null) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (mounted) {
-                    setState(() => _topicToEdit = null);
+                    setState(() {
+                      _topicToEdit = null;
+                      _lessonToEdit = null;
+                    });
                   }
                 });
               }
             },
           ),
-          ProfileScreen(store: widget.store),
+          ProfileScreen(
+            key: const ValueKey('tab_profile'),
+            store: widget.store,
+          ),
         ];
+
+        final animatedBody = AnimatedSwitcher(
+          duration: const Duration(milliseconds: 240),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: pages[_selectedIndex],
+        );
 
         final isWide = MediaQuery.sizeOf(context).width >= 860;
 
@@ -93,26 +133,39 @@ class _HomeShellState extends State<HomeShell> {
                   selectedIndex: _selectedIndex,
                   onDestinationSelected: (idx) {
                     setState(() {
-                      if (idx != 2) _topicToEdit = null;
+                      if (idx != 3) {
+                        _topicToEdit = null;
+                        _lessonToEdit = null;
+                      }
                       _selectedIndex = idx;
                     });
                   },
-                  extended: MediaQuery.sizeOf(context).width >= 1120,
+                  extended: MediaQuery.sizeOf(context).width >= 1140,
                   backgroundColor: AppTheme.surface,
                   indicatorColor: AppTheme.primary.withValues(alpha: 0.14),
                   leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 20,
+                      horizontal: 12,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 40,
-                          height: 40,
+                          width: 42,
+                          height: 42,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [AppTheme.primary, AppTheme.primaryDark],
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(13),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.primary.withValues(alpha: 0.3),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: const Icon(
                             Icons.auto_awesome_rounded,
@@ -120,7 +173,7 @@ class _HomeShellState extends State<HomeShell> {
                             size: 22,
                           ),
                         ),
-                        if (MediaQuery.sizeOf(context).width >= 1120) ...[
+                        if (MediaQuery.sizeOf(context).width >= 1140) ...[
                           const SizedBox(width: 12),
                           const Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,10 +187,10 @@ class _HomeShellState extends State<HomeShell> {
                                 ),
                               ),
                               Text(
-                                'v0.1.0',
+                                'v0.2.0',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   color: AppTheme.primary,
                                 ),
                               ),
@@ -151,7 +204,12 @@ class _HomeShellState extends State<HomeShell> {
                     NavigationRailDestination(
                       icon: Icon(Icons.layers_outlined),
                       selectedIcon: Icon(Icons.layers_rounded),
-                      label: Text('Temáticas'),
+                      label: Text('Tarjetas'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.school_outlined),
+                      selectedIcon: Icon(Icons.school_rounded),
+                      label: Text('Escuela'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.sports_esports_outlined),
@@ -159,9 +217,9 @@ class _HomeShellState extends State<HomeShell> {
                       label: Text('Juegos'),
                     ),
                     NavigationRailDestination(
-                      icon: Icon(Icons.data_object_outlined),
-                      selectedIcon: Icon(Icons.data_object_rounded),
-                      label: Text('Editor JSON'),
+                      icon: Icon(Icons.add_circle_outline_rounded),
+                      selectedIcon: Icon(Icons.add_circle_rounded),
+                      label: Text('Crear'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.person_outline_rounded),
@@ -171,19 +229,22 @@ class _HomeShellState extends State<HomeShell> {
                   ],
                 ),
                 const VerticalDivider(width: 1, color: AppTheme.border),
-                Expanded(child: pages[_selectedIndex]),
+                Expanded(child: animatedBody),
               ],
             ),
           );
         }
 
         return Scaffold(
-          body: pages[_selectedIndex],
+          body: animatedBody,
           bottomNavigationBar: NavigationBar(
             selectedIndex: _selectedIndex,
             onDestinationSelected: (idx) {
               setState(() {
-                if (idx != 2) _topicToEdit = null;
+                if (idx != 3) {
+                  _topicToEdit = null;
+                  _lessonToEdit = null;
+                }
                 _selectedIndex = idx;
               });
             },
@@ -191,7 +252,12 @@ class _HomeShellState extends State<HomeShell> {
               NavigationDestination(
                 icon: Icon(Icons.layers_outlined),
                 selectedIcon: Icon(Icons.layers_rounded),
-                label: 'Temáticas',
+                label: 'Tarjetas',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.school_outlined),
+                selectedIcon: Icon(Icons.school_rounded),
+                label: 'Escuela',
               ),
               NavigationDestination(
                 icon: Icon(Icons.sports_esports_outlined),
@@ -199,9 +265,9 @@ class _HomeShellState extends State<HomeShell> {
                 label: 'Juegos',
               ),
               NavigationDestination(
-                icon: Icon(Icons.data_object_outlined),
-                selectedIcon: Icon(Icons.data_object_rounded),
-                label: 'Editor JSON',
+                icon: Icon(Icons.add_circle_outline_rounded),
+                selectedIcon: Icon(Icons.add_circle_rounded),
+                label: 'Crear',
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline_rounded),

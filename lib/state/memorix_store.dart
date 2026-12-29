@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/memorix_repository.dart';
+import '../models/school_lesson.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../models/user_profile.dart';
@@ -14,6 +15,8 @@ class MemorixStore extends ChangeNotifier {
   List<StudyCategory> _categories = [];
   List<StudyCategory> _customCategories = [];
   List<StudyTopic> _customTopics = [];
+  List<SchoolLesson> _schoolLessons = [];
+  List<SchoolLesson> _customSchoolLessons = [];
   UserProfile _profile = const UserProfile();
 
   bool _isLoading = true;
@@ -23,6 +26,7 @@ class MemorixStore extends ChangeNotifier {
   String? _selectedTopicId;
 
   List<StudyCategory> get categories => List.unmodifiable(_categories);
+  List<SchoolLesson> get schoolLessons => List.unmodifiable(_schoolLessons);
   UserProfile get profile => _profile;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -34,6 +38,11 @@ class MemorixStore extends ChangeNotifier {
       _categories.fold(0, (sum, cat) => sum + cat.totalCards);
 
   int get customTopicsCount => _customTopics.length;
+  int get customSchoolLessonsCount => _customSchoolLessons.length;
+
+  List<SchoolLesson> lessonsForCategory(String categoryId) {
+    return _schoolLessons.where((l) => l.categoryId == categoryId).toList();
+  }
 
   StudyCategory? get selectedCategory {
     if (_categories.isEmpty) return null;
@@ -71,7 +80,9 @@ class MemorixStore extends ChangeNotifier {
     try {
       _customCategories = await _repository.loadCustomCategories();
       _customTopics = await _repository.loadCustomTopics();
+      _customSchoolLessons = await _repository.loadCustomSchoolLessons();
       _categories = await _repository.loadAllCategories();
+      _schoolLessons = await _repository.loadAllSchoolLessons();
       _profile = await _repository.loadUserProfile();
 
       if (_categories.isNotEmpty) {
@@ -113,7 +124,8 @@ class MemorixStore extends ChangeNotifier {
         .trim()
         .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
         .replaceAll(RegExp(r'^_+|_+$'), '');
-    final id = '${slug.isEmpty ? 'tematica' : slug}_${DateTime.now().millisecondsSinceEpoch}';
+    final id =
+        '${slug.isEmpty ? 'tematica' : slug}_${DateTime.now().millisecondsSinceEpoch}';
 
     final newCategory = StudyCategory(
       id: id,
@@ -166,6 +178,30 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> saveCustomSchoolLesson(SchoolLesson lesson) async {
+    final customLesson = lesson.copyWith(isCustom: true);
+    final updated = List<SchoolLesson>.from(_customSchoolLessons);
+    final existingIndex = updated.indexWhere((l) => l.id == customLesson.id);
+    if (existingIndex >= 0) {
+      updated[existingIndex] = customLesson;
+    } else {
+      updated.add(customLesson);
+    }
+
+    _customSchoolLessons = updated;
+    await _repository.saveCustomSchoolLessons(_customSchoolLessons);
+    _schoolLessons = await _repository.loadAllSchoolLessons();
+    notifyListeners();
+  }
+
+  Future<void> deleteCustomSchoolLesson(String lessonId) async {
+    _customSchoolLessons =
+        _customSchoolLessons.where((l) => l.id != lessonId).toList();
+    await _repository.saveCustomSchoolLessons(_customSchoolLessons);
+    _schoolLessons = await _repository.loadAllSchoolLessons();
+    notifyListeners();
+  }
+
   Future<void> updateUsername(String newName) async {
     final cleaned = newName.trim();
     if (cleaned.isEmpty) return;
@@ -178,6 +214,20 @@ class MemorixStore extends ChangeNotifier {
     _profile = _profile.copyWith(
       cardsReviewed: _profile.cardsReviewed + 1,
       totalPoints: _profile.totalPoints + 1,
+    );
+    await _repository.saveUserProfile(_profile);
+    notifyListeners();
+  }
+
+  Future<void> recordSchoolLessonCompleted(String lessonId) async {
+    final completedIds = List<String>.from(_profile.completedTopicIds);
+    final isFirstTime = !completedIds.contains(lessonId);
+    if (isFirstTime) {
+      completedIds.add(lessonId);
+    }
+    _profile = _profile.copyWith(
+      totalPoints: _profile.totalPoints + (isFirstTime ? 15 : 5),
+      completedTopicIds: completedIds,
     );
     await _repository.saveUserProfile(_profile);
     notifyListeners();

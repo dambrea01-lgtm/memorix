@@ -2,6 +2,22 @@
 
 Todos los cambios notables de **Memorix** se documentan en este archivo.
 
+## [0.2.0] - 2026-12-29
+
+### Añadido
+- **Nueva sección Escuela (Profesor animado con Flutter Flame)**:
+  - Motor `ProfessorClassroomGame` (`flame`) con **7 animaciones modernas y expresivas** del *Prof. Memo*: `greeting` (saludo y guiño), `explaining` (pizarra inteligente + puntero láser), `eureka` (bombilla brillante y destello en gafas), `thinking` (interrogaciones flotantes), `warning` (alerta cómica con gota de sudor), `coffee` (taza humeante relajada) y `celebrating` (salto + confeti).
+  - Escenario interactivo (toca para lanzar chispas/reacción) con pizarra inteligente reactiva y boca sincronizada con el texto.
+  - **Cuadrante de diálogo moderno estilo RPG** debajo de la animación con efecto máquina de escribir, flecha animada pulsante para continuar, botón Anterior, atajos de teclado (`Espacio`, `Enter`, `←`, `→`) y acceso directo a Flashcards/Juegos al finalizar.
+  - **5 clases precargadas** (`assets/data/school_lessons.json`), una para cada temática inicial.
+- **Creador de Clases de Escuela**:
+  - Editor visual para añadir/reordenar diálogos eligiendo la animación de Flame y el texto de la pizarra en cada paso, con prueba inmediata en el aula.
+  - Modo JSON de Escuela (importar `.json`, plantilla, formateo y validación en tiempo real).
+
+### Mejorado
+- **Editor visual por defecto**: al entrar en *Crear*, ahora abre directamente en el **Creador Visual (sin JSON)** tanto para Tarjetas como para Clases de Escuela, manteniendo el **Modo JSON** como segunda pestaña.
+- **Interfaz más moderna y animada**: transiciones suaves `AnimatedSwitcher` entre pestañas, animación escalonada de tarjetas en Temáticas y acceso directo a la clase del profesor desde el detalle de cada temática.
+
 ## [0.1.0] - 2026-12-29
 
 ### Añadido

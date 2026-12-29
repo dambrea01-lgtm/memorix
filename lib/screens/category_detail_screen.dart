@@ -8,6 +8,7 @@ import '../state/memorix_store.dart';
 import 'flashcards_screen.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
+import 'professor_classroom_screen.dart';
 
 class CategoryDetailScreen extends StatelessWidget {
   const CategoryDetailScreen({
@@ -185,6 +186,7 @@ class CategoryDetailScreen extends StatelessWidget {
         }
 
         final accent = AppIcons.colorFromHex(category.colorHex);
+        final categoryLessons = store.lessonsForCategory(category.id);
 
         return Scaffold(
           appBar: AppBar(
@@ -264,7 +266,80 @@ class CategoryDetailScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                  if (categoryLessons.isNotEmpty) ...[
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF1E1B4B), Color(0xFF312E81)],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.school_rounded,
+                              color: Color(0xFFFDE047),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Escuela · Clase del Prof. Memo',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  categoryLessons.first.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          FilledButton.icon(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => ProfessorClassroomScreen(
+                                    store: store,
+                                    lesson: categoryLessons.first,
+                                  ),
+                                ),
+                              );
+                            },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppTheme.primaryDark,
+                            ),
+                            icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                            label: const Text('Ir a clase'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (category.topics.isEmpty)
                     Card(
                       child: Padding(

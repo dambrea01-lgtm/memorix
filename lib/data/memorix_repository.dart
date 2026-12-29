@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/flashcard.dart';
+import '../models/school_lesson.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../models/user_profile.dart';
@@ -16,10 +17,21 @@ class TopicParseResult {
   bool get isValid => topic != null && error == null;
 }
 
+class SchoolLessonParseResult {
+  const SchoolLessonParseResult({this.lesson, this.error});
+
+  final SchoolLesson? lesson;
+  final String? error;
+
+  bool get isValid => lesson != null && error == null;
+}
+
 class MemorixRepository {
   static const String catalogAssetPath = 'assets/data/catalog.json';
+  static const String schoolLessonsAssetPath = 'assets/data/school_lessons.json';
   static const String _customCategoriesKey = 'memorix_custom_categories_v1';
   static const String _customTopicsKey = 'memorix_custom_topics_v1';
+  static const String _customSchoolLessonsKey = 'memorix_custom_school_lessons_v1';
   static const String _userProfileKey = 'memorix_user_profile_v1';
 
   /// Loads bundled catalog + bundled topic JSONs and merges user local data.
@@ -54,6 +66,36 @@ class MemorixRepository {
     }
 
     return categoryMap.values.toList();
+  }
+
+  /// Loads bundled school lessons and merges custom user-created school lessons.
+  Future<List<SchoolLesson>> loadAllSchoolLessons() async {
+    final bundled = await _loadBundledSchoolLessons();
+    final custom = await loadCustomSchoolLessons();
+
+    final lessonMap = <String, SchoolLesson>{};
+    for (final l in bundled) {
+      lessonMap[l.id] = l;
+    }
+    for (final l in custom) {
+      lessonMap[l.id] = l;
+    }
+    return lessonMap.values.toList();
+  }
+
+  Future<List<SchoolLesson>> _loadBundledSchoolLessons() async {
+    try {
+      final raw = await rootBundle.loadString(schoolLessonsAssetPath);
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final list = decoded['lessons'] as List<dynamic>? ?? [];
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map((item) => SchoolLesson.fromStorageJson(item).copyWith(isCustom: false))
+          .where((lesson) => lesson.dialogues.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<List<StudyCategory>> _loadBundledCategories() async {
@@ -109,7 +151,7 @@ class MemorixRepository {
     return categories;
   }
 
-  /// Validates and parses Memorix JSON format:
+  /// Validates and parses Memorix Topic JSON format:
   /// { "metadata": { ... }, "cards": [ { "id": 1, "concept": "...", "definition": "..." } ] }
   static TopicParseResult parsePortableTopicJson(
     String rawJson, {
@@ -207,6 +249,99 @@ class MemorixRepository {
     );
   }
 
+  /// Validates and parses Memorix School Lesson JSON format:
+  /// { "metadata": { "title": "...", "description": "...", "professorName": "..." },
+  ///   "dialogues": [ { "id": 1, "animation": "greeting", "boardTitle": "...", "text": "..." } ] }
+  static SchoolLessonParseResult parsePortableSchoolLessonJson(
+    String rawJson, {
+    required String categoryId,
+    String? customId,
+    String? titleOverride,
+    bool isCustom = true,
+  }) {
+    final trimmed = rawJson.trim();
+    if (trimmed.isEmpty) {
+      return const SchoolLessonParseResult(error: 'El contenido JSON está vacío.');
+    }
+
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(trimmed);
+    } on FormatException catch (e) {
+      return SchoolLessonParseResult(
+        error: 'JSON inválido (error de sintaxis): ${e.message}',
+      );
+    }
+
+    if (decoded is! Map<String, dynamic>) {
+      return const SchoolLessonParseResult(
+        error: 'La raíz del JSON debe ser un objeto con "metadata" y "dialogues".',
+      );
+    }
+
+    final rawDialogues = decoded['dialogues'];
+    if (rawDialogues is! List || rawDialogues.isEmpty) {
+      return const SchoolLessonParseResult(
+        error: 'El JSON debe incluir un array "dialogues" con al menos 1 diálogo.',
+      );
+    }
+
+    final dialogues = <ProfessorDialogue>[];
+    final seenIds = <String>{};
+    for (var i = 0; i < rawDialogues.length; i++) {
+      final entry = rawDialogues[i];
+      if (entry is! Map<String, dynamic>) {
+        return SchoolLessonParseResult(
+          error: 'El diálogo #${i + 1} no es un objeto válido.',
+        );
+      }
+
+      final dlg = ProfessorDialogue.fromJson(entry, fallbackIndex: i);
+      if (dlg.text.isEmpty) {
+        return SchoolLessonParseResult(
+          error: 'El diálogo #${i + 1} no tiene el campo "text".',
+        );
+      }
+
+      var uniqueId = dlg.id;
+      if (seenIds.contains(uniqueId)) {
+        uniqueId = '${dlg.id}_${i + 1}';
+      }
+      seenIds.add(uniqueId);
+      dialogues.add(dlg.copyWith(id: uniqueId));
+    }
+
+    final meta = decoded['metadata'] is Map<String, dynamic>
+        ? decoded['metadata'] as Map<String, dynamic>
+        : <String, dynamic>{};
+
+    final metaTitle = (meta['title'] ?? '').toString().trim();
+    final effectiveTitle =
+        (titleOverride != null && titleOverride.trim().isNotEmpty)
+            ? titleOverride.trim()
+            : (metaTitle.isNotEmpty ? metaTitle : 'Nueva clase del profesor');
+
+    final description = (meta['description'] ?? '').toString().trim();
+    final professorName = (meta['professorName'] ?? 'Prof. Memo').toString().trim();
+    final topicId = meta['topicId']?.toString().trim();
+
+    final slug = _slugify(customId ?? effectiveTitle);
+    final effectiveId = customId ?? 'school_${slug}_${DateTime.now().millisecondsSinceEpoch}';
+
+    return SchoolLessonParseResult(
+      lesson: SchoolLesson(
+        id: effectiveId,
+        categoryId: categoryId,
+        topicId: (topicId != null && topicId.isNotEmpty) ? topicId : null,
+        title: effectiveTitle,
+        description: description,
+        professorName: professorName.isEmpty ? 'Prof. Memo' : professorName,
+        dialogues: dialogues,
+        isCustom: isCustom,
+      ),
+    );
+  }
+
   static String _slugify(String input) {
     final lower = input.toLowerCase().trim();
     final replaced = lower.replaceAll(RegExp(r'[^a-z0-9]+'), '-');
@@ -241,11 +376,43 @@ class MemorixRepository {
           'definition':
               'JavaScript Object Notation: formato ligero de intercambio de datos fácil de leer y editar por humanos y máquinas.',
         },
+      ],
+    };
+    const encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(sample);
+  }
+
+  static String sampleSchoolLessonJsonTemplate() {
+    const sample = {
+      'metadata': {
+        'title': 'Mi primera clase animada',
+        'description': 'Explicación paso a paso con el Prof. Memo.',
+        'professorName': 'Prof. Memo',
+      },
+      'dialogues': [
+        {
+          'id': 1,
+          'animation': 'greeting',
+          'boardTitle': 'BIENVENIDOS',
+          'text': '¡Hola clase! Hoy vamos a aprender este tema con calma y buen humor.',
+        },
+        {
+          'id': 2,
+          'animation': 'explaining',
+          'boardTitle': 'CONCEPTO CLAVE',
+          'text': 'Lo más importante que debes recordar es conectar la teoría con ejemplos reales.',
+        },
+        {
+          'id': 3,
+          'animation': 'eureka',
+          'boardTitle': '¡TRUCO PRO!',
+          'text': '¡Eureka! Si puedes explicárselo a un amigo en 30 segundos, ya lo dominas.',
+        },
         {
           'id': 4,
-          'concept': 'Flutter',
-          'definition':
-              'Framework open-source de Google para construir apps nativas multiplataforma desde una sola base de código en Dart.',
+          'animation': 'celebrating',
+          'boardTitle': '¡A PRACTICAR!',
+          'text': '¡Bravo! Ahora pasa a las tarjetas o a los minijuegos para fijar lo aprendido.',
         },
       ],
     };
@@ -293,6 +460,27 @@ class MemorixRepository {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(topics.map((t) => t.toStorageJson()).toList());
     await prefs.setString(_customTopicsKey, encoded);
+  }
+
+  Future<List<SchoolLesson>> loadCustomSchoolLessons() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_customSchoolLessonsKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map((e) => SchoolLesson.fromStorageJson(e))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCustomSchoolLessons(List<SchoolLesson> lessons) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(lessons.map((l) => l.toStorageJson()).toList());
+    await prefs.setString(_customSchoolLessonsKey, encoded);
   }
 
   Future<UserProfile> loadUserProfile() async {

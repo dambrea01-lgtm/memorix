@@ -212,8 +212,14 @@ class ProfileScreen extends StatelessWidget {
                     color: const Color(0xFF0284C7),
                   ),
                   _ProfileMetricCard(
+                    icon: Icons.school_rounded,
+                    label: 'Clases Escuela',
+                    value: '${store.schoolLessons.length}',
+                    color: const Color(0xFF7C3AED),
+                  ),
+                  _ProfileMetricCard(
                     icon: Icons.data_object_rounded,
-                    label: 'JSON propios',
+                    label: 'Temarios propios',
                     value: '${store.customTopicsCount}',
                     color: const Color(0xFFD97706),
                   ),
@@ -337,23 +343,23 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       _RoadmapItem(
                         version: 'v0.1.0',
-                        status: 'Actual',
+                        status: 'Completado',
                         description:
                             'Arquitectura multiplataforma, 5 temáticas con JSON locales, Flashcards 3D, Editor dual de JSON, juegos Conectar Conceptos y Cartas Boca Abajo, y perfil local.',
                         done: true,
                       ),
                       _RoadmapItem(
                         version: 'v0.2.0',
-                        status: 'Siguiente',
+                        status: 'Actual',
                         description:
-                            'Sistema de desbloqueo de temarios por puntos/niveles, logros, racha diaria, Quiz Contrarreloj y Verdadero/Falso.',
-                        done: false,
+                            'Sección Escuela con Flutter Flame y 7 animaciones del Prof. Memo, cuadrante de diálogos moderno tipo RPG, creador visual por defecto para Tarjetas y Escuela + modo JSON.',
+                        done: true,
                       ),
                       _RoadmapItem(
                         version: 'v0.3.0',
-                        status: 'Futuro',
+                        status: 'Siguiente',
                         description:
-                            'Repaso espaciado (SRS), modo Mix multitemática, exportación/importación de paquetes completos y tema oscuro.',
+                            'Sistema de desbloqueo de temarios por puntos/logros, Quiz Contrarreloj, Verdadero/Falso, repaso espaciado (SRS) y tema oscuro.',
                         done: false,
                       ),
                     ],
