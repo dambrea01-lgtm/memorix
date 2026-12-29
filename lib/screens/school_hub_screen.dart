@@ -15,6 +15,10 @@ import 'professor_classroom_screen.dart';
 /// Muestra las clases narradas por el *Prof. Memo* (tanto las 19 precargadas
 /// de ejemplo como las creadas por el usuario), permite filtrarlas por temática,
 /// inspeccionar su JSON, editarlas o entrar al aula animada con Flutter Flame.
+///
+/// Utiliza [CustomScrollView] con [SliverGrid] (carga perezosa) y contenedores
+/// [Wrap]/[Flexible] para evitar desbordamientos en pantallas estrechas y
+/// renderizar iconos y tarjetas al instante.
 class SchoolHubScreen extends StatefulWidget {
   /// Crea el catálogo de clases de la Escuela conectado a [store].
   const SchoolHubScreen({
@@ -44,7 +48,11 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('JSON · ${lesson.title}'),
+        title: Text(
+          'JSON · ${lesson.title}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
         content: SizedBox(
           width: 620,
           height: 400,
@@ -72,7 +80,9 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
             onPressed: () {
               Clipboard.setData(ClipboardData(text: pretty));
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('JSON de clase copiado al portapapeles.')),
+                const SnackBar(
+                  content: Text('JSON de clase copiado al portapapeles.'),
+                ),
               );
             },
             icon: const Icon(Icons.copy_rounded, size: 18),
@@ -98,263 +108,151 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
             .toList();
 
     return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1080),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            children: [
-              // Modern animated-feel Hero Banner
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0F172A),
-                      Color(0xFF312E81),
-                      Color(0xFF4F46E5),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(26),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF312E81).withValues(alpha: 0.28),
-                      blurRadius: 28,
-                      offset: const Offset(0, 14),
-                    ),
-                  ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Calculamos el padding horizontal centrado para un ancho máximo de 1080px.
+          const maxContentWidth = 1080.0;
+          final availableWidth = constraints.maxWidth;
+          final horizontalPad = availableWidth > maxContentWidth + 40
+              ? (availableWidth - maxContentWidth) / 2
+              : 16.0;
+          final contentWidth = availableWidth - horizontalPad * 2;
+          final crossAxisCount = contentWidth >= 780 ? 2 : 1;
+          // Altura generosa adaptativa para evitar desbordamiento vertical en anchos reducidos.
+          final cardHeight = contentWidth < 380 ? 286.0 : 254.0;
+
+          return CustomScrollView(
+            slivers: [
+              // Cabecera heroica y barra de filtros por temática.
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPad,
+                  20,
+                  horizontalPad,
+                  18,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 14,
-                                color: Color(0xFFFDE047),
-                              ),
-                              SizedBox(width: 6),
-                              Text(
-                                'ESCUELA MEMORIX · FLAME ANIMADO',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.1,
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _SchoolHeroBanner(
+                        totalLessons: allLessons.length,
+                        onCreateLesson: () => widget.onCreateOrEditLesson(null),
+                        onQuickStart: allLessons.isEmpty
+                            ? null
+                            : () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ProfessorClassroomScreen(
+                                      store: store,
+                                      lesson: allLessons.first,
+                                    ),
+                                  ),
+                                );
+                              },
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Filtros horizontales con desplazamiento suave.
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: const Text('Todas las temáticas'),
+                                selected: _selectedCategoryFilter == 'all',
+                                onSelected: (_) => setState(
+                                  () => _selectedCategoryFilter = 'all',
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.accentMint.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            '${allLessons.length} clases disponibles',
-                            style: const TextStyle(
-                              color: Color(0xFF6EE7B7),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Aprende con el Prof. Memo',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Explicaciones interactivas con animaciones en Flame y diálogos paso a paso antes de repasar tus tarjetas y minijuegos.',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.88),
-                        fontSize: 14.5,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        ElevatedButton.icon(
-                          onPressed: () => widget.onCreateOrEditLesson(null),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: AppTheme.primaryDark,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 13,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          icon: const Icon(Icons.add_comment_rounded, size: 18),
-                          label: const Text(
-                            'Crear clase de Escuela',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                        if (allLessons.isNotEmpty)
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ProfessorClassroomScreen(
-                                    store: store,
-                                    lesson: allLessons.first,
+                            ...store.categories.map((cat) {
+                              final selected =
+                                  _selectedCategoryFilter == cat.id;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  avatar: Icon(
+                                    AppIcons.fromKey(cat.icon),
+                                    size: 16,
+                                    color: selected
+                                        ? AppTheme.primary
+                                        : AppIcons.colorFromHex(cat.colorHex),
+                                  ),
+                                  label: Text(cat.title),
+                                  selected: selected,
+                                  onSelected: (_) => setState(
+                                    () => _selectedCategoryFilter = cat.id,
                                   ),
                                 ),
                               );
-                            },
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.white,
-                              side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.4),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 13,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
-                            label: const Text(
-                              'Probar aula ahora',
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Category filter chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: const Text('Todas las temáticas'),
-                        selected: _selectedCategoryFilter == 'all',
-                        onSelected: (_) =>
-                            setState(() => _selectedCategoryFilter = 'all'),
+                            }),
+                          ],
+                        ),
                       ),
-                    ),
-                    ...store.categories.map((cat) {
-                      final selected = _selectedCategoryFilter == cat.id;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          avatar: Icon(
-                            AppIcons.fromKey(cat.icon),
-                            size: 16,
-                            color: selected
-                                ? AppTheme.primary
-                                : AppIcons.colorFromHex(cat.colorHex),
-                          ),
-                          label: Text(cat.title),
-                          selected: selected,
-                          onSelected: (_) =>
-                              setState(() => _selectedCategoryFilter = cat.id),
-                        ),
-                      );
-                    }),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 18),
 
+              // Estado vacío o cuadrícula perezosa (SliverGrid) de clases.
               if (filteredLessons.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.school_outlined,
-                          size: 48,
-                          color: AppTheme.textMuted,
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                  sliver: SliverToBoxAdapter(
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.school_outlined,
+                              size: 48,
+                              color: AppTheme.textMuted,
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Aún no hay clases del profesor para esta temática.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Crea tu primera clase con diálogos y animaciones divertidas desde el Editor.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: AppTheme.textMuted),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () =>
+                                  widget.onCreateOrEditLesson(null),
+                              icon: const Icon(Icons.add_rounded),
+                              label: const Text('Crear clase'),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Aún no hay clases del profesor para esta temática.',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Crea tu primera clase con diálogos y animaciones divertidas desde el Editor.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: AppTheme.textMuted),
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton.icon(
-                          onPressed: () => widget.onCreateOrEditLesson(null),
-                          icon: const Icon(Icons.add_rounded),
-                          label: const Text('Crear clase'),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 )
               else
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = constraints.maxWidth >= 860 ? 2 : 1;
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filteredLessons.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        mainAxisExtent: 238,
-                      ),
-                      itemBuilder: (context, index) {
+                // SliverGrid construye solo las tarjetas visibles en pantalla
+                // evitando picos de carga de iconos cuando hay 19+ clases.
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    horizontalPad,
+                    0,
+                    horizontalPad,
+                    32,
+                  ),
+                  sliver: SliverGrid(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
                         final lesson = filteredLessons[index];
                         final cat = store.categoryById(lesson.categoryId);
                         final accent = AppIcons.colorFromHex(
@@ -385,12 +283,199 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
                               : null,
                         );
                       },
-                    );
-                  },
+                      childCount: filteredLessons.length,
+                    ),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      mainAxisExtent: cardHeight,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Banner heroico superior de la sección Escuela protegido contra desbordamientos
+/// mediante [Wrap] para adaptarse desde pantallas de 320px hasta escritorio ancho.
+class _SchoolHeroBanner extends StatelessWidget {
+  const _SchoolHeroBanner({
+    required this.totalLessons,
+    required this.onCreateLesson,
+    required this.onQuickStart,
+  });
+
+  final int totalLessons;
+  final VoidCallback onCreateLesson;
+  final VoidCallback? onQuickStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF0F172A),
+            Color(0xFF312E81),
+            Color(0xFF4F46E5),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF312E81).withValues(alpha: 0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Usamos Wrap en lugar de Row+Spacer para que nunca desborde al reducir el ancho.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 14,
+                      color: Color(0xFFFDE047),
+                    ),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'ESCUELA · FLAME ANIMADO',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.accentMint.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '$totalLessons clases disponibles',
+                  style: const TextStyle(
+                    color: Color(0xFF6EE7B7),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Aprende con el Prof. Memo',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Explicaciones interactivas con 20 animaciones en Flame y diálogos paso a paso antes de repasar tus tarjetas y minijuegos.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.88),
+              fontSize: 14,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ElevatedButton.icon(
+                onPressed: onCreateLesson,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.primaryDark,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.add_comment_rounded, size: 18),
+                label: const Text(
+                  'Crear clase de Escuela',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+              if (onQuickStart != null)
+                OutlinedButton.icon(
+                  onPressed: onQuickStart,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.4),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.play_circle_outline_rounded,
+                    size: 18,
+                  ),
+                  label: const Text(
+                    'Probar aula ahora',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -420,57 +505,66 @@ class _LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final moods = lesson.dialogues.map((d) => d.animation).toSet().take(4);
+    final moods = lesson.dialogues.map((d) => d.animation).toSet().take(3);
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onOpenClass,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Fila superior blindada con Expanded/Wrap para que nunca desborde.
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      categoryTitle,
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            categoryTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${lesson.dialogues.length} diálogos',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppTheme.textMuted,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (completed)
+                          const Icon(
+                            Icons.verified_rounded,
+                            size: 16,
+                            color: AppTheme.accentMint,
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${lesson.dialogues.length} diálogos',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: AppTheme.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (completed) ...[
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.verified_rounded,
-                      size: 16,
-                      color: AppTheme.accentMint,
-                    ),
-                  ],
-                  const Spacer(),
                   PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                     onSelected: (action) {
                       if (action == 'edit') onEdit();
                       if (action == 'json') onViewJson();
@@ -497,18 +591,19 @@ class _LessonCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 lesson.title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppTheme.textPrimary,
+                  height: 1.25,
                 ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               Expanded(
                 child: Text(
                   lesson.description.isEmpty
@@ -519,43 +614,48 @@ class _LessonCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     color: AppTheme.textMuted,
-                    height: 1.38,
+                    height: 1.35,
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: moods.map((m) {
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: m.color.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(m.icon, size: 12, color: m.color),
-                        const SizedBox(width: 4),
-                        Text(
-                          m.label,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: m.color,
-                          ),
+              // Mostramos hasta 3 insignias de animaciones en una sola fila con clip seguro.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: moods.map((m) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3,
                         ),
-                      ],
-                    ),
-                  );
-                }).toList(),
+                        decoration: BoxDecoration(
+                          color: m.color.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(m.icon, size: 12, color: m.color),
+                            const SizedBox(width: 4),
+                            Text(
+                              m.label,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: m.color,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(

@@ -66,7 +66,19 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     Color accentColor = const Color(0xFF6C63FF),
   })  : _mood = initialMood,
         _boardTitle = initialBoardTitle,
-        _accentColor = accentColor;
+        _accentColor = accentColor {
+    // Inicializamos los destellos síncronamente para renderizar desde el primer frame.
+    _sparkles = List.generate(
+      16,
+      (i) => _AmbientSparkle(
+        rx: (i * 0.071 + 0.04) % 0.94,
+        ry: (i * 0.133 + 0.08) % 0.72,
+        radius: 2.0 + (i % 4) * 1.1,
+        speed: 0.7 + (i % 3) * 0.45,
+        phase: i * 1.1,
+      ),
+    );
+  }
 
   ProfessorAnimation _mood;
   String _boardTitle;
@@ -90,17 +102,6 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    // Generamos destellos ambientales deterministas distribuidos por el fondo.
-    _sparkles = List.generate(
-      16,
-      (i) => _AmbientSparkle(
-        rx: (i * 0.071 + 0.04) % 0.94,
-        ry: (i * 0.133 + 0.08) % 0.72,
-        radius: 2.0 + (i % 4) * 1.1,
-        speed: 0.7 + (i % 3) * 0.45,
-        phase: i * 1.1,
-      ),
-    );
     _triggerMoodBurst(_mood);
   }
 

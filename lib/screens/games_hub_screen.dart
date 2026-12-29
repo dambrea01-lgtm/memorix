@@ -108,11 +108,15 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                             size: 20,
                           ),
                           SizedBox(width: 8),
-                          Text(
-                            'Temario activo para jugar',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
+                          Expanded(
+                            child: Text(
+                              'Temario activo para jugar',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ],
@@ -312,7 +316,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                       crossAxisCount: columns,
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
-                      mainAxisExtent: 252,
+                      mainAxisExtent: constraints.maxWidth < 380 ? 276 : 258,
                     ),
                     itemBuilder: (_, index) => games[index],
                   );
@@ -476,8 +480,8 @@ class _UpcomingGameTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 320,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 320),
       child: Card(
         color: AppTheme.surface.withValues(alpha: 0.78),
         child: Padding(

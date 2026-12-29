@@ -114,7 +114,7 @@ void main() {
       'loads 5 categories, 19 topics, 19 school lessons, and renders all tabs',
       (WidgetTester tester) async {
         final store = MemorixStore();
-        await store.initialize();
+        await tester.runAsync(() => store.initialize());
 
         expect(store.categories.length, 5);
         expect(store.totalTopicsCount, 19);
@@ -160,7 +160,7 @@ void main() {
         expect(find.text('Información del temario'), findsOneWidget);
 
         // Cambio a Escuela en Crear -> abre en Creador Visual de Diálogos
-        await tester.tap(find.text('Escuela (Diálogos del Profesor)'));
+        await tester.tap(find.text('Escuela (Profesor)'));
         await tester.pumpAndSettle();
         expect(find.text('Creador Visual de Diálogos'), findsOneWidget);
         expect(find.text('Datos de la clase del Profesor'), findsOneWidget);
@@ -169,6 +169,46 @@ void main() {
         await tester.tap(find.text('Perfil'));
         await tester.pumpAndSettle();
         expect(find.text('Estudiante Memorix'), findsOneWidget);
+
+        store.dispose();
+      },
+    );
+
+    testWidgets(
+      'renders all 5 tabs cleanly at narrow 320px width with zero RenderFlex overflow',
+      (WidgetTester tester) async {
+        // Simulamos un móvil muy estrecho (320x640) para garantizar cero desbordamientos.
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final store = MemorixStore();
+        await tester.runAsync(() => store.initialize());
+
+        await tester.pumpWidget(MemorixApp(store: store));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        for (final tabLabel in ['Escuela', 'Juegos', 'Crear', 'Perfil', 'Tarjetas']) {
+          await tester.tap(find.text(tabLabel).last);
+          await tester.pump(const Duration(milliseconds: 300));
+          final err = tester.takeException();
+          expect(
+            err,
+            isNull,
+            reason: 'Overflow en $tabLabel a 320px: $err',
+          );
+        }
+
+        // Comprobar también el cambio a Escuela dentro de la pestaña Crear a 320px.
+        await tester.tap(find.text('Crear').last);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text('Escuela (Profesor)'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
 
         store.dispose();
       },

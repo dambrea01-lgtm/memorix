@@ -131,12 +131,11 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ];
 
-        // Transición animada suave al cambiar entre las 5 secciones principales.
-        final animatedBody = AnimatedSwitcher(
-          duration: const Duration(milliseconds: 240),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeInCubic,
-          child: pages[_selectedIndex],
+        // IndexedStack mantiene las 5 pestañas montadas en memoria para que los
+        // iconos, filtros y listas carguen instantáneamente al cambiar de sección.
+        final tabBody = IndexedStack(
+          index: _selectedIndex,
+          children: pages,
         );
 
         // Usamos NavigationRail en escritorio/web (>= 860px) y NavigationBar en móvil.
@@ -246,14 +245,14 @@ class _HomeShellState extends State<HomeShell> {
                   ],
                 ),
                 const VerticalDivider(width: 1, color: AppTheme.border),
-                Expanded(child: animatedBody),
+                Expanded(child: tabBody),
               ],
             ),
           );
         }
 
         return Scaffold(
-          body: animatedBody,
+          body: tabBody,
           bottomNavigationBar: NavigationBar(
             selectedIndex: _selectedIndex,
             onDestinationSelected: (idx) {

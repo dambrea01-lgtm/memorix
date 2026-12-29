@@ -18,6 +18,10 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
   - Modo JSON de Escuela (importar `.json`, plantilla, formateo y validación en tiempo real).
 - **Documentación Dartdoc completa** y comentarios explicativos en español en todos los archivos Dart del proyecto.
 
+### Corregido y optimizado
+- **Protección contra desbordamientos (`RenderFlex overflow`)**: blindaje completo con `Wrap`, `Expanded` y `Flexible` en Escuela (`"19 clases disponibles"`), Temáticas, Juegos, Crear, Perfil y Aula del Profesor, validado con test automatizado a `320×640`.
+- **Carga instantánea de iconos y pestaña Escuela**: sustitución de `GridView(shrinkWrap: true)` por `CustomScrollView` + `SliverGrid` (carga perezosa), navegación con `IndexedStack` para mantener las pestañas precargadas en memoria e inicialización síncrona del escenario Flame.
+
 ### Mejorado
 - **Editor visual por defecto**: al entrar en *Crear*, ahora abre directamente en el **Creador Visual (sin JSON)** tanto para Tarjetas como para Clases de Escuela, manteniendo el **Modo JSON** como segunda pestaña.
 - **Interfaz más moderna y animada**: transiciones suaves `AnimatedSwitcher` entre pestañas, animación escalonada de tarjetas en Temáticas y acceso directo a la clase del profesor desde el detalle de cada temática.

@@ -313,7 +313,12 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
                           child: Stack(
                             children: [
                               Positioned.fill(
-                                child: GameWidget(game: _game),
+                                child: GameWidget(
+                                  game: _game,
+                                  loadingBuilder: (_) => const ColoredBox(
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                ),
                               ),
                               // Mood pill overlay top-left
                               Positioned(
@@ -437,58 +442,62 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Speaker header row
+            // Speaker header row (blindada con Expanded contra pantallas estrechas).
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: mood.color,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.school_rounded,
-                        color: Colors.white,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        speaker,
-                        style: const TextStyle(
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: mood.color,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.school_rounded,
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12.5,
-                          letterSpacing: 0.3,
+                          size: 14,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            speaker,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12.5,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                if (_isTyping)
-                  Text(
-                    'Hablando...',
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _isTyping ? 'Hablando...' : 'Toca o pulsa ▶',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: mood.color.withValues(alpha: 0.9),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  )
-                else
-                  Text(
-                    'Pulsa la flecha o toca para continuar',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: _isTyping
+                          ? mood.color.withValues(alpha: 0.9)
+                          : Colors.white.withValues(alpha: 0.55),
                       fontSize: 11.5,
+                      fontWeight:
+                          _isTyping ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
-                const Spacer(),
+                ),
+                const SizedBox(width: 6),
                 Text(
                   '${_dialogueIndex + 1}/$total',
                   style: TextStyle(
@@ -607,28 +616,34 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
           width: 2,
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Row(
+      child: Center(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.emoji_events_rounded,
-                color: Color(0xFFFBBF24),
-                size: 28,
+              const Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Icon(
+                    Icons.emoji_events_rounded,
+                    color: Color(0xFFFBBF24),
+                    size: 26,
+                  ),
+                  Text(
+                    '¡Clase completada! (+15 pts)',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(width: 8),
-              Text(
-                '¡Clase completada! (+15 pts)',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
           const SizedBox(height: 8),
           Text(
             'Has terminado la explicación de ${widget.lesson.professorName}. ¿Cómo quieres continuar?',
@@ -700,7 +715,9 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
               ),
             ],
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

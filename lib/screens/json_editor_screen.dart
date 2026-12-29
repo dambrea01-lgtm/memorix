@@ -719,7 +719,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                     ),
                     const SizedBox(height: 12),
 
-                    // Domain Switcher: Cards vs School
+                    // Domain Switcher: Cards vs School (etiquetas compactas para 320px+).
                     SizedBox(
                       width: double.infinity,
                       child: SegmentedButton<EditorDomain>(
@@ -727,12 +727,18 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           ButtonSegment(
                             value: EditorDomain.cards,
                             icon: Icon(Icons.style_rounded, size: 18),
-                            label: Text('Tarjetas de Estudio'),
+                            label: Text(
+                              'Tarjetas',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           ButtonSegment(
                             value: EditorDomain.school,
                             icon: Icon(Icons.school_rounded, size: 18),
-                            label: Text('Escuela (Diálogos del Profesor)'),
+                            label: Text(
+                              'Escuela (Profesor)',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                         selected: {_domain},
@@ -883,12 +889,15 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         ),
         const SizedBox(height: 16),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Tarjetas (${_visualCards.length})',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            Expanded(
+              child: Text(
+                'Tarjetas (${_visualCards.length})',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
             ),
+            const SizedBox(width: 8),
             FilledButton.tonalIcon(
               onPressed: () {
                 setState(() => _visualCards.add(_EditableCardRow()));
@@ -1126,9 +1135,16 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   children: [
                     Icon(Icons.school_rounded, color: AppTheme.primary, size: 20),
                     SizedBox(width: 8),
-                    Text(
-                      'Datos de la clase del Profesor',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                    Expanded(
+                      child: Text(
+                        'Datos de la clase del Profesor',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -1171,12 +1187,15 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         ),
         const SizedBox(height: 16),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Diálogos y animaciones (${_visualDialogues.length})',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            Expanded(
+              child: Text(
+                'Diálogos y animaciones (${_visualDialogues.length})',
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
             ),
+            const SizedBox(width: 8),
             FilledButton.tonalIcon(
               onPressed: () {
                 setState(() {
@@ -1205,36 +1224,42 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: row.animation.color.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                row.animation.icon,
-                                size: 14,
-                                color: row.animation.color,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                'Diálogo #${index + 1} · ${row.animation.label}',
-                                style: TextStyle(
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: row.animation.color.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  row.animation.icon,
+                                  size: 14,
                                   color: row.animation.color,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    'Diálogo #${index + 1} · ${row.animation.label}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: row.animation.color,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 4),
                         if (index > 0)
                           IconButton(
                             tooltip: 'Subir',

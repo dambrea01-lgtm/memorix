@@ -103,6 +103,8 @@ class ProfileScreen extends StatelessWidget {
                                     Flexible(
                                       child: Text(
                                         profile.username,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 20,
                                           fontWeight: FontWeight.w900,
@@ -163,16 +165,20 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Progreso hacia Nivel ${profile.level + 1}',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: AppTheme.textMuted,
-                              fontWeight: FontWeight.w600,
+                          Expanded(
+                            child: Text(
+                              'Progreso hacia Nivel ${profile.level + 1}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: AppTheme.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             '${profile.currentLevelPoints} / 100 pts',
                             style: const TextStyle(
@@ -342,11 +348,15 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Icon(Icons.map_outlined, color: AppTheme.primary),
                           SizedBox(width: 8),
-                          Text(
-                            'Hoja de ruta · Memorix',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
+                          Expanded(
+                            child: Text(
+                              'Hoja de ruta · Memorix',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                         ],
@@ -401,8 +411,8 @@ class _ProfileMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 215,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 150, maxWidth: 220),
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(16),
