@@ -1,0 +1,360 @@
+{
+  "metadata": {
+    "course": "Flutter",
+    "section": "04-basic-widgets",
+    "title": "Basic Widgets",
+    "description": "50 tarjetas de repaso sobre la estructura de proyectos Flutter, configuración, widgets básicos, diseño de interfaces, controles interactivos y construcción de una pantalla principal."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Widget",
+      "definition": "Unidad fundamental utilizada para construir interfaces, representar elementos visuales, organizar contenidos y definir el comportamiento de una aplicación."
+    },
+    {
+      "id": 2,
+      "concept": "Widget Tree",
+      "definition": "Estructura jerárquica que representa cómo se organizan los componentes de una interfaz, estableciendo relaciones entre elementos padres e hijos."
+    },
+    {
+      "id": 3,
+      "concept": "pubspec.yaml",
+      "definition": "Archivo principal de configuración de un proyecto Flutter donde se declaran sus dependencias, recursos gráficos, fuentes y otros parámetros."
+    },
+    {
+      "id": 4,
+      "concept": "YAML",
+      "definition": "Formato de serialización de datos basado en una estructura legible que utiliza indentación para representar jerarquías y relaciones."
+    },
+    {
+      "id": 5,
+      "concept": "dependencies",
+      "definition": "Sección de un archivo de configuración donde se especifican las bibliotecas externas necesarias para que una aplicación funcione."
+    },
+    {
+      "id": 6,
+      "concept": "dev_dependencies",
+      "definition": "Apartado destinado a declarar herramientas y bibliotecas utilizadas durante el desarrollo, análisis y pruebas, pero que no son necesarias directamente para ejecutar la aplicación."
+    },
+    {
+      "id": 7,
+      "concept": "Assets",
+      "definition": "Recursos externos incorporados al proyecto, como imágenes, iconos, archivos de audio, vídeos y otros elementos utilizados por la aplicación."
+    },
+    {
+      "id": 8,
+      "concept": "Material Icons",
+      "definition": "Conjunto de símbolos gráficos proporcionados por el ecosistema de diseño de Google que pueden utilizarse mediante componentes específicos."
+    },
+    {
+      "id": 9,
+      "concept": "flutter_lints",
+      "definition": "Paquete que proporciona un conjunto de reglas recomendadas para detectar problemas y mantener unas buenas prácticas de programación en proyectos Flutter."
+    },
+    {
+      "id": 10,
+      "concept": "analysis_options.yaml",
+      "definition": "Archivo donde se configuran las reglas que utiliza el analizador estático de Dart para revisar el código y advertir sobre posibles problemas."
+    },
+    {
+      "id": 11,
+      "concept": "lib",
+      "definition": "Directorio principal de un proyecto Flutter donde se almacena el código fuente escrito en Dart."
+    },
+    {
+      "id": 12,
+      "concept": "test",
+      "definition": "Directorio destinado a almacenar pruebas automatizadas que permiten comprobar el funcionamiento de diferentes partes de una aplicación."
+    },
+    {
+      "id": 13,
+      "concept": "integration_test",
+      "definition": "Directorio utilizado para almacenar pruebas que verifican el funcionamiento conjunto de diferentes componentes de una aplicación, simulando interacciones más completas."
+    },
+    {
+      "id": 14,
+      "concept": "Scaffold",
+      "definition": "Estructura visual básica que proporciona una distribución habitual de pantalla, permitiendo incorporar barras superiores, contenido principal, menús y botones flotantes."
+    },
+    {
+      "id": 15,
+      "concept": "AppBar",
+      "definition": "Barra situada normalmente en la parte superior de una pantalla que puede mostrar un título, acciones, iconos y elementos de navegación."
+    },
+    {
+      "id": 16,
+      "concept": "BottomNavigationBar",
+      "definition": "Componente de navegación situado en la parte inferior de una pantalla que permite cambiar entre diferentes secciones principales mediante opciones seleccionables."
+    },
+    {
+      "id": 17,
+      "concept": "Drawer",
+      "definition": "Panel lateral que aparece al abrir un menú y que permite mostrar opciones de navegación, información del usuario y diferentes acciones."
+    },
+    {
+      "id": 18,
+      "concept": "SnackBar",
+      "definition": "Mensaje temporal que aparece normalmente en la parte inferior de la interfaz para informar al usuario de una operación o proporcionar una acción relacionada."
+    },
+    {
+      "id": 19,
+      "concept": "FloatingActionButton",
+      "definition": "Botón circular que destaca visualmente sobre el contenido de una pantalla y permite ejecutar una acción principal."
+    },
+    {
+      "id": 20,
+      "concept": "Container",
+      "definition": "Elemento de composición que permite controlar dimensiones, color, decoración, alineación y espacios interiores de un contenido."
+    },
+    {
+      "id": 21,
+      "concept": "Padding",
+      "definition": "Espacio interior que separa el contenido de los límites del elemento que lo contiene."
+    },
+    {
+      "id": 22,
+      "concept": "Margin",
+      "definition": "Espacio exterior que separa un elemento de los componentes que lo rodean."
+    },
+    {
+      "id": 23,
+      "concept": "Column",
+      "definition": "Componente de distribución que organiza varios elementos hijos siguiendo una disposición vertical."
+    },
+    {
+      "id": 24,
+      "concept": "Row",
+      "definition": "Componente de distribución que coloca varios elementos hijos consecutivamente siguiendo una disposición horizontal."
+    },
+    {
+      "id": 25,
+      "concept": "MainAxisAlignment",
+      "definition": "Propiedad que determina cómo se distribuyen los elementos a lo largo del eje principal de un componente de distribución."
+    },
+    {
+      "id": 26,
+      "concept": "CrossAxisAlignment",
+      "definition": "Propiedad que controla la posición de los elementos hijos respecto al eje perpendicular al principal."
+    },
+    {
+      "id": 27,
+      "concept": "Spacer",
+      "definition": "Elemento flexible que ocupa el espacio disponible dentro de una distribución y permite separar o desplazar otros componentes."
+    },
+    {
+      "id": 28,
+      "concept": "SafeArea",
+      "definition": "Componente que evita que el contenido quede oculto detrás de elementos físicos o zonas reservadas del dispositivo, como la cámara frontal o la barra de estado."
+    },
+    {
+      "id": 29,
+      "concept": "Align",
+      "definition": "Elemento que permite colocar su contenido hijo en una posición determinada dentro del espacio disponible."
+    },
+    {
+      "id": 30,
+      "concept": "SingleChildScrollView",
+      "definition": "Contenedor desplazable que permite recorrer mediante gestos un único elemento hijo cuando su contenido supera el espacio visible."
+    },
+    {
+      "id": 31,
+      "concept": "Text",
+      "definition": "Componente encargado de mostrar cadenas de caracteres en la interfaz, permitiendo configurar su apariencia y comportamiento visual."
+    },
+    {
+      "id": 32,
+      "concept": "TextStyle",
+      "definition": "Objeto que permite definir características visuales de un texto, como tamaño, color, grosor, familia tipográfica y decoración."
+    },
+    {
+      "id": 33,
+      "concept": "TextOverflow",
+      "definition": "Propiedad que establece cómo debe mostrarse el contenido textual cuando no dispone de espacio suficiente para representarse completamente."
+    },
+    {
+      "id": 34,
+      "concept": "Image.asset",
+      "definition": "Método utilizado para mostrar una imagen almacenada dentro de los recursos incorporados al proyecto."
+    },
+    {
+      "id": 35,
+      "concept": "Image.network",
+      "definition": "Método que permite cargar y representar una imagen obtenida desde una dirección de Internet."
+    },
+    {
+      "id": 36,
+      "concept": "BoxFit",
+      "definition": "Enumeración que determina cómo debe ajustarse una imagen al espacio disponible, pudiendo conservar sus proporciones, recortarse o deformarse."
+    },
+    {
+      "id": 37,
+      "concept": "Icon",
+      "definition": "Componente visual que representa una acción, estado u objeto mediante un símbolo gráfico."
+    },
+    {
+      "id": 38,
+      "concept": "onPressed",
+      "definition": "Función de retorno que se ejecuta cuando el usuario activa un botón; si su valor es null, normalmente el control queda deshabilitado."
+    },
+    {
+      "id": 39,
+      "concept": "Checkbox",
+      "definition": "Control de selección que permite activar o desactivar una opción de manera independiente mediante un estado marcado o desmarcado."
+    },
+    {
+      "id": 40,
+      "concept": "ChoiceChip",
+      "definition": "Elemento visual compacto que permite seleccionar una opción dentro de un conjunto, mostrando claramente cuál se encuentra activa."
+    },
+    {
+      "id": 41,
+      "concept": "FilterChip",
+      "definition": "Control compacto que permite activar o desactivar criterios de filtrado para modificar los resultados mostrados en una interfaz."
+    },
+    {
+      "id": 42,
+      "concept": "DatePicker",
+      "definition": "Selector visual que permite al usuario elegir una fecha mediante un calendario presentado normalmente en un cuadro de diálogo."
+    },
+    {
+      "id": 43,
+      "concept": "PopupMenuButton",
+      "definition": "Control que despliega una lista de opciones al ser activado y permite ejecutar una acción según la alternativa elegida."
+    },
+    {
+      "id": 44,
+      "concept": "Slider",
+      "definition": "Control interactivo que permite seleccionar un valor numérico dentro de un intervalo desplazando un indicador sobre una línea."
+    },
+    {
+      "id": 45,
+      "concept": "Switch",
+      "definition": "Control visual de dos estados que permite activar o desactivar una funcionalidad mediante un movimiento horizontal."
+    },
+    {
+      "id": 46,
+      "concept": "TextField",
+      "definition": "Componente que permite al usuario introducir y editar información textual directamente desde la interfaz."
+    },
+    {
+      "id": 47,
+      "concept": "TextEditingController",
+      "definition": "Objeto que permite acceder al contenido de un campo de entrada, modificarlo programáticamente y controlar su selección o posición del cursor."
+    },
+    {
+      "id": 48,
+      "concept": "setState",
+      "definition": "Mecanismo utilizado dentro de un componente con estado para comunicar que sus datos han cambiado y que debe actualizarse su representación visual."
+    },
+    {
+      "id": 49,
+      "concept": "initState",
+      "definition": "Método del ciclo de vida que se ejecuta una sola vez cuando se inicializa el objeto encargado de mantener el estado de un componente."
+    },
+    {
+      "id": 50,
+      "concept": "dispose",
+      "definition": "Método del ciclo de vida utilizado para liberar controladores, suscripciones y otros recursos cuando un componente deja de necesitarse."
+    },
+    {
+      "id": 51,
+      "concept": "StatefulWidget",
+      "definition": "Tipo de componente cuya representación puede cambiar durante la ejecución como consecuencia de interacciones del usuario o modificaciones de sus datos."
+    },
+    {
+      "id": 52,
+      "concept": "StatelessWidget",
+      "definition": "Tipo de componente cuya configuración es inmutable y cuya representación no depende de un estado interno modificable."
+    },
+    {
+      "id": 53,
+      "concept": "State",
+      "definition": "Objeto asociado a un componente que conserva información modificable durante su ciclo de vida y permite reconstruir la interfaz cuando cambian sus valores."
+    },
+    {
+      "id": 54,
+      "concept": "Hot Reload",
+      "definition": "Mecanismo de desarrollo que permite aplicar cambios en el código a una aplicación en ejecución sin realizar un reinicio completo, conservando normalmente el estado actual."
+    },
+    {
+      "id": 55,
+      "concept": "TextButton",
+      "definition": "Botón de apariencia sencilla, normalmente sin fondo destacado, utilizado para ejecutar acciones secundarias o mostrar opciones menos prominentes."
+    },
+    {
+      "id": 56,
+      "concept": "ElevatedButton",
+      "definition": "Botón con un fondo visible y una elevación visual que permite destacar una acción importante dentro de una interfaz."
+    },
+    {
+      "id": 57,
+      "concept": "OutlinedButton",
+      "definition": "Botón que presenta un contorno visible y un fondo generalmente transparente, utilizado para acciones que necesitan destacar sin competir con la acción principal."
+    },
+    {
+      "id": 58,
+      "concept": "FilledButton",
+      "definition": "Botón con un fondo sólido y un estilo visual destacado, utilizado para representar acciones importantes dentro del diseño Material."
+    },
+    {
+      "id": 59,
+      "concept": "IconButton",
+      "definition": "Control interactivo que permite ejecutar una acción pulsando directamente sobre un símbolo gráfico."
+    },
+    {
+      "id": 60,
+      "concept": "InputChip",
+      "definition": "Elemento compacto que representa información introducida por el usuario y puede incluir acciones como eliminar o seleccionar dicho elemento."
+    },
+    {
+      "id": 61,
+      "concept": "ActionChip",
+      "definition": "Elemento compacto que permite ejecutar una acción concreta al ser pulsado, normalmente representada mediante una etiqueta y, opcionalmente, un icono."
+    },
+    {
+      "id": 62,
+      "concept": "RadioButton",
+      "definition": "Control de selección exclusiva que permite elegir una única alternativa dentro de un conjunto de opciones relacionadas."
+    },
+    {
+      "id": 63,
+      "concept": "TimePicker",
+      "definition": "Selector visual que permite elegir una hora concreta mediante un diálogo con controles para modificar horas y minutos."
+    },
+    {
+      "id": 64,
+      "concept": "TextEditingController.dispose",
+      "definition": "Llamada utilizada para liberar los recursos asociados a un controlador de texto cuando deja de ser necesario."
+    },
+    {
+      "id": 65,
+      "concept": "MediaQuery",
+      "definition": "Mecanismo que permite consultar información sobre las características de la pantalla y el entorno de visualización, como sus dimensiones, orientación o escala de texto."
+    },
+    {
+      "id": 66,
+      "concept": "ListView.builder",
+      "definition": "Constructor de listas desplazables que genera los elementos bajo demanda, evitando crear simultáneamente todos los componentes de colecciones extensas."
+    },
+    {
+      "id": 67,
+      "concept": "ListView horizontal",
+      "definition": "Distribución desplazable que presenta sus elementos de izquierda a derecha, permitiendo recorrer colecciones mediante movimientos horizontales."
+    },
+    {
+      "id": 68,
+      "concept": "CachedNetworkImage",
+      "definition": "Componente de una biblioteca externa que descarga imágenes remotas, permite almacenarlas temporalmente para reutilizarlas y mostrar elementos alternativos durante la carga o ante errores."
+    },
+    {
+      "id": 69,
+      "concept": "Swiper",
+      "definition": "Componente de una biblioteca externa que permite presentar elementos en forma de carrusel, facilitando su navegación mediante gestos y opciones de reproducción automática."
+    },
+    {
+      "id": 70,
+      "concept": "NavigationBar",
+      "definition": "Componente de navegación de Material Design 3 que presenta destinos principales de una aplicación y permite cambiar entre ellos mediante una barra situada normalmente en la parte inferior."
+    }
+  ]
+}

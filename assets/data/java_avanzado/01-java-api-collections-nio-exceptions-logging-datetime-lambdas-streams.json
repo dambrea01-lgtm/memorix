@@ -1,0 +1,210 @@
+{
+  "metadata": {
+    "course": "Java API",
+    "section": "01-java-api-collections-nio-exceptions-logging-datetime-lambdas-streams",
+    "title": "Java API — 40 conceptos fundamentales",
+    "description": "Tarjetas de repaso de los principales conceptos del curso: Collections, NIO.2, Exceptions, Logging API, Date-Time API, Functional Interfaces, Lambdas y Streams."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Java Collections Framework",
+      "definition": "Conjunto de interfaces y clases de la API de Java que proporciona estructuras de datos preparadas para almacenar, organizar y procesar colecciones de objetos."
+    },
+    {
+      "id": 2,
+      "concept": "List",
+      "definition": "Interfaz que representa una colección ordenada de elementos en la que los elementos pueden repetirse y a los que se puede acceder mediante un índice."
+    },
+    {
+      "id": 3,
+      "concept": "ArrayList",
+      "definition": "Implementación de List basada en una estructura redimensionable que permite aumentar o reducir dinámicamente su capacidad a medida que se añaden o eliminan elementos."
+    },
+    {
+      "id": 4,
+      "concept": "Set",
+      "definition": "Interfaz que representa una colección que no permite elementos duplicados según las reglas de igualdad de los objetos almacenados."
+    },
+    {
+      "id": 5,
+      "concept": "HashSet",
+      "definition": "Implementación de Set que utiliza mecanismos basados en hash para almacenar elementos y detectar duplicados de forma eficiente."
+    },
+    {
+      "id": 6,
+      "concept": "Map",
+      "definition": "Estructura que relaciona claves con valores mediante una asociación clave → valor. Una clave identifica el valor asociado."
+    },
+    {
+      "id": 7,
+      "concept": "HashMap",
+      "definition": "Implementación de Map que utiliza una tabla hash para almacenar y localizar asociaciones entre claves y valores."
+    },
+    {
+      "id": 8,
+      "concept": "equals()",
+      "definition": "Método utilizado para determinar si dos objetos deben considerarse iguales según la lógica de igualdad definida por su clase."
+    },
+    {
+      "id": 9,
+      "concept": "hashCode()",
+      "definition": "Método que devuelve un valor entero utilizado por estructuras basadas en hash, como HashSet y HashMap, para organizar y localizar objetos."
+    },
+    {
+      "id": 10,
+      "concept": "NIO.2",
+      "definition": "API de Java destinada, entre otras funciones, a trabajar con archivos y directorios mediante clases como Path y Files."
+    },
+    {
+      "id": 11,
+      "concept": "Path",
+      "definition": "Clase de la API NIO.2 que representa la ubicación de un archivo o directorio dentro del sistema de archivos."
+    },
+    {
+      "id": 12,
+      "concept": "Files",
+      "definition": "Clase de utilidad de NIO.2 que proporciona métodos para crear, leer, escribir, copiar, mover, eliminar y consultar archivos y directorios."
+    },
+    {
+      "id": 13,
+      "concept": "Files.lines()",
+      "definition": "Método de la clase Files que permite obtener un Stream<String> para procesar un archivo de texto línea por línea."
+    },
+    {
+      "id": 14,
+      "concept": "StandardOpenOption",
+      "definition": "Conjunto de opciones utilizadas por determinadas operaciones de NIO.2 para especificar cómo debe abrirse o crearse un archivo, como CREATE."
+    },
+    {
+      "id": 15,
+      "concept": "Files.move() y Files.copy()",
+      "definition": "Métodos de NIO.2 utilizados respectivamente para mover un archivo a otra ubicación y para crear una copia del archivo en un destino."
+    },
+    {
+      "id": 16,
+      "concept": "Exception",
+      "definition": "Objeto que representa una situación excepcional o un comportamiento inesperado que puede producirse durante la ejecución de un programa."
+    },
+    {
+      "id": 17,
+      "concept": "Checked Exception",
+      "definition": "Excepción que el compilador obliga a gestionar mediante captura o declaración cuando el código puede producirla."
+    },
+    {
+      "id": 18,
+      "concept": "Unchecked Exception",
+      "definition": "Excepción que no obliga al programador a capturarla o declararla explícitamente y que normalmente deriva de RuntimeException."
+    },
+    {
+      "id": 19,
+      "concept": "try-catch",
+      "definition": "Estructura utilizada para ejecutar código susceptible de producir una excepción y gestionar el error mediante uno o varios bloques catch."
+    },
+    {
+      "id": 20,
+      "concept": "finally",
+      "definition": "Bloque asociado al tratamiento de excepciones cuyo código se ejecuta al finalizar el procesamiento del try-catch, normalmente para garantizar tareas de limpieza o liberación de recursos."
+    },
+    {
+      "id": 21,
+      "concept": "throw",
+      "definition": "Palabra clave utilizada para lanzar explícitamente una excepción desde el código."
+    },
+    {
+      "id": 22,
+      "concept": "throws",
+      "definition": "Palabra clave utilizada en la declaración de un método para indicar que este puede propagar determinadas excepciones hacia quien lo invoque."
+    },
+    {
+      "id": 23,
+      "concept": "try-with-resources",
+      "definition": "Construcción de Java que permite declarar recursos dentro del bloque try para que sean cerrados automáticamente al terminar su utilización."
+    },
+    {
+      "id": 24,
+      "concept": "Excepción personalizada",
+      "definition": "Clase de excepción creada por el desarrollador, normalmente extendiendo Exception o RuntimeException, para representar situaciones de error específicas de la aplicación."
+    },
+    {
+      "id": 25,
+      "concept": "Logging API",
+      "definition": "API de Java que permite registrar el comportamiento de una aplicación mediante mensajes de log, niveles, handlers y formatos."
+    },
+    {
+      "id": 26,
+      "concept": "Logger",
+      "definition": "Objeto utilizado para registrar mensajes relacionados con la ejecución y el comportamiento de una aplicación."
+    },
+    {
+      "id": 27,
+      "concept": "Nivel de logging",
+      "definition": "Clasificación que determina la importancia o severidad de un mensaje registrado, como INFO, WARNING o SEVERE."
+    },
+    {
+      "id": 28,
+      "concept": "Handler",
+      "definition": "Componente del sistema de logging encargado de recibir los mensajes registrados y determinar dónde o cómo se presentan, por ejemplo en consola o en un archivo."
+    },
+    {
+      "id": 29,
+      "concept": "Date-Time API",
+      "definition": "API introducida en Java 8, ubicada principalmente en el paquete java.time, que proporciona clases modernas para representar y manipular fechas, horas, zonas horarias e instantes."
+    },
+    {
+      "id": 30,
+      "concept": "LocalDate",
+      "definition": "Clase que representa una fecha formada por año, mes y día sin incluir información sobre la hora ni la zona horaria."
+    },
+    {
+      "id": 31,
+      "concept": "LocalTime",
+      "definition": "Clase que representa una hora sin incluir una fecha ni una zona horaria."
+    },
+    {
+      "id": 32,
+      "concept": "LocalDateTime",
+      "definition": "Clase que representa simultáneamente una fecha y una hora, pero sin información sobre una zona horaria."
+    },
+    {
+      "id": 33,
+      "concept": "ZonedDateTime",
+      "definition": "Clase que representa una fecha y una hora asociadas a una zona horaria concreta."
+    },
+    {
+      "id": 34,
+      "concept": "Instant",
+      "definition": "Clase que representa un momento concreto de tiempo en UTC, útil para representar instantes independientes de la zona geográfica."
+    },
+    {
+      "id": 35,
+      "concept": "Functional Interface",
+      "definition": "Interfaz que contiene exactamente un método abstracto y que puede ser implementada mediante una expresión lambda."
+    },
+    {
+      "id": 36,
+      "concept": "Lambda Expression",
+      "definition": "Sintaxis que permite representar un bloque de comportamiento de forma concisa y utilizarlo, por ejemplo, como argumento de un método o como implementación de una interfaz funcional."
+    },
+    {
+      "id": 37,
+      "concept": "Predicate",
+      "definition": "Interfaz funcional que representa una condición y recibe un elemento para devolver un resultado booleano, normalmente true o false."
+    },
+    {
+      "id": 38,
+      "concept": "Function",
+      "definition": "Interfaz funcional que recibe un valor de entrada y devuelve un resultado, permitiendo representar transformaciones de un tipo de dato a otro."
+    },
+    {
+      "id": 39,
+      "concept": "Stream",
+      "definition": "Abstracción de Java que permite procesar colecciones de objetos mediante una secuencia de operaciones funcionales organizadas en forma de pipeline."
+    },
+    {
+      "id": 40,
+      "concept": "Operaciones intermedias y terminales",
+      "definition": "Las operaciones intermedias de un Stream, como map() y filter(), construyen el pipeline y devuelven otro Stream; las operaciones terminales, como forEach(), collect() y count(), producen el resultado final y desencadenan el procesamiento."
+    }
+  ]
+}

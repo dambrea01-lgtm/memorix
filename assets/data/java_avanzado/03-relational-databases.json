@@ -1,0 +1,360 @@
+{
+  "metadata": {
+    "course": "Java",
+    "section": "03-relational-databases",
+    "title": "Bases de datos relacionales, JDBC y Jakarta Persistence",
+    "description": "70 tarjetas de estudio sobre bases de datos relacionales, SQL, JDBC, transacciones, JPA, Hibernate, JPQL, Criteria API, bases de datos locales y Maven."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Relational Database",
+      "definition": "Sistema de almacenamiento de información que organiza los datos en tablas formadas por filas y columnas, permitiendo establecer relaciones entre diferentes conjuntos de información."
+    },
+    {
+      "id": 2,
+      "concept": "Table",
+      "definition": "Estructura que almacena información de una misma entidad o categoría, organizada mediante registros y campos."
+    },
+    {
+      "id": 3,
+      "concept": "Record (Row)",
+      "definition": "Conjunto de valores que representa una instancia concreta dentro de una estructura tabular y contiene información relacionada con un elemento."
+    },
+    {
+      "id": 4,
+      "concept": "Column",
+      "definition": "Campo de una estructura tabular que representa una característica determinada de los elementos almacenados y que posee un tipo de dato definido."
+    },
+    {
+      "id": 5,
+      "concept": "Primary Key",
+      "definition": "Campo o conjunto de campos que permite identificar de manera única cada registro de una tabla y evita que existan identificadores repetidos."
+    },
+    {
+      "id": 6,
+      "concept": "Foreign Key",
+      "definition": "Campo o conjunto de campos que establece una referencia hacia el identificador de otra tabla, permitiendo relacionar registros y mantener la integridad de los datos."
+    },
+    {
+      "id": 7,
+      "concept": "One-to-One Relationship",
+      "definition": "Asociación en la que cada registro de una tabla puede estar vinculado como máximo con un registro de otra tabla, y viceversa."
+    },
+    {
+      "id": 8,
+      "concept": "One-to-Many Relationship",
+      "definition": "Asociación en la que un registro de una tabla puede estar vinculado con varios registros de otra, mientras que cada uno de estos últimos pertenece a un único registro de origen."
+    },
+    {
+      "id": 9,
+      "concept": "Many-to-Many Relationship",
+      "definition": "Asociación en la que varios registros de una tabla pueden relacionarse con varios registros de otra. Normalmente necesita una estructura intermedia para almacenar las correspondencias."
+    },
+    {
+      "id": 10,
+      "concept": "SQL",
+      "definition": "Lenguaje utilizado para definir estructuras de almacenamiento, consultar información, insertar registros, modificar datos y eliminar contenido en sistemas de bases de datos relacionales."
+    },
+    {
+      "id": 11,
+      "concept": "DDL",
+      "definition": "Conjunto de instrucciones destinadas a crear, modificar y eliminar estructuras de una base de datos, como tablas, índices y otros objetos."
+    },
+    {
+      "id": 12,
+      "concept": "DML",
+      "definition": "Conjunto de instrucciones utilizadas para insertar nuevos registros, modificar los existentes o eliminar información almacenada."
+    },
+    {
+      "id": 13,
+      "concept": "SELECT",
+      "definition": "Instrucción utilizada para recuperar información almacenada, permitiendo elegir los campos que se desean consultar y aplicar condiciones para filtrar los resultados."
+    },
+    {
+      "id": 14,
+      "concept": "JOIN",
+      "definition": "Operación que combina información procedente de dos o más tablas mediante condiciones que relacionan sus registros."
+    },
+    {
+      "id": 15,
+      "concept": "JDBC",
+      "definition": "API de Java que proporciona las herramientas necesarias para establecer conexiones con bases de datos, ejecutar instrucciones y recuperar los resultados obtenidos."
+    },
+    {
+      "id": 16,
+      "concept": "JDBC Driver",
+      "definition": "Componente de software que permite a una aplicación Java comunicarse con un sistema gestor de bases de datos concreto, traduciendo las operaciones al protocolo que este entiende."
+    },
+    {
+      "id": 17,
+      "concept": "DriverManager",
+      "definition": "Clase que gestiona los controladores disponibles y proporciona métodos para establecer conexiones con diferentes sistemas de almacenamiento."
+    },
+    {
+      "id": 18,
+      "concept": "Connection",
+      "definition": "Objeto que representa una comunicación activa entre una aplicación y un sistema de almacenamiento, permitiendo ejecutar operaciones y gestionar transacciones."
+    },
+    {
+      "id": 19,
+      "concept": "Statement",
+      "definition": "Objeto que permite enviar instrucciones de consulta o modificación al sistema de almacenamiento utilizando cadenas de texto con el código correspondiente."
+    },
+    {
+      "id": 20,
+      "concept": "PreparedStatement",
+      "definition": "Objeto que permite ejecutar instrucciones con valores sustituibles, separando los datos del código y ayudando a prevenir ataques mediante inyección de código SQL."
+    },
+    {
+      "id": 21,
+      "concept": "CallableStatement",
+      "definition": "Objeto utilizado para invocar procedimientos almacenados en el sistema gestor, pudiendo enviar parámetros y recuperar valores de salida."
+    },
+    {
+      "id": 22,
+      "concept": "ResultSet",
+      "definition": "Objeto que contiene los registros obtenidos después de ejecutar una consulta y permite recorrerlos para recuperar los valores de sus diferentes campos."
+    },
+    {
+      "id": 23,
+      "concept": "SQL Injection",
+      "definition": "Vulnerabilidad que aparece cuando datos externos se incorporan de forma insegura a una instrucción de consulta, permitiendo alterar su comportamiento y ejecutar operaciones no deseadas."
+    },
+    {
+      "id": 24,
+      "concept": "Transaction",
+      "definition": "Unidad de trabajo formada por varias operaciones que deben tratarse como un conjunto, de manera que los cambios se confirmen conjuntamente o se deshagan si ocurre un problema."
+    },
+    {
+      "id": 25,
+      "concept": "Commit",
+      "definition": "Operación que confirma de manera definitiva los cambios realizados durante una unidad de trabajo y los guarda en el sistema de almacenamiento."
+    },
+    {
+      "id": 26,
+      "concept": "Rollback",
+      "definition": "Operación que deshace los cambios pendientes de una unidad de trabajo cuando se produce un error o se decide cancelar las modificaciones."
+    },
+    {
+      "id": 27,
+      "concept": "JPA (Jakarta Persistence)",
+      "definition": "Especificación de Java que establece un conjunto de interfaces y anotaciones para gestionar la persistencia de objetos y su correspondencia con estructuras de almacenamiento relacionales."
+    },
+    {
+      "id": 28,
+      "concept": "ORM",
+      "definition": "Técnica que permite relacionar los objetos de una aplicación con las estructuras de una base de datos, evitando tener que transformar manualmente cada operación entre ambos modelos."
+    },
+    {
+      "id": 29,
+      "concept": "Hibernate",
+      "definition": "Framework de Java que implementa una especificación de persistencia y facilita la correspondencia entre objetos y tablas, gestionando operaciones de almacenamiento y recuperación."
+    },
+    {
+      "id": 30,
+      "concept": "Entity",
+      "definition": "Clase Java que representa un elemento persistente y cuyos objetos pueden almacenarse en una tabla mediante la configuración correspondiente."
+    },
+    {
+      "id": 31,
+      "concept": "@Entity",
+      "definition": "Anotación que indica al proveedor de persistencia que una clase debe tratarse como un tipo de objeto que puede almacenarse en la base de datos."
+    },
+    {
+      "id": 32,
+      "concept": "@Id",
+      "definition": "Anotación que identifica el atributo de una clase que representa la clave única utilizada para distinguir cada objeto persistente."
+    },
+    {
+      "id": 33,
+      "concept": "@GeneratedValue",
+      "definition": "Anotación que permite configurar la generación automática del identificador de los objetos persistentes mediante una estrategia determinada."
+    },
+    {
+      "id": 34,
+      "concept": "@Column",
+      "definition": "Anotación que permite configurar cómo se corresponde un atributo de una clase con un campo de una tabla, incluyendo aspectos como su nombre, longitud o posibilidad de admitir valores nulos."
+    },
+    {
+      "id": 35,
+      "concept": "@OneToMany",
+      "definition": "Anotación que permite declarar una asociación en la que un objeto puede estar relacionado con una colección de objetos de otro tipo."
+    },
+    {
+      "id": 36,
+      "concept": "@ManyToOne",
+      "definition": "Anotación que representa una asociación en la que varios objetos pueden estar vinculados a un mismo objeto de otra clase."
+    },
+    {
+      "id": 37,
+      "concept": "@ManyToMany",
+      "definition": "Anotación que permite representar una asociación en la que múltiples objetos de una clase pueden relacionarse con múltiples objetos de otra clase, habitualmente mediante una tabla intermedia."
+    },
+    {
+      "id": 38,
+      "concept": "EntityManager",
+      "definition": "Objeto encargado de gestionar el ciclo de vida de los objetos persistentes, permitiendo crearlos, buscarlos, modificarlos y eliminarlos."
+    },
+    {
+      "id": 39,
+      "concept": "EntityManagerFactory",
+      "definition": "Componente que se encarga de crear las instancias utilizadas para gestionar objetos persistentes y que normalmente se configura una vez para cada unidad de persistencia."
+    },
+    {
+      "id": 40,
+      "concept": "Persistence Context",
+      "definition": "Entorno de seguimiento en el que se mantienen los objetos gestionados por el sistema de persistencia, permitiendo detectar modificaciones y sincronizarlas con la base de datos."
+    },
+    {
+      "id": 41,
+      "concept": "Persist",
+      "definition": "Operación que incorpora un objeto nuevo al entorno de gestión para que pueda almacenarse de forma permanente en la base de datos."
+    },
+    {
+      "id": 42,
+      "concept": "JPQL",
+      "definition": "Lenguaje de consultas orientado a objetos que permite recuperar información utilizando entidades y sus atributos en lugar de trabajar directamente con nombres de tablas y columnas."
+    },
+    {
+      "id": 43,
+      "concept": "Named Parameter",
+      "definition": "Marcador identificado mediante un nombre que se utiliza dentro de una consulta para introducir un valor posteriormente, evitando concatenar directamente los datos en el texto de la instrucción."
+    },
+    {
+      "id": 44,
+      "concept": "Native SQL Query",
+      "definition": "Consulta que permite ejecutar directamente instrucciones del lenguaje propio del sistema gestor de bases de datos, en lugar de utilizar el lenguaje de consultas orientado a entidades."
+    },
+    {
+      "id": 45,
+      "concept": "Criteria API",
+      "definition": "API de Java que permite construir consultas de manera programática mediante objetos y métodos, evitando tener que escribir toda la instrucción como una cadena de texto."
+    },
+    {
+      "id": 46,
+      "concept": "CriteriaBuilder",
+      "definition": "Objeto que proporciona métodos para construir consultas dinámicas, crear condiciones, realizar comparaciones y combinar diferentes expresiones."
+    },
+    {
+      "id": 47,
+      "concept": "H2 Database",
+      "definition": "Sistema gestor de bases de datos ligero escrito en Java que puede ejecutarse dentro de la propia aplicación y utilizarse para pruebas y desarrollo sin necesitar un servidor independiente."
+    },
+    {
+      "id": 48,
+      "concept": "In-Memory Database",
+      "definition": "Base de datos cuyos datos se mantienen principalmente en la memoria del proceso, lo que permite realizar operaciones rápidas y utilizarla habitualmente en pruebas o entornos temporales."
+    },
+    {
+      "id": 49,
+      "concept": "Docker Container",
+      "definition": "Entorno aislado que permite ejecutar una aplicación o servicio con sus dependencias y configuración, facilitando disponer de un sistema gestor de bases de datos local sin instalarlo directamente en el sistema operativo."
+    },
+    {
+      "id": 50,
+      "concept": "Maven",
+      "definition": "Herramienta de automatización y gestión de proyectos Java que permite administrar dependencias, compilar el código, ejecutar pruebas y generar paquetes preparados para su distribución."
+    },
+    {
+      "id": 51,
+      "concept": "DataSource",
+      "definition": "Objeto que proporciona conexiones a una base de datos y permite centralizar su configuración. Puede utilizarse junto con implementaciones que gestionan grupos de conexiones reutilizables."
+    },
+    {
+      "id": 52,
+      "concept": "Connection Pool",
+      "definition": "Conjunto de conexiones previamente creadas que pueden reutilizarse entre diferentes operaciones, reduciendo el coste de abrir y cerrar comunicaciones continuamente."
+    },
+    {
+      "id": 53,
+      "concept": "JDBC URL",
+      "definition": "Cadena de conexión que identifica el tipo de controlador y proporciona los datos necesarios para localizar el sistema gestor de bases de datos y establecer la comunicación."
+    },
+    {
+      "id": 54,
+      "concept": "executeQuery()",
+      "definition": "Método utilizado para ejecutar una instrucción de consulta que devuelve un conjunto de registros que pueden recorrerse posteriormente."
+    },
+    {
+      "id": 55,
+      "concept": "executeUpdate()",
+      "definition": "Método empleado para ejecutar instrucciones que modifican información o estructuras, devolviendo habitualmente el número de registros afectados."
+    },
+    {
+      "id": 56,
+      "concept": "Batch Processing",
+      "definition": "Técnica que permite acumular varias instrucciones y enviarlas juntas al sistema gestor, reduciendo las comunicaciones necesarias para realizar múltiples operaciones."
+    },
+    {
+      "id": 57,
+      "concept": "Database Metadata",
+      "definition": "Información que describe las características y estructuras de una base de datos, como sus tablas, columnas, tipos de datos y capacidades del sistema."
+    },
+    {
+      "id": 58,
+      "concept": "Lazy Loading",
+      "definition": "Estrategia de recuperación en la que determinados datos relacionados no se cargan inmediatamente, sino cuando la aplicación intenta acceder a ellos."
+    },
+    {
+      "id": 59,
+      "concept": "Eager Loading",
+      "definition": "Estrategia de recuperación en la que determinados datos relacionados se cargan de forma anticipada junto con el objeto principal, aunque todavía no se hayan solicitado expresamente."
+    },
+    {
+      "id": 60,
+      "concept": "Entity Lifecycle",
+      "definition": "Conjunto de estados por los que puede pasar un objeto gestionado por el sistema de persistencia, desde que se crea hasta que queda almacenado, separado del seguimiento o eliminado."
+    },
+    {
+      "id": 61,
+      "concept": "Merge",
+      "definition": "Operación que copia los cambios de un objeto separado al contexto de persistencia y devuelve una instancia gestionada que representa el estado actualizado."
+    },
+    {
+      "id": 62,
+      "concept": "Remove",
+      "definition": "Operación que marca un objeto gestionado para su eliminación de la base de datos cuando se sincronizan los cambios pendientes."
+    },
+    {
+      "id": 63,
+      "concept": "JPQL Parameter Binding",
+      "definition": "Mecanismo que permite asociar valores a los marcadores definidos en una consulta mediante métodos específicos, evitando construir instrucciones mediante concatenación de cadenas."
+    },
+    {
+      "id": 64,
+      "concept": "getSingleResult()",
+      "definition": "Método que obtiene un único resultado de una consulta y puede producir una excepción si no encuentra ningún registro o si devuelve más de uno."
+    },
+    {
+      "id": 65,
+      "concept": "getResultList()",
+      "definition": "Método que devuelve los resultados de una consulta en forma de lista, permitiendo recorrer todos los elementos encontrados."
+    },
+    {
+      "id": 66,
+      "concept": "CriteriaQuery",
+      "definition": "Objeto que representa la estructura de una consulta construida mediante la API programática, incluyendo los elementos que se desean recuperar y las condiciones que deben cumplirse."
+    },
+    {
+      "id": 67,
+      "concept": "Root",
+      "definition": "Elemento que representa la entidad principal desde la que comienza una consulta construida mediante la API programática y permite acceder a sus atributos."
+    },
+    {
+      "id": 68,
+      "concept": "persistence.xml",
+      "definition": "Archivo de configuración que permite definir una unidad de persistencia, indicar las clases que participan en ella y establecer propiedades como el proveedor y la conexión con la base de datos."
+    },
+    {
+      "id": 69,
+      "concept": "H2 In-Memory Mode",
+      "definition": "Modalidad de funcionamiento en la que la información se conserva en memoria durante la ejecución de la aplicación y normalmente desaparece al finalizar la instancia correspondiente."
+    },
+    {
+      "id": 70,
+      "concept": "Maven Package",
+      "definition": "Fase del ciclo de construcción que compila el proyecto, ejecuta las etapas anteriores necesarias y genera un archivo empaquetado que puede distribuirse o utilizarse posteriormente."
+    }
+  ]
+}

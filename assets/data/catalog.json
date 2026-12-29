@@ -1,0 +1,150 @@
+{
+    "version":  "0.1.0",
+    "categories":  [
+                       {
+                           "id":  "english_in_use",
+                           "title":  "English in Use",
+                           "description":  "Gramática, verbos modales y estructuras clave en inglés.",
+                           "icon":  "language",
+                           "colorHex":  "#6C63FF",
+                           "requiredPoints":  0,
+                           "topics":  [
+                                          {
+                                              "id":  "01-can-could-able-to",
+                                              "title":  "01. can, could and (be) able to",
+                                              "assetPath":  "assets/data/english_in_use/01-can-could-able-to.json"
+                                          },
+                                          {
+                                              "id":  "02-could-could-have-done",
+                                              "title":  "02. could have done",
+                                              "assetPath":  "assets/data/english_in_use/02-could-could-have-done.json"
+                                          },
+                                          {
+                                              "id":  "03-must-and-cant",
+                                              "title":  "03. Must and Can\u0027t",
+                                              "assetPath":  "assets/data/english_in_use/03-must-and-cant.json"
+                                          },
+                                          {
+                                              "id":  "04-may-might-could",
+                                              "title":  "04. May, Might \u0026 Could",
+                                              "assetPath":  "assets/data/english_in_use/04-may-might-could.json"
+                                          }
+                                      ]
+                       },
+                       {
+                           "id":  "flutter",
+                           "title":  "Flutter \u0026 Dart",
+                           "description":  "Fundamentos de Dart, widgets básicos y desarrollo multiplataforma.",
+                           "icon":  "devices",
+                           "colorHex":  "#0284C7",
+                           "requiredPoints":  0,
+                           "topics":  [
+                                          {
+                                              "id":  "01-introduccion-Flutter",
+                                              "title":  "01. Introducción a Flutter",
+                                              "assetPath":  "assets/data/flutter/01-introduccion-Flutter.json"
+                                          },
+                                          {
+                                              "id":  "02-dart-essentials",
+                                              "title":  "02. Dart Essentials",
+                                              "assetPath":  "assets/data/flutter/02-dart-essentials.json"
+                                          },
+                                          {
+                                              "id":  "03-flutter-building-the-movie-app",
+                                              "title":  "03. Construyendo una app de peliculas de Flutter",
+                                              "assetPath":  "assets/data/flutter/03-flutter-building-the-movie-app.json"
+                                          },
+                                          {
+                                              "id":  "04-basic-widgets",
+                                              "title":  "04. Basic Widgets",
+                                              "assetPath":  "assets/data/flutter/04-basic-widgets.json"
+                                          }
+                                      ]
+                       },
+                       {
+                           "id":  "hack_leaks",
+                           "title":  "Hack Leaks",
+                           "description":  "Protección de fuentes, adquisición segura y análisis en terminal.",
+                           "icon":  "shield",
+                           "colorHex":  "#059669",
+                           "requiredPoints":  0,
+                           "topics":  [
+                                          {
+                                              "id":  "01-proteccion-fuentes",
+                                              "title":  "01. Proteccion de fuentes",
+                                              "assetPath":  "assets/data/hack_leaks/01-proteccion-fuentes.json"
+                                          },
+                                          {
+                                              "id":  "02-adquisicion-segura-de-datos",
+                                              "title":  "02. Adquisicion segura de datos",
+                                              "assetPath":  "assets/data/hack_leaks/02-adquisicion-segura-de-datos.json"
+                                          },
+                                          {
+                                              "id":  "03-The-Command-Line-Interface",
+                                              "title":  "03. Linux y Administración de Sistemas",
+                                              "assetPath":  "assets/data/hack_leaks/03-The-Command-Line-Interface.json"
+                                          },
+                                          {
+                                              "id":  "04-exploring-dataset-in-terminal",
+                                              "title":  "04. Explorando dataset en la terminal",
+                                              "assetPath":  "assets/data/hack_leaks/04-exploring-dataset-in-terminal.json"
+                                          }
+                                      ]
+                       },
+                       {
+                           "id":  "java_avanzado",
+                           "title":  "Java Avanzado",
+                           "description":  "Java API, características modernas 17-21, bases de datos y testing.",
+                           "icon":  "code",
+                           "colorHex":  "#D97706",
+                           "requiredPoints":  0,
+                           "topics":  [
+                                          {
+                                              "id":  "01-java-api-collections-nio-exceptions-logging-datetime-lambdas-streams",
+                                              "title":  "01. Java API",
+                                              "assetPath":  "assets/data/java_avanzado/01-java-api-collections-nio-exceptions-logging-datetime-lambdas-streams.json"
+                                          },
+                                          {
+                                              "id":  "02-java-modern-features",
+                                              "title":  "02. Java Modern Features (Java 17-21)",
+                                              "assetPath":  "assets/data/java_avanzado/02-java-modern-features.json"
+                                          },
+                                          {
+                                              "id":  "03-relational-databases",
+                                              "title":  "03. Bases de datos relacionales, JDBC y Jakarta Persistence",
+                                              "assetPath":  "assets/data/java_avanzado/03-relational-databases.json"
+                                          },
+                                          {
+                                              "id":  "04-preventing-unexpected-behaviors-with-tests",
+                                              "title":  "04. preventing unexpected behaviors with tests",
+                                              "assetPath":  "assets/data/java_avanzado/04-preventing-unexpected-behaviors-with-tests.json"
+                                          }
+                                      ]
+                       },
+                       {
+                           "id":  "linux_systemd",
+                           "title":  "Linux \u0026 systemd",
+                           "description":  "Proceso de arranque, targets, servicios y administración Linux.",
+                           "icon":  "terminal",
+                           "colorHex":  "#DC2626",
+                           "requiredPoints":  0,
+                           "topics":  [
+                                          {
+                                              "id":  "01-linux-systemd-boot-process-systemv-targets-services-dependencies",
+                                              "title":  "01. Linux: systemd, proceso de arranque, System V, targets, servicios y dependencias",
+                                              "assetPath":  "assets/data/linux_systemd/01-linux-systemd-boot-process-systemv-targets-services-dependencies.json"
+                                          },
+                                          {
+                                              "id":  "02-linux-boot-and-startup",
+                                              "title":  "02. Linux: arranque e inicio del sistema",
+                                              "assetPath":  "assets/data/linux_systemd/02-linux-boot-and-startup.json"
+                                          },
+                                          {
+                                              "id":  "03-systemd-linux-boot-and-service-control",
+                                              "title":  "03. configuración del arranque de Linux, admi de servicios ...",
+                                              "assetPath":  "assets/data/linux_systemd/03-systemd-linux-boot-and-service-control.json"
+                                          }
+                                      ]
+                       }
+                   ]
+}

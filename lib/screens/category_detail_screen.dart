@@ -1,0 +1,492 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../core/constants/app_icons.dart';
+import '../core/theme/app_theme.dart';
+import '../models/study_topic.dart';
+import '../state/memorix_store.dart';
+import 'flashcards_screen.dart';
+import 'games/match_connect_game_screen.dart';
+import 'games/memory_flip_game_screen.dart';
+
+class CategoryDetailScreen extends StatelessWidget {
+  const CategoryDetailScreen({
+    super.key,
+    required this.store,
+    required this.categoryId,
+    required this.onEditTopic,
+  });
+
+  final MemorixStore store;
+  final String categoryId;
+  final void Function(StudyTopic? topic) onEditTopic;
+
+  void _showJsonPreview(BuildContext context, StudyTopic topic) {
+    final pretty = topic.toPrettyPortableJson();
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('JSON · ${topic.title}'),
+        content: SizedBox(
+          width: 620,
+          height: 420,
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SingleChildScrollView(
+              child: SelectableText(
+                pretty,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Color(0xFFE2E8F0),
+                  height: 1.45,
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: pretty));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('JSON copiado al portapapeles.')),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            label: const Text('Copiar JSON'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showGamePicker(BuildContext context, StudyTopic topic) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Elige un minijuego',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                topic.title,
+                style: const TextStyle(color: AppTheme.textMuted),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppTheme.border),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.hub_rounded, color: AppTheme.primary),
+                ),
+                title: const Text(
+                  'Conectar Conceptos',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'Relaciona cada término con su definición por rondas.',
+                ),
+                trailing: const Icon(Icons.play_arrow_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  store.selectTopic(topic.categoryId, topic.id);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MatchConnectGameScreen(
+                        store: store,
+                        topic: topic,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppTheme.border),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentMint.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.grid_view_rounded,
+                    color: AppTheme.accentMint,
+                  ),
+                ),
+                title: const Text(
+                  'Cartas Boca Abajo (Memoria)',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'Voltea las cartas y conecta parejas de concepto y definición.',
+                ),
+                trailing: const Icon(Icons.play_arrow_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  store.selectTopic(topic.categoryId, topic.id);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MemoryFlipGameScreen(
+                        store: store,
+                        topic: topic,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final category = store.categoryById(categoryId);
+        if (category == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Temática')),
+            body: const Center(child: Text('Temática no encontrada.')),
+          );
+        }
+
+        final accent = AppIcons.colorFromHex(category.colorHex);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(category.title),
+            actions: [
+              TextButton.icon(
+                onPressed: () {
+                  store.selectCategory(category.id);
+                  onEditTopic(null);
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Añadir tema JSON'),
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Icon(
+                            AppIcons.fromKey(category.icon),
+                            color: accent,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                category.title,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                category.description,
+                                style: const TextStyle(
+                                  color: AppTheme.textMuted,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '${category.topics.length} temarios · ${category.totalCards} tarjetas de estudio',
+                                style: TextStyle(
+                                  color: accent,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  if (category.topics.isEmpty)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.note_add_outlined,
+                              size: 44,
+                              color: AppTheme.textMuted,
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Esta temática aún no tiene temarios JSON.',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Usa el Editor JSON para importar un archivo o crear tarjetas desde cero.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: AppTheme.textMuted),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              onPressed: () {
+                                store.selectCategory(category.id);
+                                onEditTopic(null);
+                              },
+                              icon: const Icon(Icons.data_object_rounded),
+                              label: const Text('Ir al Editor JSON'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    ...category.topics.map((topic) {
+                      final isCompleted =
+                          store.profile.completedTopicIds.contains(topic.id);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 3,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: accent.withValues(
+                                                    alpha: 0.12,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  '${topic.cards.length} tarjetas',
+                                                  style: TextStyle(
+                                                    color: accent,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              if (topic.isCustom)
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: AppTheme.background,
+                                                    borderRadius:
+                                                        BorderRadius.circular(8),
+                                                  ),
+                                                  child: const Text(
+                                                    'JSON local',
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: AppTheme.textMuted,
+                                                    ),
+                                                  ),
+                                                ),
+                                              if (isCompleted) ...[
+                                                const SizedBox(width: 8),
+                                                const Icon(
+                                                  Icons.verified_rounded,
+                                                  color: AppTheme.accentMint,
+                                                  size: 18,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            topic.title,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppTheme.textPrimary,
+                                            ),
+                                          ),
+                                          if (topic.metadata.description
+                                              .isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              topic.metadata.description,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                color: AppTheme.textMuted,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    PopupMenuButton<String>(
+                                      onSelected: (action) async {
+                                        if (action == 'view_json') {
+                                          _showJsonPreview(context, topic);
+                                        } else if (action == 'edit') {
+                                          onEditTopic(topic);
+                                        } else if (action == 'delete') {
+                                          await store.deleteCustomTopic(topic.id);
+                                        }
+                                      },
+                                      itemBuilder: (_) => [
+                                        const PopupMenuItem(
+                                          value: 'view_json',
+                                          child: Text('Ver / Copiar JSON'),
+                                        ),
+                                        const PopupMenuItem(
+                                          value: 'edit',
+                                          child: Text('Editar en Editor JSON'),
+                                        ),
+                                        if (topic.isCustom)
+                                          const PopupMenuItem(
+                                            value: 'delete',
+                                            child: Text(
+                                              'Eliminar temario',
+                                              style:
+                                                  TextStyle(color: Colors.red),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 8,
+                                  children: [
+                                    FilledButton.icon(
+                                      onPressed: () {
+                                        store.selectTopic(
+                                          topic.categoryId,
+                                          topic.id,
+                                        );
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => FlashcardsScreen(
+                                              store: store,
+                                              category: category,
+                                              initialTopic: topic,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(
+                                        Icons.style_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Estudiar Flashcards'),
+                                    ),
+                                    OutlinedButton.icon(
+                                      onPressed: () =>
+                                          _showGamePicker(context, topic),
+                                      icon: const Icon(
+                                        Icons.sports_esports_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Jugar'),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

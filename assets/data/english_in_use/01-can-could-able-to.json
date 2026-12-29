@@ -1,0 +1,132 @@
+{
+    "metadata": {
+        "course": "English Grammar",
+        "section": "can-could-able-to",
+        "title": "Can, Could, Be Able To & Managed To",
+        "description": "Tarjetas de repaso sobre el uso de can, could, be able to y managed to para expresar habilidad, posibilidad y capacidad en diferentes tiempos verbales."
+    },
+
+    "cards": [
+
+        {
+            "id": 1,
+            "concept": "CAN",
+            "definition": "Modal verb utilizado principalmente para expresar habilidad o capacidad en el presente. También puede expresar permiso o posibilidad. Ejemplo: I can swim."
+        },
+
+        {
+            "id": 2,
+            "concept": "CAN + base verb",
+            "definition": "Después de can siempre utilizamos el verbo en su forma base, sin to y sin -s en tercera persona. Ejemplos: I can swim, She can drive, They can speak English."
+        },
+
+        {
+            "id": 3,
+            "concept": "CAN para habilidad presente",
+            "definition": "Can es la forma más habitual y natural para expresar que alguien tiene una habilidad en el presente. Ejemplo: I can play the piano."
+        },
+
+        {
+            "id": 4,
+            "concept": "CAN para permiso",
+            "definition": "Can también puede utilizarse para pedir o conceder permiso, especialmente en situaciones cotidianas. Ejemplos: Can I go home? You can use my computer."
+        },
+
+        {
+            "id": 5,
+            "concept": "CAN para posibilidad",
+            "definition": "Can puede expresar que algo es posible o puede ocurrir. Ejemplo: It can be very cold here in winter."
+        },
+
+        {
+            "id": 6,
+            "concept": "CAN'T",
+            "definition": "Forma negativa de can. Se utiliza para expresar que alguien no tiene una habilidad, que algo no es posible o que algo no está permitido. Ejemplo: I can't swim."
+        },
+
+        {
+            "id": 7,
+            "concept": "Pronunciación de CAN",
+            "definition": "En una frase normal y sin énfasis, can suele pronunciarse de forma débil como /kən/. Cuando se enfatiza o se contrasta, puede pronunciarse /kæn/. Ejemplo: I can swim → /aɪ kən swɪm/."
+        },
+
+        {
+            "id": 8,
+            "concept": "COULD",
+            "definition": "Modal verb que se utiliza principalmente para hablar de habilidades o capacidades generales en el pasado. Ejemplo: When I was a child, I could run very fast."
+        },
+
+        {
+            "id": 9,
+            "concept": "COULD para habilidad general pasada",
+            "definition": "Could expresa que una persona tenía una capacidad o habilidad durante un período del pasado, no necesariamente que consiguió realizar una acción concreta en una situación determinada. Ejemplo: When I was younger, I could swim very well."
+        },
+
+        {
+            "id": 10,
+            "concept": "COULD para verbos de percepción",
+            "definition": "Could se utiliza habitualmente para expresar que alguien podía percibir algo en una situación concreta del pasado con verbos como see, hear, smell o feel. Ejemplo: I could hear someone outside."
+        },
+
+        {
+            "id": 11,
+            "concept": "COULDN'T",
+            "definition": "Forma negativa de could. Puede utilizarse tanto para expresar una incapacidad general en el pasado como para indicar que alguien no consiguió realizar una acción concreta. Ejemplos: I couldn't swim when I was five. I couldn't open the door."
+        },
+
+        {
+            "id": 12,
+            "concept": "BE ABLE TO",
+            "definition": "Estructura que significa aproximadamente lo mismo que can cuando hablamos de capacidad, pero que permite expresar la idea de habilidad en tiempos y estructuras donde can no puede utilizarse."
+        },
+
+        {
+            "id": 13,
+            "concept": "CAN vs BE ABLE TO en presente",
+            "definition": "Ambas estructuras pueden expresar habilidad presente, pero can es normalmente más natural y frecuente. Ejemplos: I can swim. / I am able to swim. La segunda es correcta, pero puede sonar más formal o enfática."
+        },
+
+        {
+            "id": 14,
+            "concept": "BE ABLE TO en otros tiempos",
+            "definition": "Be able to es especialmente útil porque puede combinarse con diferentes tiempos y estructuras. Ejemplos: I will be able to help. I have been able to help. I want to be able to help."
+        },
+
+        {
+            "id": 15,
+            "concept": "WILL BE ABLE TO",
+            "definition": "Forma utilizada para expresar capacidad en el futuro. No podemos decir 'I will can'. La estructura correcta es will be able to + verbo base. Ejemplo: I will be able to drive next year."
+        },
+
+        {
+            "id": 16,
+            "concept": "WAS/WERE ABLE TO",
+            "definition": "Se utiliza especialmente para hablar de una situación concreta del pasado en la que alguien consiguió realizar una acción. Ejemplo: I was able to find my keys."
+        },
+
+        {
+            "id": 17,
+            "concept": "COULD vs WAS/WERE ABLE TO",
+            "definition": "Como regla general, could expresa una habilidad general en el pasado, mientras que was/were able to se utiliza para una situación concreta en la que alguien consiguió hacer algo. Ejemplo: I could swim when I was six. / Yesterday, I was able to swim across the river."
+        },
+
+        {
+            "id": 18,
+            "concept": "MANAGED TO",
+            "definition": "Estructura utilizada para indicar que alguien consiguió hacer algo, normalmente a pesar de existir una dificultad o problema. Tiene un significado cercano a 'logré conseguir'. Ejemplo: I managed to finish my homework on time."
+        },
+
+        {
+            "id": 19,
+            "concept": "WAS/WERE ABLE TO vs MANAGED TO",
+            "definition": "Ambas estructuras pueden expresar éxito en una situación concreta del pasado. Managed to suele enfatizar el esfuerzo, la dificultad o el hecho de haber conseguido finalmente algo. Ejemplo: I was able to open the door. / I managed to open the door."
+        },
+
+        {
+            "id": 20,
+            "concept": "Resumen: CAN, COULD, BE ABLE TO y MANAGED TO",
+            "definition": "CAN → habilidad habitual en el presente. COULD → habilidad general en el pasado. WAS/WERE ABLE TO → capacidad conseguida en una situación concreta del pasado. MANAGED TO → conseguir realizar algo, normalmente a pesar de una dificultad. BE ABLE TO → alternativa a can y estructura necesaria para expresar capacidad en tiempos o construcciones donde can no puede utilizarse."
+        }
+
+    ]
+}

@@ -1,0 +1,260 @@
+{
+    "metadata": {
+        "course": "Flutter",
+        "section": "02-Dart-Essentials",
+        "title": "Dart Essentials",
+        "description": "50 tarjetas de repaso con los conceptos fundamentales de Dart Essentials."
+    },
+    "cards": [
+        {
+            "id": 1,
+            "concept": "Dart",
+            "definition": "Lenguaje de programación desarrollado por Google y utilizado por Flutter para crear aplicaciones. Permite trabajar con variables, funciones, clases, colecciones y programación asíncrona."
+        },
+        {
+            "id": 2,
+            "concept": "Variable",
+            "definition": "Espacio identificado por un nombre que permite almacenar un dato para utilizarlo posteriormente. Su valor puede cambiar o permanecer fijo según cómo se declare."
+        },
+        {
+            "id": 3,
+            "concept": "int",
+            "definition": "Tipo de dato utilizado para representar números enteros, es decir, números sin parte decimal. Ejemplo: int edad = 25;."
+        },
+        {
+            "id": 4,
+            "concept": "double",
+            "definition": "Tipo de dato utilizado para representar números que pueden tener parte decimal. Ejemplo: double precio = 19.95;."
+        },
+        {
+            "id": 5,
+            "concept": "String",
+            "definition": "Tipo de dato utilizado para almacenar cadenas de texto. Los valores se escriben entre comillas simples o dobles. Ejemplo: String nombre = 'Ana';."
+        },
+        {
+            "id": 6,
+            "concept": "bool",
+            "definition": "Tipo de dato booleano que solo admite dos valores: true o false. Se utiliza habitualmente para representar estados y evaluar condiciones."
+        },
+        {
+            "id": 7,
+            "concept": "var",
+            "definition": "Palabra clave que permite declarar una variable dejando que Dart deduzca su tipo a partir del valor inicial. La variable puede recibir nuevos valores compatibles con ese tipo."
+        },
+        {
+            "id": 8,
+            "concept": "final",
+            "definition": "Palabra clave que permite asignar un valor una sola vez. El valor se determina durante la ejecución del programa y no puede reasignarse posteriormente."
+        },
+        {
+            "id": 9,
+            "concept": "const",
+            "definition": "Palabra clave para declarar una constante cuyo valor debe conocerse en tiempo de compilación. No puede reasignarse y se utiliza para valores constantes."
+        },
+        {
+            "id": 10,
+            "concept": "List",
+            "definition": "Colección ordenada de elementos a los que se accede mediante su posición o índice. Puede contener elementos repetidos. Ejemplo: List<String> nombres = ['Ana', 'Luis'];."
+        },
+        {
+            "id": 11,
+            "concept": "Set",
+            "definition": "Colección de elementos únicos que no admite duplicados. Es útil cuando se necesita mantener un conjunto de valores sin repeticiones."
+        },
+        {
+            "id": 12,
+            "concept": "Map",
+            "definition": "Colección que almacena parejas de clave y valor. Cada clave identifica el valor asociado. Ejemplo: Map<String, int> edades = {'Ana': 20};."
+        },
+        {
+            "id": 13,
+            "concept": "Null Safety",
+            "definition": "Sistema de Dart que ayuda a evitar errores causados por el uso de valores null. Distingue entre tipos que no admiten null y tipos que sí pueden contenerlo."
+        },
+        {
+            "id": 14,
+            "concept": "Tipo nullable (?)",
+            "definition": "Un tipo declarado con ? puede contener un valor normal o null. Por ejemplo, String? telefono permite almacenar un texto o indicar que no hay teléfono disponible."
+        },
+        {
+            "id": 15,
+            "concept": "Operador ??",
+            "definition": "Operador de coalescencia nula que proporciona un valor alternativo cuando la expresión de la izquierda es null. Ejemplo: nombre ?? 'Sin nombre'."
+        },
+        {
+            "id": 16,
+            "concept": "Operador ?. ",
+            "definition": "Operador de acceso condicional que permite acceder a una propiedad o método solo si el objeto no es null. Si el objeto es null, la expresión devuelve null."
+        },
+        {
+            "id": 17,
+            "concept": "Operador !",
+            "definition": "Operador de aserción no nula que indica a Dart que se considera que un valor nullable no es null. Si realmente es null, puede producirse un error en tiempo de ejecución."
+        },
+        {
+            "id": 18,
+            "concept": "if / else",
+            "definition": "Estructura condicional que permite ejecutar diferentes bloques de código según se cumpla o no una condición. Puede ampliarse con else if para evaluar varias alternativas."
+        },
+        {
+            "id": 19,
+            "concept": "switch",
+            "definition": "Estructura de selección que permite ejecutar una alternativa según el valor de una expresión. En Dart moderno, los casos no continúan automáticamente al siguiente; también existe switch como expresión."
+        },
+        {
+            "id": 20,
+            "concept": "Operadores lógicos",
+            "definition": "Operadores utilizados para combinar o invertir condiciones. && significa AND y exige que ambas condiciones sean verdaderas; || significa OR y basta con que una lo sea; ! niega una condición."
+        },
+        {
+            "id": 21,
+            "concept": "Bucle for",
+            "definition": "Estructura repetitiva que ejecuta un bloque de código mientras se cumpla una condición. Habitualmente incluye una inicialización, una condición y una actualización del contador."
+        },
+        {
+            "id": 22,
+            "concept": "Bucle for-in",
+            "definition": "Bucle que recorre directamente los elementos de una colección, como una List o un Set, asignando cada elemento a una variable durante cada iteración."
+        },
+        {
+            "id": 23,
+            "concept": "Bucle while y do-while",
+            "definition": "while comprueba la condición antes de ejecutar el bloque, por lo que puede no ejecutarlo ninguna vez. do-while ejecuta primero el bloque y comprueba la condición después, por lo que se ejecuta al menos una vez."
+        },
+        {
+            "id": 24,
+            "concept": "break y continue",
+            "definition": "Instrucciones que modifican el comportamiento de un bucle. break termina el bucle por completo, mientras que continue omite el resto de la iteración actual y pasa a la siguiente."
+        },
+        {
+            "id": 25,
+            "concept": "Función",
+            "definition": "Bloque de código reutilizable que realiza una tarea concreta. Puede recibir parámetros, ejecutar instrucciones y devolver un resultado."
+        },
+        {
+            "id": 26,
+            "concept": "Parámetros y argumentos",
+            "definition": "Los parámetros son las variables declaradas en la definición de una función; los argumentos son los valores concretos que se proporcionan al llamar a esa función."
+        },
+        {
+            "id": 27,
+            "concept": "return",
+            "definition": "Instrucción que finaliza la ejecución de una función y, cuando corresponde, devuelve un resultado al código que la llamó. Ejemplo: return edad;."
+        },
+        {
+            "id": 28,
+            "concept": "Parámetros nombrados y required",
+            "definition": "Los parámetros nombrados se indican mediante su nombre al llamar a una función. La palabra clave required obliga a proporcionar un parámetro nombrado obligatorio."
+        },
+        {
+            "id": 29,
+            "concept": "Función flecha (=>)",
+            "definition": "Sintaxis abreviada para definir una función cuyo cuerpo contiene una única expresión. Ejemplo: int duplicar(int n) => n * 2;."
+        },
+        {
+            "id": 30,
+            "concept": "Clase",
+            "definition": "Plantilla que define los atributos y métodos que tendrán los objetos creados a partir de ella. Por ejemplo, una clase Alumno puede definir nombre, edad y mostrarDatos()."
+        },
+        {
+            "id": 31,
+            "concept": "Objeto e instancia",
+            "definition": "Un objeto es una entidad creada a partir de una clase. Cada instancia tiene sus propios valores de atributos y puede utilizar los métodos definidos por su clase."
+        },
+        {
+            "id": 32,
+            "concept": "Atributos y métodos",
+            "definition": "Los atributos representan los datos o características de un objeto. Los métodos son funciones definidas en una clase que describen las acciones o comportamientos que puede realizar."
+        },
+        {
+            "id": 33,
+            "concept": "Constructor",
+            "definition": "Método especial de una clase que se ejecuta al crear un objeto y permite inicializar sus atributos. En Dart puede utilizar parámetros como this.nombre para asignar directamente los valores."
+        },
+        {
+            "id": 34,
+            "concept": "Herencia (extends y super)",
+            "definition": "Mecanismo por el que una clase hija hereda características de una clase padre mediante extends. La llamada super permite invocar el constructor o miembros de la clase padre."
+        },
+        {
+            "id": 35,
+            "concept": "Sobrescritura (@override)",
+            "definition": "Permite que una clase hija proporcione una implementación propia de un método heredado. La anotación @override indica que se está sobrescribiendo un miembro de la clase padre."
+        },
+        {
+            "id": 36,
+            "concept": "Mixin (with)",
+            "definition": "Mecanismo de Dart que permite reutilizar métodos y otras funcionalidades en distintas clases sin establecer una relación de herencia directa. Se incorpora mediante la palabra clave with."
+        },
+        {
+            "id": 37,
+            "concept": "Miembros static",
+            "definition": "Atributos y métodos asociados a la propia clase en lugar de a cada objeto. Se accede a ellos utilizando el nombre de la clase, sin necesidad de crear una instancia."
+        },
+        {
+            "id": 38,
+            "concept": "Enum y Extension",
+            "definition": "Un enum define un conjunto limitado de valores con nombre, como pendiente, enviado y entregado. Una extension añade métodos o propiedades a un tipo existente sin modificar su clase original."
+        },
+        {
+            "id": 39,
+            "concept": "Programación asíncrona: Future, async y await",
+            "definition": "Future representa un resultado que estará disponible más adelante. async declara una función asíncrona y await espera el resultado de una operación asíncrona sin bloquear el hilo de ejecución de forma síncrona."
+        },
+        {
+            "id": 40,
+            "concept": "Stream, Isolate y gestión de excepciones",
+            "definition": "Stream representa una secuencia de eventos o valores que llegan a lo largo del tiempo. Isolate permite ejecutar trabajo concurrente con memoria aislada. try, catch y finally permiten gestionar errores y ejecutar código de limpieza."
+        },
+        {
+            "id": 41,
+            "concept": "late",
+            "definition": "Permite declarar una variable que se inicializará más adelante. Debe recibir un valor antes de utilizarse; de lo contrario, se produce un error en tiempo de ejecución. Ejemplo: late String nombre;."
+        },
+        {
+            "id": 42,
+            "concept": "Guion bajo (_) y privacidad",
+            "definition": "Un nombre que comienza con guion bajo indica que el miembro es privado dentro de su biblioteca Dart. Ejemplo: String _nombre;."
+        },
+        {
+            "id": 43,
+            "concept": "typedef",
+            "definition": "Crea un alias para un tipo existente, facilitando la lectura y reutilización de declaraciones de tipos. Ejemplo: typedef StringList = List<String>;."
+        },
+        {
+            "id": 44,
+            "concept": "Generics (genéricos)",
+            "definition": "Permiten crear clases, funciones y colecciones reutilizables que trabajan con distintos tipos manteniendo la comprobación de tipos. Ejemplo: List<int> numeros = [1, 2, 3];."
+        },
+        {
+            "id": 45,
+            "concept": "Records (registros)",
+            "definition": "Agrupan varios valores en una estructura ligera sin tener que definir una clase. Pueden contener campos posicionales o nombrados. Ejemplo: (String, int) persona = ('Ana', 25);."
+        },
+        {
+            "id": 46,
+            "concept": "Runes",
+            "definition": "Permiten acceder a los puntos de código Unicode de una cadena, útiles para trabajar con caracteres y símbolos. Ejemplo: texto.runes."
+        },
+        {
+            "id": 47,
+            "concept": "dynamic",
+            "definition": "Tipo que permite asignar valores de distintos tipos a una variable; la comprobación de operaciones se realiza en tiempo de ejecución. Conviene usarlo con cuidado. Ejemplo: dynamic dato = 10;."
+        },
+        {
+            "id": 48,
+            "concept": "void",
+            "definition": "Tipo de retorno que indica que una función no proporciona un valor de resultado para quien la llama. Ejemplo: void saludar() { print('Hola'); }."
+        },
+        {
+            "id": 49,
+            "concept": "Iterable",
+            "definition": "Interfaz que representa una colección de elementos que se pueden recorrer uno a uno. List y Set implementan Iterable y permiten utilizar bucles for-in. Ejemplo: Iterable<int> numeros = [1, 2, 3];."
+        },
+        {
+            "id": 50,
+            "concept": "Never",
+            "definition": "Tipo que indica que una expresión o función nunca termina normalmente, porque siempre lanza una excepción o no completa su ejecución. Ejemplo: Never error() => throw Exception('Error');."
+        }
+    ]
+}

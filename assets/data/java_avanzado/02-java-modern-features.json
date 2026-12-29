@@ -1,0 +1,252 @@
+{
+    "metadata": {
+        "course": "Java",
+        "section": "02-java-modern-features",
+        "title": "Java Modern Features (Java 17-21)",
+        "description": "40 tarjetas de estudio sobre Sealed Classes, Pattern Matching, Records, concurrencia y Virtual Threads."
+    },
+
+    "cards": [
+
+        {
+            "id": 1,
+            "concept": "Sealed Class",
+            "definition": "Clase especial de Java que restringe qué clases pueden heredar de ella, permitiendo controlar la jerarquía de herencia y evitar implementaciones no deseadas."
+        },
+
+        {
+            "id": 2,
+            "concept": "Permits",
+            "definition": "Palabra clave utilizada en una Sealed Class para indicar explícitamente qué clases pueden extenderla o implementarla."
+        },
+
+        {
+            "id": 3,
+            "concept": "Final Class",
+            "definition": "Clase declarada con la palabra clave final que no permite que otras clases hereden de ella. Representa una jerarquía de herencia que termina en esa clase."
+        },
+
+        {
+            "id": 4,
+            "concept": "Non-Sealed Class",
+            "definition": "Clase que utiliza la palabra clave non-sealed para eliminar las restricciones de herencia recibidas de una clase sellada, permitiendo que cualquier clase pueda heredar de ella."
+        },
+
+        {
+            "id": 5,
+            "concept": "Sealed Interface",
+            "definition": "Interfaz que restringe qué clases o interfaces pueden implementarla o extenderla, permitiendo controlar las implementaciones permitidas."
+        },
+
+        {
+            "id": 6,
+            "concept": "Herencia (Inheritance)",
+            "definition": "Mecanismo de programación orientada a objetos mediante el cual una clase puede extender otra clase para reutilizar sus atributos y métodos y ampliar su comportamiento."
+        },
+
+        {
+            "id": 7,
+            "concept": "Is-A Relationship",
+            "definition": "Relación entre clases que representa que un objeto es un tipo específico de otro. Se establece principalmente mediante la herencia utilizando extends o implements."
+        },
+
+        {
+            "id": 8,
+            "concept": "Has-A Relationship",
+            "definition": "Relación entre clases basada en la composición, donde una clase contiene una referencia a un objeto de otra clase para utilizar sus funcionalidades sin necesidad de heredar de ella."
+        },
+
+        {
+            "id": 9,
+            "concept": "Composition",
+            "definition": "Principio de diseño orientado a objetos que permite construir una clase utilizando objetos de otras clases como atributos, favoreciendo la reutilización y reduciendo el acoplamiento."
+        },
+
+        {
+            "id": 10,
+            "concept": "Abstract Class",
+            "definition": "Clase declarada con abstract que no puede instanciarse directamente y que puede definir atributos, métodos implementados y métodos abstractos que deben completar sus subclases."
+        },
+
+        {
+            "id": 11,
+            "concept": "Pattern Matching",
+            "definition": "Característica de Java que permite comprobar si un valor coincide con un patrón determinado y obtener directamente los datos necesarios, reduciendo conversiones manuales y código repetitivo."
+        },
+
+        {
+            "id": 12,
+            "concept": "Matching Target",
+            "definition": "Elemento o valor que se quiere comprobar mediante Pattern Matching para determinar si coincide con un patrón específico."
+        },
+
+        {
+            "id": 13,
+            "concept": "Pattern Expression",
+            "definition": "Expresión que define el patrón que se desea comprobar sobre un elemento, como un tipo de clase o una estructura de datos."
+        },
+
+        {
+            "id": 14,
+            "concept": "instanceof",
+            "definition": "Operador de Java que comprueba si un objeto pertenece a un tipo determinado. Con Pattern Matching permite comprobar el tipo y declarar una variable con el objeto convertido en una sola operación."
+        },
+
+        {
+            "id": 15,
+            "concept": "Pattern Variable",
+            "definition": "Variable declarada dentro de una expresión de Pattern Matching que contiene el objeto después de comprobar y realizar automáticamente la conversión al tipo correspondiente."
+        },
+
+        {
+            "id": 16,
+            "concept": "Type Casting",
+            "definition": "Operación que convierte una referencia de un tipo general a otro tipo más específico para poder acceder a sus atributos y métodos particulares, siempre que la conversión sea válida."
+        },
+
+        {
+            "id": 17,
+            "concept": "Pattern Matching for switch",
+            "definition": "Característica de Java que permite utilizar patrones de tipos dentro de las etiquetas case de una expresión o sentencia switch, evitando múltiples comprobaciones instanceof."
+        },
+
+        {
+            "id": 18,
+            "concept": "Switch Expression",
+            "definition": "Forma de utilizar switch como una expresión que devuelve un resultado mediante las etiquetas case y el operador flecha ->, permitiendo escribir código más conciso."
+        },
+
+        {
+            "id": 19,
+            "concept": "Guarded Pattern",
+            "definition": "Patrón que incorpora una condición adicional mediante la cláusula when. El caso solamente se ejecuta cuando coincide el tipo y también se cumple la condición establecida."
+        },
+
+        {
+            "id": 20,
+            "concept": "Exhaustive Switch",
+            "definition": "Switch que contempla todos los posibles casos de un tipo de dato o jerarquía de clases. Cuando se utiliza con Sealed Classes, el compilador puede comprobar que todos los subtipos permitidos están cubiertos sin necesitar un caso default."
+        },
+
+        {
+            "id": 21,
+            "concept": "Record",
+            "definition": "Tipo especial de clase de Java diseñado para representar datos de forma concisa. Genera automáticamente el constructor, los métodos de acceso, equals(), hashCode() y toString()."
+        },
+
+        {
+            "id": 22,
+            "concept": "Record Component",
+            "definition": "Elemento declarado dentro de la cabecera de un Record que representa uno de sus componentes de datos y determina los parámetros de su constructor y sus métodos de acceso."
+        },
+
+        {
+            "id": 23,
+            "concept": "Record Accessor",
+            "definition": "Método generado automáticamente por Java para acceder al valor de un componente de un Record. Su nombre coincide con el componente, como title() o author()."
+        },
+
+        {
+            "id": 24,
+            "concept": "Immutability",
+            "definition": "Propiedad de un objeto cuyos datos de estado no pueden modificarse después de su creación. Los Records ofrecen inmutabilidad de sus componentes, aunque esta no garantiza que los objetos referenciados también sean inmutables."
+        },
+
+        {
+            "id": 25,
+            "concept": "Record Pattern",
+            "definition": "Patrón de Java que permite comprobar si un objeto pertenece a un determinado Record y extraer directamente sus componentes mediante Pattern Matching."
+        },
+
+        {
+            "id": 26,
+            "concept": "var",
+            "definition": "Palabra reservada de Java que permite inferir automáticamente el tipo de una variable local a partir del valor con el que se inicializa. También puede utilizarse para inferir los tipos de componentes en Record Patterns."
+        },
+
+        {
+            "id": 27,
+            "concept": "Process",
+            "definition": "Programa en ejecución dentro del sistema operativo que dispone de sus propios recursos, como memoria y otros elementos necesarios para ejecutar sus tareas."
+        },
+
+        {
+            "id": 28,
+            "concept": "Thread",
+            "definition": "Hilo de ejecución que representa una secuencia de instrucciones dentro de un proceso. Permite ejecutar diferentes tareas de manera concurrente y compartir los recursos del proceso."
+        },
+
+        {
+            "id": 29,
+            "concept": "Concurrency",
+            "definition": "Capacidad de un programa para gestionar varias tareas durante periodos de tiempo que se solapan, permitiendo avanzar en diferentes trabajos sin necesidad de terminar uno completamente antes de atender otro."
+        },
+
+        {
+            "id": 30,
+            "concept": "Platform Thread",
+            "definition": "Hilo tradicional de Java que mantiene una relación directa con un hilo físico del sistema operativo. Su creación y mantenimiento requieren recursos del sistema."
+        },
+
+        {
+            "id": 31,
+            "concept": "Blocking I/O",
+            "definition": "Operación de entrada o salida que mantiene bloqueado al hilo que la ejecuta mientras espera una respuesta de un recurso externo, como una base de datos, un archivo o un servicio web."
+        },
+
+        {
+            "id": 32,
+            "concept": "Thread Pool",
+            "definition": "Conjunto de hilos creados y gestionados para ejecutar diferentes tareas de manera reutilizable, evitando tener que crear un nuevo hilo tradicional para cada operación."
+        },
+
+        {
+            "id": 33,
+            "concept": "Reactive Programming",
+            "definition": "Paradigma de programación basado en reaccionar a eventos y gestionar operaciones asíncronas. Permite trabajar con operaciones no bloqueantes y continuar la ejecución cuando llegan los resultados."
+        },
+
+        {
+            "id": 34,
+            "concept": "Non-Blocking I/O",
+            "definition": "Modelo de entrada y salida en el que un hilo puede iniciar una operación y continuar realizando otras tareas sin permanecer bloqueado esperando su finalización."
+        },
+
+        {
+            "id": 35,
+            "concept": "Virtual Thread",
+            "definition": "Hilo ligero gestionado por la JVM que permite ejecutar grandes cantidades de tareas concurrentes utilizando menos recursos que los hilos tradicionales. Resulta especialmente útil en aplicaciones con muchas operaciones de entrada y salida."
+        },
+
+        {
+            "id": 36,
+            "concept": "Carrier Thread",
+            "definition": "Platform Thread sobre el que la JVM ejecuta temporalmente un Virtual Thread. Un mismo hilo portador puede ejecutar diferentes Virtual Threads a lo largo del tiempo."
+        },
+
+        {
+            "id": 37,
+            "concept": "Mounting and Unmounting",
+            "definition": "Mecanismo mediante el cual la JVM asocia un Virtual Thread a un Carrier Thread para ejecutarlo y lo separa cuando puede suspenderse, por ejemplo, durante determinadas operaciones bloqueantes de entrada y salida."
+        },
+
+        {
+            "id": 38,
+            "concept": "Thread.ofVirtual()",
+            "definition": "Método de la clase Thread que permite crear un constructor de hilos virtuales mediante el cual se pueden iniciar tareas utilizando Thread.ofVirtual().start()."
+        },
+
+        {
+            "id": 39,
+            "concept": "ExecutorService",
+            "definition": "Interfaz de Java que permite gestionar y ejecutar tareas de forma controlada, evitando tener que crear y administrar manualmente cada hilo. Puede utilizarse con fábricas de Virtual Threads."
+        },
+
+        {
+            "id": 40,
+            "concept": "Thread Pinning",
+            "definition": "Situación en la que un Virtual Thread no puede desmontarse de su Carrier Thread durante determinadas operaciones, como algunos casos de ejecución dentro de bloques synchronized o llamadas a métodos nativos, reduciendo el aprovechamiento de los hilos portadores."
+        }
+
+    ]
+}

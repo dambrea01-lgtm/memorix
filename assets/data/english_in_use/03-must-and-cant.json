@@ -1,0 +1,210 @@
+{
+  "metadata": {
+    "course": "English Grammar",
+    "section": "must-and-cant",
+    "title": "Must and Can't",
+    "description": "40 tarjetas de repaso sobre el uso de must y can't para expresar deducciones sobre el presente y el pasado, incluyendo must have, can't have, been, been -ing y couldn't have."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "MUST para deducciones",
+      "definition": "Se utiliza cuando creemos que algo es cierto basándonos en las pistas o circunstancias que conocemos. No expresamos una obligación, sino una conclusión lógica. Ejemplo: He must be tired (debe de estar cansado)."
+    },
+    {
+      "id": 2,
+      "concept": "CAN'T para deducciones",
+      "definition": "Se utiliza cuando consideramos que algo es imposible o prácticamente imposible según la información disponible. Ejemplo: She can't be at home (no puede estar en casa)."
+    },
+    {
+      "id": 3,
+      "concept": "Deducción positiva",
+      "definition": "Conclusión mediante la que afirmamos que algo probablemente es cierto porque tenemos suficientes indicios para creerlo. Ejemplo: You must be hungry (debes de tener hambre)."
+    },
+    {
+      "id": 4,
+      "concept": "Deducción negativa",
+      "definition": "Conclusión mediante la que consideramos que una situación no puede ser cierta debido a las circunstancias conocidas. Ejemplo: He can't be serious (no puede estar hablando en serio)."
+    },
+    {
+      "id": 5,
+      "concept": "MUST frente a obligación",
+      "definition": "Cuando se utiliza para deducir, no significa tener que hacer algo ni cumplir una norma, sino que el hablante está convencido de que una situación es cierta. Ejemplo: She must be tired (debe de estar cansada)."
+    },
+    {
+      "id": 6,
+      "concept": "CAN'T frente a prohibición",
+      "definition": "En una deducción no indica que una norma impida realizar una acción, sino que el hablante considera que algo no es posible. Ejemplo: You can't be hungry already (no puedes tener hambre ya)."
+    },
+    {
+      "id": 7,
+      "concept": "MUST para deducir estados presentes",
+      "definition": "Permite concluir que una persona o cosa se encuentra probablemente en un determinado estado o condición. Ejemplo: He must be ill (debe de estar enfermo)."
+    },
+    {
+      "id": 8,
+      "concept": "CAN'T para deducir estados presentes",
+      "definition": "Permite concluir que una persona o cosa no puede encontrarse en una determinada condición según las circunstancias. Ejemplo: She can't be tired after sleeping all day (no puede estar cansada después de dormir todo el día)."
+    },
+    {
+      "id": 9,
+      "concept": "MUST + BE + adjetivo",
+      "definition": "Construcción que permite deducir una característica o estado de alguien o algo en el presente. Ejemplos: He must be happy (debe de estar contento). She must be tired (debe de estar cansada)."
+    },
+    {
+      "id": 10,
+      "concept": "MUST + BE + sustantivo",
+      "definition": "Construcción utilizada para deducir la profesión, identidad o categoría de una persona o cosa. Ejemplo: He must be a doctor (debe de ser médico)."
+    },
+    {
+      "id": 11,
+      "concept": "MUST + BE + verbo -ING",
+      "definition": "Construcción empleada para deducir que alguien está realizando una acción en el momento actual. Ejemplo: She must be sleeping (debe de estar durmiendo)."
+    },
+    {
+      "id": 12,
+      "concept": "MUST + verbo en forma base",
+      "definition": "Después del modal se coloca el verbo principal sin to, sin terminación -s y sin conjugarlo. Ejemplos: He must know. They must work."
+    },
+    {
+      "id": 13,
+      "concept": "CAN'T + BE + adjetivo",
+      "definition": "Construcción que expresa que un determinado estado o característica resulta imposible según las circunstancias. Ejemplo: He can't be serious (no puede estar hablando en serio)."
+    },
+    {
+      "id": 14,
+      "concept": "CAN'T + BE + verbo -ING",
+      "definition": "Construcción utilizada para deducir que alguien no está realizando una determinada acción en el momento actual. Ejemplo: They can't be sleeping (no pueden estar durmiendo)."
+    },
+    {
+      "id": 15,
+      "concept": "CAN'T + verbo en forma base",
+      "definition": "Después de la forma negativa del modal se coloca el verbo sin to y sin conjugar. Ejemplos: He can't know. They can't work."
+    },
+    {
+      "id": 16,
+      "concept": "MUST HAVE para deducciones pasadas",
+      "definition": "Se utiliza cuando creemos que algo ocurrió anteriormente y consideramos que esa es la explicación más probable. Ejemplo: I must have dropped my keys (debo de haber dejado caer mis llaves)."
+    },
+    {
+      "id": 17,
+      "concept": "CAN'T HAVE para deducciones pasadas",
+      "definition": "Se utiliza cuando creemos que una acción no pudo ocurrir anteriormente porque las circunstancias hacen que resulte imposible. Ejemplo: He can't have gone home (no puede haberse ido a casa)."
+    },
+    {
+      "id": 18,
+      "concept": "Deducción positiva sobre el pasado",
+      "definition": "Conclusión que indica que probablemente sucedió una acción o existió una situación en un momento anterior. Ejemplo: She must have forgotten (debe de haberse olvidado)."
+    },
+    {
+      "id": 19,
+      "concept": "Deducción negativa sobre el pasado",
+      "definition": "Conclusión que indica que probablemente no sucedió una acción o que una situación anterior resulta imposible. Ejemplo: He can't have seen me (no puede haberme visto)."
+    },
+    {
+      "id": 20,
+      "concept": "MUST HAVE + participio pasado",
+      "definition": "Estructura utilizada para deducir que una acción se completó anteriormente. Se coloca el auxiliar have seguido de la tercera forma del verbo. Ejemplos: He must have gone. She must have forgotten."
+    },
+    {
+      "id": 21,
+      "concept": "CAN'T HAVE + participio pasado",
+      "definition": "Construcción utilizada para negar la posibilidad de que una acción se completara en el pasado. Ejemplos: He can't have gone. She can't have forgotten."
+    },
+    {
+      "id": 22,
+      "concept": "Participio pasado después de HAVE",
+      "definition": "Tercera forma verbal que debe utilizarse después del auxiliar have en estas construcciones. Ejemplos: gone, seen, done, eaten, written y known. No debe confundirse con el pasado simple."
+    },
+    {
+      "id": 23,
+      "concept": "MUST HAVE BEEN",
+      "definition": "Construcción empleada para deducir cómo estaba alguien o cómo era una situación en un momento anterior. Ejemplos: He must have been tired (debió de estar cansado). It must have been difficult (debió de ser difícil)."
+    },
+    {
+      "id": 24,
+      "concept": "CAN'T HAVE BEEN",
+      "definition": "Construcción utilizada para considerar imposible que alguien estuviera en determinado estado o que una situación tuviera cierta característica anteriormente. Ejemplo: It can't have been easy (no pudo haber sido fácil)."
+    },
+    {
+      "id": 25,
+      "concept": "HAVE BEEN + adjetivo",
+      "definition": "Combinación que permite expresar una deducción sobre una condición o estado que existió anteriormente. Ejemplo: She must have been ill (debió de estar enferma)."
+    },
+    {
+      "id": 26,
+      "concept": "MUST HAVE BEEN + verbo -ING",
+      "definition": "Construcción que expresa que probablemente alguien estaba realizando una actividad durante un momento del pasado. Ejemplo: He must have been sleeping (debe de haber estado durmiendo)."
+    },
+    {
+      "id": 27,
+      "concept": "CAN'T HAVE BEEN + verbo -ING",
+      "definition": "Construcción utilizada para deducir que alguien no pudo estar realizando una actividad durante un momento anterior. Ejemplo: He can't have been looking where he was going (no pudo haber estado mirando por dónde iba)."
+    },
+    {
+      "id": 28,
+      "concept": "HAVE BEEN + verbo -ING",
+      "definition": "Combinación que permite expresar una acción que estaba desarrollándose durante un período o momento anterior. El verbo principal siempre termina en -ing. Ejemplo: She must have been working (debe de haber estado trabajando)."
+    },
+    {
+      "id": 29,
+      "concept": "MUST HAVE GONE",
+      "definition": "Expresión utilizada para deducir que alguien se marchó o se dirigió a otro lugar anteriormente. Ejemplo: Nobody is at home. They must have gone out (no hay nadie en casa. Deben de haber salido)."
+    },
+    {
+      "id": 30,
+      "concept": "MUST HAVE DROPPED",
+      "definition": "Expresión utilizada para deducir que alguien dejó caer un objeto en algún momento anterior. Ejemplo: I lost one glove. I must have dropped it somewhere (he perdido un guante. Debí de dejarlo caer en algún sitio)."
+    },
+    {
+      "id": 31,
+      "concept": "CAN'T HAVE GOT",
+      "definition": "Expresión utilizada para concluir que alguien no recibió, obtuvo o consiguió algo anteriormente, según el contexto. Ejemplo: She can't have got my message (no debe de haber recibido mi mensaje)."
+    },
+    {
+      "id": 32,
+      "concept": "MUST HAVE BEEN frente a MUST BE",
+      "definition": "La primera construcción se refiere a un estado o situación anterior, mientras que la segunda permite deducir una condición actual. Ejemplos: He must be tired (debe de estar cansado). He must have been tired (debió de estar cansado)."
+    },
+    {
+      "id": 33,
+      "concept": "MUST HAVE frente a MUST BE",
+      "definition": "La primera construcción permite deducir que una acción ocurrió anteriormente, mientras que la segunda puede indicar que alguien está realizando una actividad ahora. Ejemplos: He must have slept (debe de haber dormido). He must be sleeping (debe de estar durmiendo)."
+    },
+    {
+      "id": 34,
+      "concept": "CAN'T HAVE frente a CAN'T BE",
+      "definition": "La primera forma expresa imposibilidad respecto a una acción pasada, mientras que la segunda expresa imposibilidad respecto a una situación presente. Ejemplos: He can't have gone (no puede haberse ido). He can't be there (no puede estar allí)."
+    },
+    {
+      "id": 35,
+      "concept": "COULDN'T HAVE como alternativa a CAN'T HAVE",
+      "definition": "Puede utilizarse para expresar la misma deducción negativa sobre el pasado. Ejemplo: Sarah couldn't have got my message tiene el mismo significado que Sarah can't have got my message."
+    },
+    {
+      "id": 36,
+      "concept": "COULDN'T HAVE + participio",
+      "definition": "Construcción alternativa a la forma negativa con can't have, utilizada para concluir que una acción pasada no pudo suceder. Ejemplos: He couldn't have gone. She couldn't have seen me."
+    },
+    {
+      "id": 37,
+      "concept": "Deducción frente a certeza absoluta",
+      "definition": "Estas construcciones expresan la conclusión o valoración del hablante a partir de las pistas disponibles, no necesariamente un conocimiento directo de lo que ha ocurrido."
+    },
+    {
+      "id": 38,
+      "concept": "Diferencia entre HAVE BEEN y HAVE + participio",
+      "definition": "La primera construcción se utiliza para hablar de estados o actividades en desarrollo, mientras que la segunda permite expresar acciones mediante la tercera forma verbal. Ejemplos: must have been working y must have worked."
+    },
+    {
+      "id": 39,
+      "concept": "Errores habituales con MUST y CAN'T",
+      "definition": "No se debe añadir to después de estos modales, conjugar el verbo principal ni utilizar el pasado simple después de have. Incorrectos: He must to be tired, she can't has gone, he must have went. Correctos: He must be tired, she can't have gone, he must have gone."
+    },
+    {
+      "id": 40,
+      "concept": "Resumen: MUST, CAN'T, MUST HAVE y CAN'T HAVE",
+      "definition": "Para deducir sobre el presente utilizamos must cuando creemos que algo es cierto y can't cuando creemos que es imposible. Para deducir sobre el pasado utilizamos must have más participio o can't have más participio. Couldn't have puede sustituir a la última construcción."
+    }
+  ]
+}

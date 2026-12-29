@@ -1,0 +1,360 @@
+{
+  "metadata": {
+    "course": "Cybersecurity",
+    "section": "04-exploring-dataset-in-terminal",
+    "title": "Chapter 4 - Exploring Datasets in the Terminal",
+    "description": "70 conceptos fundamentales sobre la exploración, gestión, búsqueda, filtrado, protección y transferencia de datasets mediante herramientas de terminal en Linux."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Shell",
+      "definition": "Intérprete que permite comunicarse con el sistema operativo mediante comandos escritos y ejecutar programas desde una interfaz de texto."
+    },
+    {
+      "id": 2,
+      "concept": "Bash",
+      "definition": "Intérprete de comandos ampliamente utilizado en Linux que permite automatizar tareas mediante instrucciones, variables, funciones y estructuras de control."
+    },
+    {
+      "id": 3,
+      "concept": "Terminal",
+      "definition": "Aplicación que proporciona una interfaz de texto para introducir instrucciones y recibir resultados del sistema."
+    },
+    {
+      "id": 4,
+      "concept": "Comando echo",
+      "definition": "Instrucción que muestra texto o el contenido de variables en la salida estándar."
+    },
+    {
+      "id": 5,
+      "concept": "Variable de entorno",
+      "definition": "Valor almacenado en el entorno de ejecución que puede ser consultado por procesos y programas para obtener información de configuración."
+    },
+    {
+      "id": 6,
+      "concept": "Asignación de variables",
+      "definition": "Operación mediante la cual se almacena un valor bajo un identificador para reutilizarlo posteriormente en un script o una sesión."
+    },
+    {
+      "id": 7,
+      "concept": "Bucle for",
+      "definition": "Estructura de control que repite un conjunto de instrucciones recorriendo una colección de elementos o una secuencia de valores."
+    },
+    {
+      "id": 8,
+      "concept": "Iteración",
+      "definition": "Cada ejecución individual del bloque de instrucciones que forma parte de una estructura repetitiva."
+    },
+    {
+      "id": 9,
+      "concept": "Script de Bash",
+      "definition": "Archivo de texto que contiene instrucciones de terminal organizadas para ejecutar una tarea de forma automatizada."
+    },
+    {
+      "id": 10,
+      "concept": "Permisos de ejecución",
+      "definition": "Autorización que permite iniciar un archivo como programa o script, en lugar de limitarse a leer o modificar su contenido."
+    },
+    {
+      "id": 11,
+      "concept": "Comando chmod",
+      "definition": "Herramienta que modifica los permisos de acceso asociados a archivos y directorios en sistemas Unix y Linux."
+    },
+    {
+      "id": 12,
+      "concept": "Permisos rwx",
+      "definition": "Conjunto de tres autorizaciones que representan la lectura, la modificación y la posibilidad de ejecutar un archivo o acceder a un directorio."
+    },
+    {
+      "id": 13,
+      "concept": "Archivo ZIP",
+      "definition": "Formato de archivo contenedor que agrupa uno o varios elementos y puede reducir su tamaño mediante técnicas de compresión."
+    },
+    {
+      "id": 14,
+      "concept": "Compresión de archivos",
+      "definition": "Proceso que reduce el espacio necesario para almacenar información aplicando algoritmos que eliminan redundancias o representan los datos de forma más eficiente."
+    },
+    {
+      "id": 15,
+      "concept": "Descompresión",
+      "definition": "Operación que recupera los archivos originales almacenados dentro de un paquete comprimido."
+    },
+    {
+      "id": 16,
+      "concept": "Comando unzip",
+      "definition": "Utilidad de terminal que permite extraer el contenido de paquetes con formato ZIP."
+    },
+    {
+      "id": 17,
+      "concept": "Comando du",
+      "definition": "Herramienta que calcula el espacio de almacenamiento ocupado por archivos y directorios."
+    },
+    {
+      "id": 18,
+      "concept": "Uso de disco",
+      "definition": "Cantidad de espacio de almacenamiento que está siendo utilizada por los datos guardados en un dispositivo o sistema de archivos."
+    },
+    {
+      "id": 19,
+      "concept": "Salida estándar",
+      "definition": "Canal predeterminado por el que un programa comunica los resultados normales de su ejecución."
+    },
+    {
+      "id": 20,
+      "concept": "Entrada estándar",
+      "definition": "Canal mediante el cual un proceso recibe datos de entrada, normalmente desde el teclado o desde otro programa."
+    },
+    {
+      "id": 21,
+      "concept": "Salida de error estándar",
+      "definition": "Canal independiente utilizado por los programas para comunicar advertencias y errores durante su ejecución."
+    },
+    {
+      "id": 22,
+      "concept": "Tubería (pipe)",
+      "definition": "Mecanismo representado por el símbolo | que conecta dos procesos y transmite directamente la salida de uno como entrada del siguiente."
+    },
+    {
+      "id": 23,
+      "concept": "Encadenamiento de comandos",
+      "definition": "Técnica que combina varias instrucciones para realizar una operación más compleja utilizando los resultados intermedios de cada una."
+    },
+    {
+      "id": 24,
+      "concept": "Comando sort",
+      "definition": "Utilidad que organiza las líneas de un archivo o flujo de texto siguiendo criterios alfabéticos, numéricos u otros criterios configurables."
+    },
+    {
+      "id": 25,
+      "concept": "Ordenación numérica",
+      "definition": "Criterio de clasificación que interpreta los valores como cantidades en lugar de compararlos únicamente como cadenas de caracteres."
+    },
+    {
+      "id": 26,
+      "concept": "Redirección",
+      "definition": "Técnica que permite enviar la entrada o la salida de un proceso hacia un archivo, dispositivo u otro canal en lugar de utilizar el destino habitual."
+    },
+    {
+      "id": 27,
+      "concept": "Redirección de sobrescritura",
+      "definition": "Operación que envía el resultado de una instrucción a un archivo reemplazando el contenido que existía anteriormente."
+    },
+    {
+      "id": 28,
+      "concept": "Redirección de anexado",
+      "definition": "Operación que incorpora nuevos datos al final de un archivo sin eliminar la información que ya contenía."
+    },
+    {
+      "id": 29,
+      "concept": "Unidades de almacenamiento",
+      "definition": "Medidas utilizadas para expresar la capacidad o el tamaño de los datos, como bytes, kilobytes, megabytes, gigabytes y terabytes."
+    },
+    {
+      "id": 30,
+      "concept": "Prefijos binarios",
+      "definition": "Sistema de unidades basado en potencias de dos que utiliza múltiplos como KiB, MiB y GiB."
+    },
+    {
+      "id": 31,
+      "concept": "Comando find",
+      "definition": "Herramienta que recorre una jerarquía de directorios para localizar elementos aplicando condiciones como nombre, tipo, tamaño o fecha."
+    },
+    {
+      "id": 32,
+      "concept": "Búsqueda recursiva",
+      "definition": "Método que examina un directorio y también sus subdirectorios para localizar elementos en distintos niveles de profundidad."
+    },
+    {
+      "id": 33,
+      "concept": "Ruta absoluta",
+      "definition": "Localización completa de un archivo o directorio expresada desde el directorio raíz del sistema de archivos."
+    },
+    {
+      "id": 34,
+      "concept": "Ruta relativa",
+      "definition": "Localización de un elemento expresada tomando como referencia el directorio de trabajo actual."
+    },
+    {
+      "id": 35,
+      "concept": "Comando wc",
+      "definition": "Utilidad que obtiene estadísticas de un archivo o flujo de texto, como el número de líneas, palabras y bytes o caracteres."
+    },
+    {
+      "id": 36,
+      "concept": "Conteo de líneas",
+      "definition": "Operación que determina cuántos registros separados por saltos de línea contiene un archivo de texto."
+    },
+    {
+      "id": 37,
+      "concept": "Comando grep",
+      "definition": "Herramienta que examina líneas de texto y muestra aquellas que coinciden con un patrón de búsqueda."
+    },
+    {
+      "id": 38,
+      "concept": "Patrón de búsqueda",
+      "definition": "Secuencia de caracteres o expresión que describe qué contenido debe localizar una herramienta de filtrado."
+    },
+    {
+      "id": 39,
+      "concept": "Expresión regular",
+      "definition": "Lenguaje de patrones que permite describir conjuntos de cadenas de texto mediante caracteres literales y operadores especiales."
+    },
+    {
+      "id": 40,
+      "concept": "Metacaracteres",
+      "definition": "Símbolos que poseen un significado especial dentro de un patrón y permiten representar posiciones, repeticiones o alternativas."
+    },
+    {
+      "id": 41,
+      "concept": "Ancla de inicio",
+      "definition": "Símbolo utilizado en una expresión de búsqueda para indicar que la coincidencia debe comenzar al principio de una línea."
+    },
+    {
+      "id": 42,
+      "concept": "Ancla de final",
+      "definition": "Símbolo utilizado en una expresión de búsqueda para exigir que la coincidencia aparezca al final de una línea."
+    },
+    {
+      "id": 43,
+      "concept": "Clase de caracteres",
+      "definition": "Conjunto definido de símbolos que permite aceptar cualquiera de sus elementos en una posición concreta de una expresión de búsqueda."
+    },
+    {
+      "id": 44,
+      "concept": "Cuantificador",
+      "definition": "Operador que establece cuántas veces puede aparecer un carácter, grupo o elemento dentro de una coincidencia."
+    },
+    {
+      "id": 45,
+      "concept": "Filtrado de datos",
+      "definition": "Proceso que selecciona únicamente los registros que cumplen determinadas condiciones y descarta el resto."
+    },
+    {
+      "id": 46,
+      "concept": "Dataset",
+      "definition": "Conjunto organizado de datos relacionado con un tema, una investigación o un propósito concreto, que puede utilizarse para analizar información."
+    },
+    {
+      "id": 47,
+      "concept": "Integridad de los datos",
+      "definition": "Propiedad que garantiza que la información se mantiene completa, coherente y sin modificaciones no autorizadas."
+    },
+    {
+      "id": 48,
+      "concept": "Cifrado",
+      "definition": "Transformación de información legible en una representación protegida que requiere un mecanismo autorizado para recuperar su contenido original."
+    },
+    {
+      "id": 49,
+      "concept": "Cifrado simétrico",
+      "definition": "Método de protección en el que se utiliza una misma clave secreta para transformar la información y posteriormente recuperarla."
+    },
+    {
+      "id": 50,
+      "concept": "Clave criptográfica",
+      "definition": "Dato utilizado por un algoritmo de seguridad para controlar las operaciones de protección o recuperación de información."
+    },
+    {
+      "id": 51,
+      "concept": "Copia de seguridad",
+      "definition": "Duplicado de información almacenado para poder recuperarla después de una pérdida, corrupción o incidente."
+    },
+    {
+      "id": 52,
+      "concept": "Restic",
+      "definition": "Programa de línea de comandos que permite crear copias de seguridad cifradas, administrar repositorios y restaurar información."
+    },
+    {
+      "id": 53,
+      "concept": "Repositorio de copias de seguridad",
+      "definition": "Ubicación estructurada donde una herramienta almacena las versiones protegidas de los archivos y los datos necesarios para recuperarlos."
+    },
+    {
+      "id": 54,
+      "concept": "Snapshot",
+      "definition": "Representación de un estado concreto de los archivos respaldados en un momento determinado, que permite consultar o recuperar versiones anteriores."
+    },
+    {
+      "id": 55,
+      "concept": "Restauración de datos",
+      "definition": "Proceso que recupera archivos o información previamente almacenados en una copia de seguridad."
+    },
+    {
+      "id": 56,
+      "concept": "SSH",
+      "definition": "Protocolo de red que proporciona una conexión remota cifrada para administrar equipos y ejecutar instrucciones de forma segura."
+    },
+    {
+      "id": 57,
+      "concept": "VPS",
+      "definition": "Servidor virtual privado que ofrece recursos informáticos aislados dentro de una infraestructura física compartida y permite ejecutar servicios de forma remota."
+    },
+    {
+      "id": 58,
+      "concept": "Autenticación por clave pública",
+      "definition": "Mecanismo de identificación que utiliza un par de claves relacionadas, conservando una en secreto y colocando la otra en el equipo remoto."
+    },
+    {
+      "id": 59,
+      "concept": "Par de claves SSH",
+      "definition": "Conjunto formado por una credencial privada que debe protegerse y otra asociada que se instala en los sistemas a los que se desea acceder."
+    },
+    {
+      "id": 60,
+      "concept": "Byobu",
+      "definition": "Herramienta que facilita el uso de sesiones persistentes de terminal, permitiendo mantener procesos activos aunque se cierre la conexión remota."
+    },
+    {
+      "id": 61,
+      "concept": "Sesión persistente",
+      "definition": "Entorno de ejecución que continúa funcionando en segundo plano y puede recuperarse posteriormente desde otra conexión."
+    },
+    {
+      "id": 62,
+      "concept": "rsync",
+      "definition": "Utilidad de sincronización que copia archivos y directorios entre ubicaciones locales o remotas, transfiriendo únicamente los cambios necesarios cuando es posible."
+    },
+    {
+      "id": 63,
+      "concept": "Sincronización incremental",
+      "definition": "Técnica que reduce el volumen transferido al enviar solamente las diferencias existentes entre el origen y el destino."
+    },
+    {
+      "id": 64,
+      "concept": "wget",
+      "definition": "Programa de terminal que permite recuperar archivos desde servidores y direcciones de Internet mediante protocolos como HTTP y HTTPS."
+    },
+    {
+      "id": 65,
+      "concept": "BitTorrent",
+      "definition": "Protocolo de distribución de archivos entre participantes de una red que comparten fragmentos del mismo contenido sin depender exclusivamente de un servidor central."
+    },
+    {
+      "id": 66,
+      "concept": "Distribución P2P",
+      "definition": "Modelo de comunicación en el que los equipos participantes pueden actuar simultáneamente como emisores y receptores de información."
+    },
+    {
+      "id": 67,
+      "concept": "Comando df",
+      "definition": "Herramienta que muestra la capacidad total, el espacio utilizado y el espacio disponible en los sistemas de archivos montados."
+    },
+    {
+      "id": 68,
+      "concept": "Espacio disponible",
+      "definition": "Cantidad de almacenamiento que todavía puede utilizarse en un sistema de archivos antes de alcanzar su capacidad máxima."
+    },
+    {
+      "id": 69,
+      "concept": "Análisis de fuentes abiertas (OSINT)",
+      "definition": "Actividad de investigación que obtiene y examina información procedente de fuentes públicas para descubrir relaciones, patrones o evidencias relevantes."
+    },
+    {
+      "id": 70,
+      "concept": "Laboratorio integrador",
+      "definition": "Ejercicio práctico que combina diferentes herramientas y procedimientos estudiados para resolver una tarea completa en un entorno controlado."
+    }
+  ]
+}

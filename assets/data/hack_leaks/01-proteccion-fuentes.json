@@ -1,0 +1,210 @@
+{
+  "metadata": {
+    "course": "Hack, Leaks and Revelations",
+    "section": "01-proteccion-fuentes",
+    "title": "Protecting Sources and Yourself",
+    "description": "Tarjetas de repaso del capítulo 1."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Protección de fuentes",
+      "definition": "Conjunto de medidas destinadas a evitar que terceros puedan identificar a una persona que proporciona información confidencial."
+    },
+    {
+      "id": 2,
+      "concept": "Fuente confidencial",
+      "definition": "Persona que proporciona información a un periodista o investigador y cuya identidad debe mantenerse protegida."
+    },
+    {
+      "id": 3,
+      "concept": "Whistleblower",
+      "definition": "Persona que revela información sobre actividades ilegales, poco éticas o perjudiciales que conoce gracias a su trabajo o posición."
+    },
+    {
+      "id": 4,
+      "concept": "Rastro digital",
+      "definition": "Conjunto de registros y huellas que dejan las actividades realizadas mediante dispositivos, aplicaciones y servicios digitales."
+    },
+    {
+      "id": 5,
+      "concept": "Dataset",
+      "definition": "Conjunto organizado de datos que puede contener documentos, registros, mensajes, bases de datos u otra información utilizada para una investigación."
+    },
+    {
+      "id": 6,
+      "concept": "Autenticación de datasets",
+      "definition": "Proceso utilizado para comprobar que un conjunto de datos es auténtico y procede realmente de la fuente que se le atribuye."
+    },
+    {
+      "id": 7,
+      "concept": "OSINT",
+      "definition": "Open Source Intelligence: obtención y análisis de información procedente de fuentes públicas."
+    },
+    {
+      "id": 8,
+      "concept": "Sensibilidad de los datos",
+      "definition": "Nivel de riesgo asociado a un conjunto de datos según las consecuencias que podría provocar su acceso o divulgación no autorizada."
+    },
+    {
+      "id": 9,
+      "concept": "Datos de baja sensibilidad",
+      "definition": "Datos que ya son públicos, no contienen información personal relevante o cuya divulgación adicional no produciría un daño significativo."
+    },
+    {
+      "id": 10,
+      "concept": "Datos de sensibilidad media",
+      "definition": "Datos que no son públicos pero que pueden protegerse mediante medidas de seguridad razonables, como almacenamiento local y cifrado."
+    },
+    {
+      "id": 11,
+      "concept": "Datos de alta sensibilidad",
+      "definition": "Datos cuya exposición puede provocar consecuencias graves y que requieren medidas de protección especialmente estrictas."
+    },
+    {
+      "id": 12,
+      "concept": "PII",
+      "definition": "Personally Identifiable Information: información personal que puede utilizarse para identificar a una persona."
+    },
+    {
+      "id": 13,
+      "concept": "Redacción",
+      "definition": "Proceso de ocultar o eliminar información sensible de un documento antes de publicarlo."
+    },
+    {
+      "id": 14,
+      "concept": "Protección del anonimato",
+      "definition": "Medidas destinadas a evitar que la información publicada permita descubrir la identidad de una fuente."
+    },
+    {
+      "id": 15,
+      "concept": "Metadatos",
+      "definition": "Información asociada a un archivo que proporciona datos sobre el propio archivo, como detalles técnicos, fechas u otra información contextual."
+    },
+    {
+      "id": 16,
+      "concept": "Publicación sin alterar",
+      "definition": "Publicación de los documentos o datasets originales sin modificar su contenido."
+    },
+    {
+      "id": 17,
+      "concept": "Recreación de documentos",
+      "definition": "Proceso de crear un documento nuevo a partir del contenido original para evitar conservar determinados metadatos, rastreadores u otras características del archivo original."
+    },
+    {
+      "id": 18,
+      "concept": "Gestor de contraseñas",
+      "definition": "Herramienta que permite almacenar, gestionar y generar contraseñas de forma segura."
+    },
+    {
+      "id": 19,
+      "concept": "Contraseña fuerte",
+      "definition": "Credencial difícil de adivinar o atacar, normalmente generada con suficiente longitud y aleatoriedad."
+    },
+    {
+      "id": 20,
+      "concept": "Passphrase",
+      "definition": "Frase o conjunto de palabras utilizado como credencial que puede ser más fácil de memorizar y utilizar que una contraseña tradicional."
+    },
+    {
+      "id": 21,
+      "concept": "Cifrado de disco",
+      "definition": "Tecnología que cifra los datos almacenados en un dispositivo para impedir que puedan ser leídos sin la clave adecuada."
+    },
+    {
+      "id": 22,
+      "concept": "Cifrado de disco interno",
+      "definition": "Cifrado aplicado al almacenamiento principal del ordenador para proteger sus datos frente a accesos físicos no autorizados."
+    },
+    {
+      "id": 23,
+      "concept": "Cifrado de USB",
+      "definition": "Protección criptográfica aplicada a una unidad USB para impedir el acceso a sus datos si el dispositivo se pierde o es robado."
+    },
+    {
+      "id": 24,
+      "concept": "LUKS",
+      "definition": "Linux Unified Key Setup, sistema utilizado en Linux para implementar cifrado de dispositivos de almacenamiento."
+    },
+    {
+      "id": 25,
+      "concept": "Documento no confiable",
+      "definition": "Archivo cuyo origen o contenido no puede considerarse seguro y que podría contener código malicioso u otros elementos peligrosos."
+    },
+    {
+      "id": 26,
+      "concept": "Documento malicioso",
+      "definition": "Archivo preparado para aprovechar vulnerabilidades, ejecutar código o realizar acciones perjudiciales cuando es abierto."
+    },
+    {
+      "id": 27,
+      "concept": "Spearphishing",
+      "definition": "Ataque de phishing dirigido específicamente contra personas u organizaciones concretas mediante mensajes diseñados para engañar al objetivo."
+    },
+    {
+      "id": 28,
+      "concept": "Macro maliciosa",
+      "definition": "Código incluido en un documento que puede ejecutarse al abrirlo o interactuar con él y que puede utilizarse para realizar acciones maliciosas."
+    },
+    {
+      "id": 29,
+      "concept": "Dangerzone",
+      "definition": "Aplicación de código abierto que convierte documentos potencialmente peligrosos en versiones PDF reconstruidas y consideradas seguras para abrir."
+    },
+    {
+      "id": 30,
+      "concept": "Contenedor Linux",
+      "definition": "Entorno aislado y autocontenido utilizado para ejecutar software separado del entorno principal del ordenador."
+    },
+    {
+      "id": 31,
+      "concept": "Reconstrucción de documentos",
+      "definition": "Proceso de convertir el contenido de un documento a una nueva representación para eliminar elementos potencialmente peligrosos del archivo original."
+    },
+    {
+      "id": 32,
+      "concept": "OCR",
+      "definition": "Optical Character Recognition: tecnología que reconoce caracteres presentes en imágenes y puede convertirlos en texto buscable."
+    },
+    {
+      "id": 33,
+      "concept": "PDF seguro",
+      "definition": "Versión reconstruida de un documento que conserva su contenido visual pero elimina elementos potencialmente peligrosos del archivo original."
+    },
+    {
+      "id": 34,
+      "concept": "Máquina virtual (VM)",
+      "definition": "Entorno que simula un ordenador independiente dentro de otro sistema y permite ejecutar software de forma aislada."
+    },
+    {
+      "id": 35,
+      "concept": "Aislamiento",
+      "definition": "Técnica de seguridad que separa un programa o proceso del sistema principal para limitar el impacto de una posible actividad maliciosa."
+    },
+    {
+      "id": 36,
+      "concept": "Dispositivo air-gapped",
+      "definition": "Dispositivo o sistema que se mantiene aislado de redes externas, especialmente de Internet, para reducir determinadas vías de ataque o filtración."
+    },
+    {
+      "id": 37,
+      "concept": "Actualizaciones de seguridad",
+      "definition": "Actualizaciones de software destinadas, entre otras cosas, a corregir vulnerabilidades que podrían ser aprovechadas por atacantes."
+    },
+    {
+      "id": 38,
+      "concept": "Bloqueo de pantalla",
+      "definition": "Medida de seguridad que bloquea el acceso al ordenador después de un periodo de inactividad y exige autenticación para volver a utilizarlo."
+    },
+    {
+      "id": 39,
+      "concept": "Almacenamiento local cifrado",
+      "definition": "Almacenamiento de datos en un dispositivo local protegido mediante cifrado para reducir el riesgo de acceso no autorizado."
+    },
+    {
+      "id": 40,
+      "concept": "Principio de mínima exposición",
+      "definition": "Enfoque que consiste en limitar la cantidad de información que se publica, comparte o expone al mínimo necesario para cumplir el objetivo de una investigación."
+    }
+  ]
+}

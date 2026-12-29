@@ -1,0 +1,211 @@
+
+{
+  "metadata": {
+    "course": "Flutter Development",
+    "section": "flutter-building-the-movie-app",
+    "title": "Flutter - Building the Movie App - 40 Conceptos Fundamentales",
+    "description": "Tarjetas de estudio sobre los fundamentos de Flutter: creación de proyectos, herramientas CLI, Visual Studio Code, widgets, árbol de widgets, StatelessWidget, StatefulWidget, estado, setState, Hot Reload, Hot Restart, depuración, interfaces de usuario, Clean Architecture, SOLID y organización de proyectos."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Flutter",
+      "definition": "Framework de desarrollo multiplataforma que permite construir aplicaciones utilizando una única base de código. Proporciona componentes visuales, herramientas de desarrollo y mecanismos para ejecutar aplicaciones en plataformas como Android, iOS, Windows y Web."
+    },
+    {
+      "id": 2,
+      "concept": "Dart",
+      "definition": "Lenguaje de programación desarrollado por Google que permite construir aplicaciones mediante programación orientada a objetos. Proporciona características como clases, funciones, tipado, programación asíncrona y compilación para diferentes plataformas."
+    },
+    {
+      "id": 3,
+      "concept": "Flutter SDK",
+      "definition": "Conjunto de herramientas, bibliotecas y componentes necesarios para desarrollar, ejecutar y compilar aplicaciones multiplataforma. Incluye una herramienta de línea de comandos, bibliotecas del framework y recursos necesarios para trabajar con el entorno de desarrollo."
+    },
+    {
+      "id": 4,
+      "concept": "Visual Studio Code",
+      "definition": "Editor de código ligero y multiplataforma que permite desarrollar aplicaciones mediante extensiones. Proporciona herramientas como terminal integrada, autocompletado, depuración y gestión de proyectos. Mediante las extensiones correspondientes permite trabajar con Flutter y Dart."
+    },
+    {
+      "id": 5,
+      "concept": "Flutter CLI",
+      "definition": "Herramienta de línea de comandos que permite administrar proyectos, comprobar instalaciones, ejecutar aplicaciones, consultar dispositivos disponibles, actualizar el entorno y generar compilaciones. Sus operaciones se ejecutan escribiendo instrucciones precedidas por flutter en una terminal."
+    },
+    {
+      "id": 6,
+      "concept": "flutter doctor",
+      "definition": "Comando que analiza la configuración del entorno de desarrollo y comprueba si están disponibles las herramientas necesarias para trabajar correctamente. Detecta posibles problemas relacionados con el SDK, las dependencias, los dispositivos y las herramientas de cada plataforma."
+    },
+    {
+      "id": 7,
+      "concept": "flutter create",
+      "definition": "Instrucción utilizada para generar un proyecto nuevo con la estructura inicial necesaria para desarrollar una aplicación. Crea automáticamente directorios, archivos de configuración y un ejemplo funcional que permite comenzar a programar."
+    },
+    {
+      "id": 8,
+      "concept": "flutter devices",
+      "definition": "Comando que muestra los dispositivos disponibles para ejecutar una aplicación. Puede identificar teléfonos conectados, emuladores, navegadores y otros destinos compatibles que estén correctamente configurados."
+    },
+    {
+      "id": 9,
+      "concept": "Project Structure",
+      "definition": "Organización de directorios y archivos que componen una aplicación. Permite separar el código fuente, las pruebas, las configuraciones y los recursos específicos de cada plataforma para facilitar el desarrollo y mantenimiento."
+    },
+    {
+      "id": 10,
+      "concept": "main.dart",
+      "definition": "Archivo Dart que normalmente contiene el punto de entrada de una aplicación. En él se encuentra habitualmente la función principal que inicia la ejecución y establece el componente inicial que se mostrará en pantalla."
+    },
+    {
+      "id": 11,
+      "concept": "pubspec.yaml",
+      "definition": "Archivo de configuración situado en la raíz del proyecto que define información de la aplicación, dependencias, versiones, recursos gráficos, fuentes y otras propiedades necesarias para gestionar el proyecto."
+    },
+    {
+      "id": 12,
+      "concept": "Widget",
+      "definition": "Componente fundamental utilizado para describir la interfaz de una aplicación. Puede representar elementos visuales, como textos y botones, o estructuras de organización, como columnas, filas y contenedores. Se combina con otros componentes formando estructuras jerárquicas."
+    },
+    {
+      "id": 13,
+      "concept": "Widget Tree",
+      "definition": "Estructura jerárquica formada por componentes visuales relacionados entre sí mediante relaciones de padre e hijo. Permite representar cómo se organiza una pantalla, desde el elemento principal hasta los componentes más pequeños que contiene."
+    },
+    {
+      "id": 14,
+      "concept": "MaterialApp",
+      "definition": "Componente de nivel superior que proporciona la configuración general de una aplicación basada en Material Design. Permite establecer el título, el tema visual, la navegación y la pantalla inicial, entre otras opciones."
+    },
+    {
+      "id": 15,
+      "concept": "Scaffold",
+      "definition": "Componente que proporciona una estructura visual básica para construir una pantalla siguiendo Material Design. Ofrece espacios organizados para colocar una barra superior, contenido principal, menús laterales y otros elementos de interfaz."
+    },
+    {
+      "id": 16,
+      "concept": "AppBar",
+      "definition": "Elemento visual situado habitualmente en la parte superior de una pantalla. Permite mostrar títulos, botones de navegación, iconos y acciones relacionadas con el contenido que se está visualizando."
+    },
+    {
+      "id": 17,
+      "concept": "Column",
+      "definition": "Elemento de organización que coloca varios componentes hijos siguiendo una disposición vertical. Permite controlar su alineación, separación y distribución dentro del espacio disponible."
+    },
+    {
+      "id": 18,
+      "concept": "Row",
+      "definition": "Elemento de organización que coloca varios componentes hijos siguiendo una disposición horizontal. Permite distribuirlos y alinearlos dentro de una misma línea."
+    },
+    {
+      "id": 19,
+      "concept": "Container",
+      "definition": "Elemento utilizado para agrupar y personalizar contenido mediante propiedades como dimensiones, márgenes, relleno, alineación, color de fondo, bordes y decoración."
+    },
+    {
+      "id": 20,
+      "concept": "Center",
+      "definition": "Elemento de disposición que coloca su único componente hijo en el centro del espacio disponible, tanto horizontal como verticalmente cuando las restricciones de tamaño lo permiten."
+    },
+    {
+      "id": 21,
+      "concept": "StatelessWidget",
+      "definition": "Tipo de componente cuya configuración es inmutable y que no mantiene un estado mutable propio. Se utiliza para representar interfaces que dependen de los datos recibidos y no necesitan gestionar cambios internos."
+    },
+    {
+      "id": 22,
+      "concept": "StatefulWidget",
+      "definition": "Tipo de componente que permite mantener información mutable durante su ciclo de vida mediante un objeto asociado. Se utiliza cuando una pantalla necesita reaccionar a cambios producidos por interacciones del usuario u otros acontecimientos."
+    },
+    {
+      "id": 23,
+      "concept": "State",
+      "definition": "Información mutable asociada a un componente que puede cambiar durante la ejecución de una aplicación. Sus modificaciones pueden provocar que la interfaz correspondiente se vuelva a construir para mostrar los nuevos valores."
+    },
+    {
+      "id": 24,
+      "concept": "setState()",
+      "definition": "Método utilizado para notificar que se ha producido una modificación en la información mutable de un componente. Ejecuta una función que realiza los cambios y solicita una nueva construcción de la interfaz para reflejar el resultado."
+    },
+    {
+      "id": 25,
+      "concept": "build()",
+      "definition": "Método que describe qué componentes visuales deben mostrarse en un determinado momento. Devuelve un elemento de interfaz y puede ejecutarse nuevamente cuando cambian las condiciones o los datos de los que depende la representación."
+    },
+    {
+      "id": 26,
+      "concept": "runApp()",
+      "definition": "Función que recibe el componente principal de una aplicación y lo incorpora al árbol de elementos visuales para iniciar su representación en pantalla."
+    },
+    {
+      "id": 27,
+      "concept": "Hot Reload",
+      "definition": "Característica del entorno de desarrollo que permite aplicar rápidamente determinados cambios realizados en el código mientras la aplicación continúa ejecutándose. Generalmente conserva el estado actual y evita tener que reiniciar completamente la aplicación."
+    },
+    {
+      "id": 28,
+      "concept": "Hot Restart",
+      "definition": "Mecanismo que reinicia la ejecución de una aplicación desde su punto de entrada, volviendo a inicializar su estado en memoria. Resulta útil cuando determinados cambios no pueden aplicarse correctamente mediante una actualización en caliente."
+    },
+    {
+      "id": 29,
+      "concept": "Debugging",
+      "definition": "Proceso de análisis y detección de errores durante la ejecución de un programa. Permite detener temporalmente la ejecución, examinar variables, seguir instrucciones paso a paso e identificar el origen de comportamientos incorrectos."
+    },
+    {
+      "id": 30,
+      "concept": "Breakpoint",
+      "definition": "Punto de interrupción colocado en una línea de código para detener temporalmente la ejecución cuando el programa llega a ella. Permite inspeccionar el estado de las variables y analizar el comportamiento interno de una aplicación."
+    },
+    {
+      "id": 31,
+      "concept": "UI (User Interface)",
+      "definition": "Parte de una aplicación con la que interactúa directamente el usuario. Incluye elementos visuales como textos, imágenes, botones, menús y diferentes pantallas que permiten presentar información y realizar operaciones."
+    },
+    {
+      "id": 32,
+      "concept": "API (Application Programming Interface)",
+      "definition": "Conjunto de reglas y mecanismos que permite que diferentes aplicaciones o sistemas se comuniquen entre sí. Puede proporcionar información y funcionalidades externas mediante operaciones que una aplicación cliente solicita a otro servicio."
+    },
+    {
+      "id": 33,
+      "concept": "TMDB (The Movie Database)",
+      "definition": "Servicio externo que proporciona información relacionada con películas y contenidos audiovisuales. Permite obtener datos como títulos, descripciones, géneros, imágenes, reparto y otra información mediante una interfaz de programación."
+    },
+    {
+      "id": 34,
+      "concept": "Clean Architecture",
+      "definition": "Filosofía de diseño de software que organiza una aplicación en capas independientes y separa la lógica principal de los detalles externos. Busca mejorar la mantenibilidad, flexibilidad y capacidad de realizar pruebas mediante una organización clara de las responsabilidades y dependencias."
+    },
+    {
+      "id": 35,
+      "concept": "Dependency Rule",
+      "definition": "Principio de organización que establece que las dependencias del código deben dirigirse hacia las capas más internas de la aplicación. La lógica principal no debe depender directamente de detalles externos como interfaces gráficas, bases de datos o frameworks."
+    },
+    {
+      "id": 36,
+      "concept": "SOLID",
+      "definition": "Conjunto de cinco principios de diseño orientado a objetos que ayudan a construir software más mantenible, flexible y organizado. Sus fundamentos promueven responsabilidades bien definidas, extensibilidad, sustitución correcta, interfaces específicas y dependencia de abstracciones."
+    },
+    {
+      "id": 37,
+      "concept": "Single Responsibility Principle",
+      "definition": "Principio de diseño que establece que cada clase o componente debe tener una única responsabilidad bien definida. Busca evitar que una misma unidad de código acumule funciones diferentes que dificulten su mantenimiento y evolución."
+    },
+    {
+      "id": 38,
+      "concept": "Open-Closed Principle",
+      "definition": "Principio que establece que las entidades de software deben permitir incorporar nuevas funcionalidades sin modificar innecesariamente su implementación existente. Busca facilitar la ampliación del sistema y reducir el riesgo de introducir errores en el código que ya funciona."
+    },
+    {
+      "id": 39,
+      "concept": "Liskov Substitution Principle",
+      "definition": "Principio que establece que una instancia de una clase derivada debe poder utilizarse en cualquier lugar donde se espere una instancia de su clase base sin alterar el comportamiento correcto del programa."
+    },
+    {
+      "id": 40,
+      "concept": "Interface Segregation Principle",
+      "definition": "Principio que recomienda dividir los contratos de programación grandes en otros más pequeños y específicos. Busca evitar que una clase tenga que implementar o depender de operaciones que realmente no necesita."
+    }
+  ]
+}

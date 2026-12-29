@@ -1,0 +1,410 @@
+{
+  "metadata": {
+    "course": "English Grammar",
+    "section": "may-might-could",
+    "title": "May, Might & Could",
+    "description": "80 tarjetas de estudio sobre cómo expresar posibilidades en presente, pasado y futuro, formas negativas, estructuras continuas, situaciones hipotéticas y la expresión might as well."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "MAY",
+      "definition": "Verbo modal utilizado para expresar que algo es posible, aunque no tenemos seguridad de que sea verdad o vaya a ocurrir. Se traduce como puede que, quizás o tal vez. Ejemplos: She may be tired (Puede que esté cansada). It may rain (Puede que llueva)."
+    },
+    {
+      "id": 2,
+      "concept": "MIGHT",
+      "definition": "Verbo modal que expresa posibilidad o incertidumbre. Tiene un significado muy parecido a may y normalmente ambos pueden intercambiarse. Ejemplos: He might be at home (Quizás esté en casa). I might go tomorrow (Puede que vaya mañana)."
+    },
+    {
+      "id": 3,
+      "concept": "MAY vs MIGHT",
+      "definition": "Ambos verbos se utilizan para expresar posibilidades y normalmente tienen el mismo significado. No es necesario establecer siempre una diferencia de probabilidad entre ellos. Ejemplos: She may come / She might come (Puede que venga)."
+    },
+    {
+      "id": 4,
+      "concept": "Posibilidad en el presente",
+      "definition": "Se utiliza una estructura modal para indicar que algo quizás sea verdad en el momento actual. Ejemplos: He may be ill (Puede que esté enfermo). They might be busy (Quizás estén ocupados)."
+    },
+    {
+      "id": 5,
+      "concept": "MAY + base verb",
+      "definition": "Después del primer modal se utiliza el verbo principal en su forma base, sin to y sin terminación -s en tercera persona. Ejemplos: She may come (Puede que venga). He may know (Puede que lo sepa)."
+    },
+    {
+      "id": 6,
+      "concept": "MIGHT + base verb",
+      "definition": "Después de este modal se utiliza el verbo principal en infinitivo sin to. No se añade -s aunque el sujeto sea he, she o it. Ejemplos: She might work (Quizás trabaje). He might understand (Puede que lo entienda)."
+    },
+    {
+      "id": 7,
+      "concept": "MAY NOT",
+      "definition": "Forma negativa que expresa que existe la posibilidad de que algo no ocurra o no sea verdad. Ejemplos: She may not come (Puede que no venga). It may not work (Puede que no funcione)."
+    },
+    {
+      "id": 8,
+      "concept": "MIGHT NOT",
+      "definition": "Forma negativa utilizada para expresar que quizás algo no ocurra o no sea cierto. Ejemplos: He might not know (Quizás no lo sepa). They might not arrive (Puede que no lleguen)."
+    },
+    {
+      "id": 9,
+      "concept": "MIGHTN'T",
+      "definition": "Contracción de might not. Tiene el mismo significado y expresa una posibilidad negativa. Ejemplo: She mightn't come tonight (Puede que no venga esta noche). Es más frecuente encontrar might not en inglés escrito."
+    },
+    {
+      "id": 10,
+      "concept": "Orden de la forma negativa",
+      "definition": "NOT se coloca inmediatamente después del modal y antes del verbo principal. Ejemplos: She might not come, He may not understand. No se debe colocar después del verbo principal."
+    },
+    {
+      "id": 11,
+      "concept": "MAY BE",
+      "definition": "Construcción formada por el modal may y el verbo be escrito en dos palabras. Expresa que alguien o algo quizás sea o esté de determinada manera. Ejemplos: She may be tired (Puede que esté cansada). It may be true (Puede que sea verdad)."
+    },
+    {
+      "id": 12,
+      "concept": "MAYBE",
+      "definition": "Adverbio de una sola palabra que significa quizás, tal vez o puede ser. Puede aparecer al principio de una oración o como respuesta independiente. Ejemplos: Maybe he is busy (Quizás esté ocupado). Are you coming? Maybe (¿Vienes? Quizás)."
+    },
+    {
+      "id": 13,
+      "concept": "MAY BE vs MAYBE",
+      "definition": "La primera forma está compuesta por un modal y el verbo be, mientras que la segunda es un adverbio que significa quizás. Ejemplos: She may be ill / Maybe she is ill (Puede que esté enferma)."
+    },
+    {
+      "id": 14,
+      "concept": "MAY + BE",
+      "definition": "Se utiliza para expresar la posibilidad de que alguien o algo tenga un estado, característica o ubicación. Ejemplos: He may be at school (Puede que esté en el colegio). They may be happy (Puede que estén contentos)."
+    },
+    {
+      "id": 15,
+      "concept": "MIGHT + BE",
+      "definition": "Permite expresar que quizás alguien o algo se encuentre en un estado o lugar determinado. Ejemplos: She might be at work (Quizás esté trabajando). It might be expensive (Puede que sea caro)."
+    },
+    {
+      "id": 16,
+      "concept": "MAY HAVE + past participle",
+      "definition": "Estructura utilizada para expresar una posibilidad relacionada con un acontecimiento anterior al momento actual. Se forma con may have seguido del participio del verbo principal. Ejemplos: She may have forgotten (Puede que lo haya olvidado). He may have left (Puede que se haya ido)."
+    },
+    {
+      "id": 17,
+      "concept": "MIGHT HAVE + past participle",
+      "definition": "Se utiliza para expresar que quizás ocurrió algo en el pasado. Después de have se coloca el participio del verbo principal. Ejemplos: They might have arrived (Quizás hayan llegado). He might have lost his keys (Puede que haya perdido sus llaves)."
+    },
+    {
+      "id": 18,
+      "concept": "Posibilidad en el pasado",
+      "definition": "Se expresa mediante una estructura formada por un modal, have y un participio. Permite imaginar o suponer qué pudo haber ocurrido anteriormente. Ejemplos: She might have been asleep (Quizás estaba dormida). They may have gone home (Puede que se fueran a casa)."
+    },
+    {
+      "id": 19,
+      "concept": "HAVE como auxiliar",
+      "definition": "En las estructuras de posibilidad pasada aparece después del modal y antes del participio. No se conjuga según el sujeto. Ejemplos: I may have forgotten, She might have forgotten, They may have forgotten."
+    },
+    {
+      "id": 20,
+      "concept": "Participio pasado",
+      "definition": "Forma verbal utilizada después de have en las estructuras de posibilidad pasada. En verbos regulares suele terminar en -ed, mientras que los irregulares tienen formas propias. Ejemplos: worked, gone, seen, written, forgotten."
+    },
+    {
+      "id": 21,
+      "concept": "MAY HAVE BEEN",
+      "definition": "Estructura que expresa que alguien o algo quizás estuvo o ha estado en un estado, lugar o situación en el pasado. Ejemplos: She may have been ill (Puede que estuviera enferma). He may have been at home (Puede que estuviera en casa)."
+    },
+    {
+      "id": 22,
+      "concept": "MIGHT HAVE BEEN",
+      "definition": "Permite expresar una posibilidad sobre el estado o la ubicación de alguien o algo en el pasado. Ejemplos: They might have been tired (Quizás estaban cansados). He might have been asleep (Puede que estuviera dormido)."
+    },
+    {
+      "id": 23,
+      "concept": "MAY NOT HAVE + participle",
+      "definition": "Estructura negativa que indica que quizás algo no ocurrió en el pasado. NOT aparece después del modal y antes de have. Ejemplos: She may not have understood (Puede que no lo entendiera). He may not have arrived (Puede que no haya llegado)."
+    },
+    {
+      "id": 24,
+      "concept": "MIGHT NOT HAVE + participle",
+      "definition": "Expresa que existe la posibilidad de que una acción pasada no se realizara o un acontecimiento no sucediera. Ejemplos: She might not have known (Quizás no lo sabía). They might not have received the message (Puede que no recibieran el mensaje)."
+    },
+    {
+      "id": 25,
+      "concept": "MAY HAVE BEEN + -ING",
+      "definition": "Estructura utilizada para expresar que una acción quizás estaba desarrollándose durante un momento del pasado. Se forma con may have been y el verbo terminado en -ing. Ejemplos: She may have been sleeping (Puede que estuviera durmiendo)."
+    },
+    {
+      "id": 26,
+      "concept": "MIGHT HAVE BEEN + -ING",
+      "definition": "Permite imaginar que una acción estaba ocurriendo en un momento del pasado. Ejemplos: He might have been working (Quizás estaba trabajando). They might have been studying (Puede que estuvieran estudiando)."
+    },
+    {
+      "id": 27,
+      "concept": "BEEN + -ING",
+      "definition": "Combinación que aparece después de have en una estructura continua de posibilidad pasada. Been funciona como participio de be y va seguido de un verbo terminado en -ing. Ejemplo: She might have been waiting (Quizás estaba esperando)."
+    },
+    {
+      "id": 28,
+      "concept": "MAY HAVE SLEPT",
+      "definition": "Ejemplo de posibilidad pasada en el que se plantea que alguien quizás durmió. Se utiliza el participio slept después de have. Ejemplo: She may have slept all afternoon (Puede que durmiera toda la tarde)."
+    },
+    {
+      "id": 29,
+      "concept": "MIGHT HAVE LEFT",
+      "definition": "Expresa la posibilidad de que alguien se marchara o dejara algo en un lugar anteriormente. Left es el participio de leave. Ejemplo: You might have left your phone at work (Quizás dejaste el móvil en el trabajo)."
+    },
+    {
+      "id": 30,
+      "concept": "MAY HAVE KNOWN",
+      "definition": "Expresa la posibilidad de que alguien tuviera conocimiento de algo en el pasado. Known es el participio irregular de know. Ejemplo: She may have known the answer (Puede que supiera la respuesta)."
+    },
+    {
+      "id": 31,
+      "concept": "COULD para posibilidad",
+      "definition": "Verbo modal que puede expresar que algo es posible, aunque no se sabe con seguridad si es cierto. Ejemplo: It could be true (Podría ser verdad)."
+    },
+    {
+      "id": 32,
+      "concept": "COULD + base verb",
+      "definition": "Se utiliza para expresar una posibilidad mediante un verbo en forma base, sin to ni terminación -s. Ejemplos: She could know (Puede que lo sepa). He could come (Podría venir)."
+    },
+    {
+      "id": 33,
+      "concept": "COULD HAVE + past participle",
+      "definition": "Estructura que permite plantear que una acción quizás ocurrió en el pasado. Se forma con could have seguido del participio. Ejemplos: You could have left your phone at work (Puede que dejaras el móvil en el trabajo). She could have forgotten (Puede que lo olvidara)."
+    },
+    {
+      "id": 34,
+      "concept": "MAY vs COULD",
+      "definition": "Ambos modales pueden expresar posibilidad. La elección depende del contexto y de lo que se quiera comunicar. Ejemplos: It may be true / It could be true (Puede que sea verdad / Podría ser verdad)."
+    },
+    {
+      "id": 35,
+      "concept": "MIGHT vs COULD",
+      "definition": "Los dos pueden utilizarse para plantear que algo quizás sea cierto o suceda. Ejemplos: She might be at home / She could be at home (Quizás esté en casa)."
+    },
+    {
+      "id": 36,
+      "concept": "COULDN'T",
+      "definition": "Forma negativa de could. En determinados contextos expresa que algo no era posible o que alguien no podía hacer algo. Ejemplo: She couldn't have received the message (No pudo haber recibido el mensaje)."
+    },
+    {
+      "id": 37,
+      "concept": "COULDN'T HAVE + participle",
+      "definition": "Estructura utilizada para negar que algo pudiera haber ocurrido en el pasado porque se considera imposible. Ejemplo: He couldn't have seen me (No pudo haberme visto)."
+    },
+    {
+      "id": 38,
+      "concept": "MIGHT NOT HAVE vs COULDN'T HAVE",
+      "definition": "La primera estructura expresa que quizás algo no ocurrió, pero deja abierta la posibilidad contraria. La segunda indica que se considera imposible que ocurriera. Ejemplos: She might not have received it (Quizás no lo recibió). She couldn't have received it (No pudo haberlo recibido)."
+    },
+    {
+      "id": 39,
+      "concept": "Imposibilidad en el pasado",
+      "definition": "Se expresa mediante una forma negativa que descarta que un acontecimiento anterior pudiera haber sucedido. Ejemplo: Sarah couldn't have received my message because her phone was switched off (Sarah no pudo haber recibido mi mensaje porque su teléfono estaba apagado)."
+    },
+    {
+      "id": 40,
+      "concept": "Posibilidad vs imposibilidad",
+      "definition": "Una posibilidad indica que algo quizás ocurrió o no ocurrió, mientras que una imposibilidad descarta que pudiera suceder. Ejemplos: He might have forgotten (Quizás lo olvidó). He couldn't have forgotten (No pudo haberlo olvidado)."
+    },
+    {
+      "id": 41,
+      "concept": "MAY para el futuro",
+      "definition": "Se utiliza para expresar que una acción podría ocurrir más adelante, sin asegurar que vaya a suceder. Ejemplos: I may travel next summer (Puede que viaje el próximo verano). She may come tonight (Puede que venga esta noche)."
+    },
+    {
+      "id": 42,
+      "concept": "MIGHT para el futuro",
+      "definition": "Permite hablar de planes, acontecimientos o acciones futuras que todavía no son seguros. Ejemplos: I might go to Ireland (Quizás vaya a Irlanda). It might rain later (Puede que llueva más tarde)."
+    },
+    {
+      "id": 43,
+      "concept": "Futuro seguro vs futuro posible",
+      "definition": "Una estructura como going to presenta una intención o plan como algo decidido, mientras que el uso de un modal expresa que todavía existe incertidumbre. Ejemplos: I'm going to buy a car (Voy a comprar un coche). I might buy a car (Puede que compre un coche)."
+    },
+    {
+      "id": 44,
+      "concept": "MAY NOT para el futuro",
+      "definition": "Expresa que existe la posibilidad de que una acción no se realice posteriormente. Ejemplos: Amy may not go out tonight (Puede que Amy no salga esta noche). We may not have enough time (Puede que no tengamos suficiente tiempo)."
+    },
+    {
+      "id": 45,
+      "concept": "MIGHT NOT para el futuro",
+      "definition": "Se utiliza para indicar que quizás algo no suceda más adelante. Ejemplos: He might not come tomorrow (Quizás no venga mañana). It might not rain (Puede que no llueva)."
+    },
+    {
+      "id": 46,
+      "concept": "MIGHT HAVE TO",
+      "definition": "Expresa que quizás sea necesario hacer algo en el futuro. Have to conserva su significado de obligación o necesidad. Ejemplo: We might have to wait (Quizás tengamos que esperar)."
+    },
+    {
+      "id": 47,
+      "concept": "MIGHT BE ABLE TO",
+      "definition": "Permite expresar que quizás alguien tenga la capacidad o la oportunidad de hacer algo. Ejemplo: Jane might be able to help you (Puede que Jane pueda ayudarte)."
+    },
+    {
+      "id": 48,
+      "concept": "MAY/MIGHT + BE + -ING",
+      "definition": "Estructura que expresa la posibilidad de que una acción esté desarrollándose en un momento determinado, especialmente en el futuro. Ejemplos: I might be watching TV at 8:30 (Quizás esté viendo la televisión a las 8:30). She may be working (Puede que esté trabajando)."
+    },
+    {
+      "id": 49,
+      "concept": "MAY BE WORKING",
+      "definition": "Expresa la posibilidad de que alguien esté trabajando en un momento determinado. El verbo principal lleva la terminación -ing. Ejemplo: She may be working now (Puede que esté trabajando ahora)."
+    },
+    {
+      "id": 50,
+      "concept": "MIGHT BE SLEEPING",
+      "definition": "Expresa que quizás una persona esté durmiendo en el momento al que se hace referencia. Ejemplo: Don't call him. He might be sleeping (No lo llames. Quizás esté durmiendo)."
+    },
+    {
+      "id": 51,
+      "concept": "WILL BE + -ING",
+      "definition": "Estructura de futuro continuo que presenta una acción como algo que estará ocurriendo en un momento futuro. Ejemplo: I'll be watching TV at 8:30 (Estaré viendo la televisión a las 8:30)."
+    },
+    {
+      "id": 52,
+      "concept": "WILL BE vs MIGHT BE + -ING",
+      "definition": "La primera construcción presenta una acción futura como prevista o esperada, mientras que la segunda expresa incertidumbre sobre si estará ocurriendo. Ejemplos: I'll be watching TV (Estaré viendo la televisión). I might be watching TV (Quizás esté viendo la televisión)."
+    },
+    {
+      "id": 53,
+      "concept": "MIGHT BE GOING",
+      "definition": "Construcción utilizada para expresar que quizás alguien vaya a realizar un viaje, traslado u otro plan futuro. Ejemplo: I might be going to Ireland soon (Puede que vaya a Irlanda pronto)."
+    },
+    {
+      "id": 54,
+      "concept": "MAY BE GOING",
+      "definition": "Se utiliza para hablar de un plan futuro que es posible, pero que todavía no está confirmado. Ejemplo: She may be going to London next week (Puede que vaya a Londres la semana que viene)."
+    },
+    {
+      "id": 55,
+      "concept": "Planes posibles",
+      "definition": "Se expresan mediante construcciones que indican que existe una intención o plan, pero todavía no hay seguridad de que se realice. Ejemplos: I might be travelling next week (Quizás viaje la semana que viene). We may be going to the beach (Puede que vayamos a la playa)."
+    },
+    {
+      "id": 56,
+      "concept": "MIGHT en situaciones hipotéticas",
+      "definition": "Se utiliza para expresar lo que posiblemente ocurriría en una situación imaginaria o que no es real en el momento actual. Ejemplo: If I had more money, I might travel (Si tuviera más dinero, quizás viajaría)."
+    },
+    {
+      "id": 57,
+      "concept": "If + past simple, might + base verb",
+      "definition": "Estructura habitual para hablar de una situación hipotética y de un posible resultado. La primera parte utiliza pasado simple y la segunda un modal seguido del verbo base. Ejemplo: If she studied more, she might pass (Si estudiara más, quizás aprobaría)."
+    },
+    {
+      "id": 58,
+      "concept": "MAY vs MIGHT en hipótesis",
+      "definition": "Cuando se plantea una situación imaginaria o irreal, se utiliza might en lugar de may para expresar el posible resultado. Ejemplo: If they paid me better, I might work harder (Si me pagaran mejor, quizás trabajaría más)."
+    },
+    {
+      "id": 59,
+      "concept": "If I had money, I might travel",
+      "definition": "Ejemplo de una situación hipotética en la que una persona imagina lo que haría si tuviera una condición que actualmente no se cumple. Traducción: Si tuviera dinero, quizás viajaría."
+    },
+    {
+      "id": 60,
+      "concept": "Situación irreal o imaginaria",
+      "definition": "Situación que se plantea como una hipótesis y no como un hecho real o confirmado. En este tipo de oraciones se puede utilizar el pasado simple después de if y might para expresar el posible resultado. Ejemplo: If I had more time, I might learn French."
+    },
+    {
+      "id": 61,
+      "concept": "MIGHT AS WELL",
+      "definition": "Expresión utilizada cuando consideramos que una acción es una buena opción porque no existe una alternativa mejor o porque no hay motivo para no hacerla. Se traduce según el contexto como ya que estamos, podemos hacerlo o no perdemos nada por hacerlo. Ejemplo: I might as well go now (Ya que estoy, me voy ahora)."
+    },
+    {
+      "id": 62,
+      "concept": "MAY AS WELL",
+      "definition": "Expresión que tiene prácticamente el mismo significado que might as well. Se utiliza para indicar que una acción es razonable dadas las circunstancias. Ejemplo: We may as well leave now (Ya que estamos, podemos irnos ahora)."
+    },
+    {
+      "id": 63,
+      "concept": "MIGHT AS WELL + base verb",
+      "definition": "Después de esta expresión se coloca el verbo principal en su forma base, sin to ni terminación -ing. Ejemplos: We might as well walk (Ya que estamos, vamos andando). You might as well ask (Puedes preguntarlo)."
+    },
+    {
+      "id": 64,
+      "concept": "Significado de MIGHT AS WELL",
+      "definition": "Indica que una opción resulta razonable porque no hay una alternativa mejor, existe poco motivo para evitarla o las circunstancias hacen que sea conveniente. Ejemplo: I'm ready, so I might as well go now (Estoy preparado, así que ya que estoy me voy ahora)."
+    },
+    {
+      "id": 65,
+      "concept": "MIGHT AS WELL para tomar decisiones",
+      "definition": "Se utiliza cuando una persona decide realizar algo porque parece la opción más práctica en ese momento. Ejemplo: We have an hour before the film, so we might as well have a coffee (Tenemos una hora antes de la película, así que podemos tomar un café)."
+    },
+    {
+      "id": 66,
+      "concept": "MIGHT AS WELL vs MIGHT",
+      "definition": "El primer uso expresa que una acción es razonable dadas las circunstancias; el segundo expresa simplemente una posibilidad. Ejemplos: I might go (Quizás vaya). I might as well go (Ya que estoy, puedo ir)."
+    },
+    {
+      "id": 67,
+      "concept": "MIGHT AS WELL para alternativas",
+      "definition": "Se utiliza cuando una opción resulta tan conveniente como otra o incluso más práctica dadas las circunstancias. Ejemplo: Buses are expensive, so you might as well get a taxi (Los autobuses son caros, así que casi mejor coges un taxi)."
+    },
+    {
+      "id": 68,
+      "concept": "MIGHT AS WELL después de una situación inesperada",
+      "definition": "Puede utilizarse cuando un plan inicial no sale como se esperaba y se decide hacer otra cosa razonable. Ejemplo: We missed the bus, so we might as well walk (Perdimos el autobús, así que ya que estamos podemos ir andando)."
+    },
+    {
+      "id": 69,
+      "concept": "MIGHT AS WELL GO NOW",
+      "definition": "Expresa que una persona decide marcharse en ese momento porque ya está preparada y no encuentra ninguna razón para esperar. Ejemplo: I'm ready, so I might as well go now (Estoy preparado, así que ya que estoy me voy ahora)."
+    },
+    {
+      "id": 70,
+      "concept": "MIGHT AS WELL TAKE A TAXI",
+      "definition": "Expresa que coger un taxi parece una alternativa razonable dadas las circunstancias, por ejemplo, porque esperar un autobús no compensa. Ejemplo: The buses are expensive, so we might as well take a taxi."
+    },
+    {
+      "id": 71,
+      "concept": "MAY para expresar incertidumbre",
+      "definition": "Se utiliza cuando no podemos asegurar que una afirmación sea verdadera o que una acción vaya a suceder. Ejemplo: It may be true, but I'm not sure (Puede que sea verdad, pero no estoy seguro)."
+    },
+    {
+      "id": 72,
+      "concept": "MIGHT para expresar incertidumbre",
+      "definition": "Permite plantear una posibilidad sin afirmar que sea cierta. Es especialmente útil cuando se hacen suposiciones sobre situaciones desconocidas. Ejemplo: I wonder where Tom is. He might be at work (Me pregunto dónde está Tom. Quizás esté trabajando)."
+    },
+    {
+      "id": 73,
+      "concept": "MAY HAVE BEEN ASLEEP",
+      "definition": "Expresa una suposición sobre el estado de una persona en un momento anterior. Ejemplo: Kate didn't answer her phone. She may have been asleep (Kate no contestó al teléfono. Puede que estuviera dormida)."
+    },
+    {
+      "id": 74,
+      "concept": "MIGHT HAVE MISSED THE BUS",
+      "definition": "Expresa la posibilidad de que alguien no consiguiera coger un autobús en el pasado y, por ello, llegara tarde o no apareciera. Ejemplo: He might have missed the bus (Quizás perdió el autobús)."
+    },
+    {
+      "id": 75,
+      "concept": "MAY NOT BE",
+      "definition": "Estructura negativa utilizada para expresar que quizás alguien o algo no se encuentre en un estado o lugar determinado. Ejemplo: She may not be at home (Puede que no esté en casa)."
+    },
+    {
+      "id": 76,
+      "concept": "MIGHT NOT BE",
+      "definition": "Expresa que quizás una situación presente no sea cierta. Ejemplo: It might not be true (Quizás no sea verdad)."
+    },
+    {
+      "id": 77,
+      "concept": "MAY NOT HAVE BEEN",
+      "definition": "Expresa que quizás alguien o algo no se encontraba en un estado o lugar determinado en el pasado. Ejemplo: He may not have been feeling well (Puede que no se encontrara bien)."
+    },
+    {
+      "id": 78,
+      "concept": "MIGHT NOT HAVE KNOWN",
+      "definition": "Indica que quizás una persona no tenía conocimiento de algo en el pasado. Ejemplo: Amy might not have known about the meeting (Puede que Amy no supiera lo de la reunión)."
+    },
+    {
+      "id": 79,
+      "concept": "Resumen de MAY, MIGHT y COULD",
+      "definition": "MAY y MIGHT expresan posibilidades en presente y futuro, y con have más participio expresan posibilidades pasadas. COULD también expresa posibilidad y puede combinarse con have más participio. Sus formas negativas no siempre significan lo mismo: might not indica que quizás no ocurrió algo, mientras que couldn't puede expresar imposibilidad."
+    },
+    {
+      "id": 80,
+      "concept": "Resumen de las estructuras de MAY y MIGHT",
+      "definition": "MAY/MIGHT + verbo base: posibilidad presente o futura. MAY NOT/MIGHT NOT + verbo base: posibilidad negativa. MAY/MIGHT HAVE + participio: posibilidad pasada. MAY/MIGHT HAVE BEEN + -ING: acción posiblemente en desarrollo en el pasado. MAY/MIGHT BE + -ING: acción posiblemente en desarrollo en el futuro o en el momento indicado. IF + past simple, MIGHT + verbo base: hipótesis. MIGHT AS WELL + verbo base: opción razonable dadas las circunstancias."
+    }
+  ]
+}

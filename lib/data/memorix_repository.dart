@@ -1,0 +1,314 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/flashcard.dart';
+import '../models/study_category.dart';
+import '../models/study_topic.dart';
+import '../models/user_profile.dart';
+
+class TopicParseResult {
+  const TopicParseResult({this.topic, this.error});
+
+  final StudyTopic? topic;
+  final String? error;
+
+  bool get isValid => topic != null && error == null;
+}
+
+class MemorixRepository {
+  static const String catalogAssetPath = 'assets/data/catalog.json';
+  static const String _customCategoriesKey = 'memorix_custom_categories_v1';
+  static const String _customTopicsKey = 'memorix_custom_topics_v1';
+  static const String _userProfileKey = 'memorix_user_profile_v1';
+
+  /// Loads bundled catalog + bundled topic JSONs and merges user local data.
+  Future<List<StudyCategory>> loadAllCategories() async {
+    final bundledCategories = await _loadBundledCategories();
+    final customCategories = await loadCustomCategories();
+    final customTopics = await loadCustomTopics();
+
+    final categoryMap = <String, StudyCategory>{};
+    for (final cat in bundledCategories) {
+      categoryMap[cat.id] = cat;
+    }
+    for (final cat in customCategories) {
+      if (!categoryMap.containsKey(cat.id)) {
+        categoryMap[cat.id] = cat;
+      }
+    }
+
+    // Merge custom topics into their respective categories.
+    for (final customTopic in customTopics) {
+      final targetCat = categoryMap[customTopic.categoryId];
+      if (targetCat == null) continue;
+
+      final updatedTopics = List<StudyTopic>.from(targetCat.topics);
+      final existingIdx = updatedTopics.indexWhere((t) => t.id == customTopic.id);
+      if (existingIdx >= 0) {
+        updatedTopics[existingIdx] = customTopic;
+      } else {
+        updatedTopics.add(customTopic);
+      }
+      categoryMap[customTopic.categoryId] = targetCat.copyWith(topics: updatedTopics);
+    }
+
+    return categoryMap.values.toList();
+  }
+
+  Future<List<StudyCategory>> _loadBundledCategories() async {
+    final catalogRaw = await rootBundle.loadString(catalogAssetPath);
+    final catalogJson = jsonDecode(catalogRaw) as Map<String, dynamic>;
+    final rawCategories = catalogJson['categories'] as List<dynamic>? ?? [];
+
+    final categories = <StudyCategory>[];
+    for (final item in rawCategories) {
+      if (item is! Map<String, dynamic>) continue;
+      final catId = (item['id'] ?? '').toString();
+      final rawTopics = item['topics'] as List<dynamic>? ?? [];
+
+      final topics = <StudyTopic>[];
+      for (final topicEntry in rawTopics) {
+        if (topicEntry is! Map<String, dynamic>) continue;
+        final assetPath = (topicEntry['assetPath'] ?? '').toString();
+        final topicId = (topicEntry['id'] ?? '').toString();
+        final catalogTitle = (topicEntry['title'] ?? 'Sin título').toString();
+
+        try {
+          final deckRaw = await rootBundle.loadString(assetPath);
+          final parsed = parsePortableTopicJson(
+            deckRaw,
+            categoryId: catId,
+            customId: topicId,
+            titleOverride: catalogTitle,
+            assetPath: assetPath,
+            isCustom: false,
+          );
+          if (parsed.isValid && parsed.topic != null) {
+            topics.add(parsed.topic!);
+          }
+        } catch (_) {
+          // Skip malformed bundled files without crashing app startup.
+        }
+      }
+
+      categories.add(
+        StudyCategory(
+          id: catId,
+          title: (item['title'] ?? 'Temática').toString(),
+          description: (item['description'] ?? '').toString(),
+          icon: (item['icon'] ?? 'book').toString(),
+          colorHex: (item['colorHex'] ?? '#6C63FF').toString(),
+          requiredPoints: (item['requiredPoints'] as num?)?.toInt() ?? 0,
+          topics: topics,
+          isCustom: false,
+        ),
+      );
+    }
+
+    return categories;
+  }
+
+  /// Validates and parses Memorix JSON format:
+  /// { "metadata": { ... }, "cards": [ { "id": 1, "concept": "...", "definition": "..." } ] }
+  static TopicParseResult parsePortableTopicJson(
+    String rawJson, {
+    required String categoryId,
+    String? customId,
+    String? titleOverride,
+    String? assetPath,
+    bool isCustom = true,
+  }) {
+    final trimmed = rawJson.trim();
+    if (trimmed.isEmpty) {
+      return const TopicParseResult(error: 'El contenido JSON está vacío.');
+    }
+
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(trimmed);
+    } on FormatException catch (e) {
+      return TopicParseResult(
+        error: 'JSON inválido (error de sintaxis): ${e.message}',
+      );
+    }
+
+    if (decoded is! Map<String, dynamic>) {
+      return const TopicParseResult(
+        error: 'La raíz del JSON debe ser un objeto con "metadata" y "cards".',
+      );
+    }
+
+    final rawCards = decoded['cards'];
+    if (rawCards is! List || rawCards.isEmpty) {
+      return const TopicParseResult(
+        error: 'El JSON debe incluir un array "cards" con al menos 1 tarjeta.',
+      );
+    }
+
+    final cards = <Flashcard>[];
+    final seenIds = <String>{};
+    for (var i = 0; i < rawCards.length; i++) {
+      final entry = rawCards[i];
+      if (entry is! Map<String, dynamic>) {
+        return TopicParseResult(
+          error: 'La tarjeta #${i + 1} no tiene un formato de objeto válido.',
+        );
+      }
+
+      final card = Flashcard.fromJson(entry, fallbackIndex: i);
+      if (card.concept.isEmpty) {
+        return TopicParseResult(
+          error: 'La tarjeta #${i + 1} no tiene el campo "concept".',
+        );
+      }
+      if (card.definition.isEmpty) {
+        return TopicParseResult(
+          error: 'La tarjeta #${i + 1} ("${card.concept}") no tiene el campo "definition".',
+        );
+      }
+
+      var uniqueId = card.id;
+      if (seenIds.contains(uniqueId)) {
+        uniqueId = '${card.id}_${i + 1}';
+      }
+      seenIds.add(uniqueId);
+      cards.add(card.copyWith(id: uniqueId));
+    }
+
+    final rawMetadata = decoded['metadata'] is Map<String, dynamic>
+        ? decoded['metadata'] as Map<String, dynamic>
+        : null;
+    final metadata = TopicMetadata.fromJson(
+      rawMetadata,
+      fallbackTitle: titleOverride ?? 'Nuevo temario',
+    );
+
+    final effectiveTitle = (titleOverride != null && titleOverride.trim().isNotEmpty)
+        ? titleOverride.trim()
+        : (metadata.title.isNotEmpty ? metadata.title : 'Nuevo temario');
+
+    final slug = _slugify(
+      customId ??
+          (metadata.section.isNotEmpty ? metadata.section : effectiveTitle),
+    );
+    final effectiveId = customId ?? '${slug}_${DateTime.now().millisecondsSinceEpoch}';
+
+    return TopicParseResult(
+      topic: StudyTopic(
+        id: effectiveId,
+        categoryId: categoryId,
+        title: effectiveTitle,
+        metadata: metadata,
+        cards: cards,
+        assetPath: assetPath,
+        isCustom: isCustom,
+      ),
+    );
+  }
+
+  static String _slugify(String input) {
+    final lower = input.toLowerCase().trim();
+    final replaced = lower.replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+    final trimmed = replaced.replaceAll(RegExp(r'^-+|-+$'), '');
+    return trimmed.isEmpty ? 'temario' : trimmed;
+  }
+
+  static String sampleJsonTemplate() {
+    const sample = {
+      'metadata': {
+        'course': 'Mi Curso',
+        'section': 'fundamentos-ejemplo',
+        'title': '01. Conceptos Fundamentales',
+        'description': 'Plantilla de ejemplo compatible con Memorix.',
+      },
+      'cards': [
+        {
+          'id': 1,
+          'concept': 'Repetición espaciada',
+          'definition':
+              'Técnica de estudio que consiste en repasar conceptos en intervalos crecientes de tiempo para consolidar la memoria a largo plazo.',
+        },
+        {
+          'id': 2,
+          'concept': 'Active Recall',
+          'definition':
+              'Estrategia de aprendizaje basada en recuperar activamente información de la memoria en lugar de releer pasivamente.',
+        },
+        {
+          'id': 3,
+          'concept': 'JSON',
+          'definition':
+              'JavaScript Object Notation: formato ligero de intercambio de datos fácil de leer y editar por humanos y máquinas.',
+        },
+        {
+          'id': 4,
+          'concept': 'Flutter',
+          'definition':
+              'Framework open-source de Google para construir apps nativas multiplataforma desde una sola base de código en Dart.',
+        },
+      ],
+    };
+    const encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert(sample);
+  }
+
+  Future<List<StudyCategory>> loadCustomCategories() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_customCategoriesKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map((e) => StudyCategory.fromStorageJson(e))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCustomCategories(List<StudyCategory> categories) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(categories.map((c) => c.toStorageJson()).toList());
+    await prefs.setString(_customCategoriesKey, encoded);
+  }
+
+  Future<List<StudyTopic>> loadCustomTopics() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_customTopicsKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map((e) => StudyTopic.fromStorageJson(e))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCustomTopics(List<StudyTopic> topics) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(topics.map((t) => t.toStorageJson()).toList());
+    await prefs.setString(_customTopicsKey, encoded);
+  }
+
+  Future<UserProfile> loadUserProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_userProfileKey);
+    if (raw == null || raw.isEmpty) return const UserProfile();
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return UserProfile.fromJson(decoded);
+    } catch (_) {
+      return const UserProfile();
+    }
+  }
+
+  Future<void> saveUserProfile(UserProfile profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userProfileKey, jsonEncode(profile.toJson()));
+  }
+}

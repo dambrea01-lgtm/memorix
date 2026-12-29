@@ -1,0 +1,211 @@
+
+{
+  "metadata": {
+    "course": "Administración de Linux",
+    "section": "01-linux-systemd-boot-process-systemv-targets-services-dependencies",
+    "title": "systemd y Linux — 40 conceptos fundamentales",
+    "description": "Tarjetas de estudio sobre el proceso de arranque de Linux, UEFI, kernel, systemd, PID 1, SystemV, servicios, units, systemctl, targets, runlevels, dependencias, análisis del arranque y registros del sistema."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Proceso de arranque de Linux",
+      "definition": "Secuencia de etapas que permite pasar desde un ordenador apagado hasta un sistema Linux completamente iniciado y preparado para que los usuarios puedan trabajar."
+    },
+    {
+      "id": 2,
+      "concept": "UEFI / BIOS",
+      "definition": "Firmware responsable de inicializar el hardware del equipo, realizar las comprobaciones iniciales y localizar el mecanismo de arranque que permitirá cargar el sistema operativo."
+    },
+    {
+      "id": 3,
+      "concept": "Bootloader",
+      "definition": "Programa de arranque que permite localizar y cargar el kernel de Linux en memoria y transferirle el control para continuar con el proceso de inicio del sistema."
+    },
+    {
+      "id": 4,
+      "concept": "Kernel de Linux",
+      "definition": "Núcleo del sistema operativo encargado de gestionar los recursos fundamentales del equipo, como el procesador, la memoria, los dispositivos, los controladores y los procesos."
+    },
+    {
+      "id": 5,
+      "concept": "Linux Startup",
+      "definition": "Fase del arranque que comienza cuando el kernel transfiere el control al sistema de inicialización, como systemd, que prepara el equipo iniciando las unidades y servicios necesarios."
+    },
+    {
+      "id": 6,
+      "concept": "systemd",
+      "definition": "Sistema de inicialización y gestión de servicios utilizado por numerosas distribuciones Linux modernas. Administra el arranque, los servicios, los montajes, los temporizadores, los registros y otros recursos del sistema."
+    },
+    {
+      "id": 7,
+      "concept": "PID 1",
+      "definition": "Identificador del primer proceso del espacio de usuario. En los sistemas Linux que utilizan systemd, este proceso es systemd y actúa como gestor principal de los servicios y procesos del sistema."
+    },
+    {
+      "id": 8,
+      "concept": "SystemV init",
+      "definition": "Sistema tradicional de inicialización de Linux basado en el programa init, scripts de inicio y niveles de ejecución llamados runlevels para organizar el arranque y la parada de servicios."
+    },
+    {
+      "id": 9,
+      "concept": "Arranque secuencial",
+      "definition": "Método de inicio en el que los servicios se ejecutan siguiendo un orden determinado, normalmente uno después de otro, respetando la secuencia establecida por los scripts de inicialización."
+    },
+    {
+      "id": 10,
+      "concept": "Arranque en paralelo",
+      "definition": "Capacidad de systemd para iniciar simultáneamente diferentes servicios y unidades cuando sus dependencias y condiciones de ejecución permiten que funcionen de manera independiente."
+    },
+    {
+      "id": 11,
+      "concept": "systemctl",
+      "definition": "Herramienta principal de línea de comandos para comunicarse con systemd. Permite consultar estados, iniciar, detener, reiniciar, habilitar y deshabilitar servicios y otras unidades."
+    },
+    {
+      "id": 12,
+      "concept": "Unit",
+      "definition": "Entidad de configuración y gestión de systemd que representa un recurso del sistema. Puede corresponder a servicios, puntos de montaje, sockets, temporizadores, dispositivos y targets."
+    },
+    {
+      "id": 13,
+      "concept": "Service Unit",
+      "definition": "Tipo de unidad de systemd que representa un servicio o proceso administrado por el gestor de servicios. Se identifica habitualmente mediante la extensión .service."
+    },
+    {
+      "id": 14,
+      "concept": "Unit File",
+      "definition": "Archivo de configuración de texto utilizado por systemd para definir cómo debe gestionarse una unidad, qué programa debe ejecutar, sus dependencias y otras condiciones de funcionamiento."
+    },
+    {
+      "id": 15,
+      "concept": "systemctl status",
+      "definition": "Comando que muestra información detallada sobre una unidad, incluyendo su estado, si está activa, el proceso asociado, información de ejecución y registros recientes disponibles."
+    },
+    {
+      "id": 16,
+      "concept": "systemctl start",
+      "definition": "Comando que solicita a systemd iniciar un servicio o unidad en ese momento, siempre que se cumplan las condiciones y dependencias necesarias."
+    },
+    {
+      "id": 17,
+      "concept": "systemctl stop",
+      "definition": "Comando que solicita a systemd detener un servicio o unidad que se encuentra en funcionamiento."
+    },
+    {
+      "id": 18,
+      "concept": "systemctl restart",
+      "definition": "Comando que solicita detener y volver a iniciar un servicio, permitiendo reiniciar su ejecución cuando se necesita aplicar cambios o recuperar su funcionamiento."
+    },
+    {
+      "id": 19,
+      "concept": "systemctl enable",
+      "definition": "Comando que configura una unidad para que pueda iniciarse automáticamente durante el arranque, normalmente mediante la creación de los enlaces simbólicos correspondientes."
+    },
+    {
+      "id": 20,
+      "concept": "systemctl disable",
+      "definition": "Comando que elimina la configuración de inicio automático de una unidad, evitando que se active automáticamente mediante los enlaces de habilitación correspondientes."
+    },
+    {
+      "id": 21,
+      "concept": "Estado Active",
+      "definition": "Indica que una unidad se encuentra activa en ese momento. En el caso de un servicio, normalmente significa que está funcionando, aunque el significado concreto depende del tipo de unidad."
+    },
+    {
+      "id": 22,
+      "concept": "Estado Enabled",
+      "definition": "Indica que una unidad está configurada para iniciarse automáticamente cuando corresponda. No significa necesariamente que esté ejecutándose en ese momento."
+    },
+    {
+      "id": 23,
+      "concept": "Target",
+      "definition": "Tipo de unidad de systemd utilizado para agrupar otras unidades y representar un determinado estado o conjunto de funcionalidades que debe alcanzar el sistema."
+    },
+    {
+      "id": 24,
+      "concept": "default.target",
+      "definition": "Target predeterminado que determina el estado al que systemd debe llevar el sistema durante el arranque. Habitualmente es un enlace simbólico hacia graphical.target o multi-user.target."
+    },
+    {
+      "id": 25,
+      "concept": "graphical.target",
+      "definition": "Target que representa un sistema multiusuario preparado para ofrecer un entorno gráfico, incluyendo los servicios y componentes necesarios para presentar una pantalla de inicio de sesión gráfica."
+    },
+    {
+      "id": 26,
+      "concept": "multi-user.target",
+      "definition": "Target que representa un sistema multiusuario con los servicios habituales preparados y una interfaz de inicio de sesión en modo texto, sin requerir un entorno gráfico."
+    },
+    {
+      "id": 27,
+      "concept": "rescue.target",
+      "definition": "Target de recuperación que proporciona un entorno básico con los sistemas de archivos y servicios esenciales necesarios para realizar tareas de mantenimiento y solucionar problemas."
+    },
+    {
+      "id": 28,
+      "concept": "emergency.target",
+      "definition": "Target que proporciona un entorno de emergencia mínimo con una shell para intervenir en el sistema cuando se producen problemas graves durante el arranque o la inicialización."
+    },
+    {
+      "id": 29,
+      "concept": "poweroff.target",
+      "definition": "Target de systemd encargado de iniciar el proceso de parada del sistema y su posterior apagado."
+    },
+    {
+      "id": 30,
+      "concept": "reboot.target",
+      "definition": "Target de systemd encargado de realizar el proceso de parada necesario y reiniciar el equipo."
+    },
+    {
+      "id": 31,
+      "concept": "Runlevel",
+      "definition": "Nivel de ejecución utilizado por el sistema tradicional SystemV para representar diferentes estados de funcionamiento, como modo multiusuario, modo gráfico, recuperación, reinicio o apagado."
+    },
+    {
+      "id": 32,
+      "concept": "Dependencias de systemd",
+      "definition": "Relaciones declaradas entre unidades que indican qué otras unidades necesitan o requieren determinadas condiciones para poder iniciarse correctamente. Permiten organizar el arranque y ejecutar tareas en paralelo cuando es posible."
+    },
+    {
+      "id": 33,
+      "concept": "sysinit.target",
+      "definition": "Target que agrupa las tareas fundamentales de inicialización de bajo nivel, como el montaje de sistemas de archivos, la configuración del intercambio, la inicialización de dispositivos y otros servicios esenciales."
+    },
+    {
+      "id": 34,
+      "concept": "basic.target",
+      "definition": "Target que se alcanza después de la inicialización básica y proporciona funcionalidades comunes necesarias para continuar hacia los targets multiusuario o gráficos, incluyendo sockets, rutas y temporizadores."
+    },
+    {
+      "id": 35,
+      "concept": "systemctl list-dependencies",
+      "definition": "Comando que muestra las dependencias conocidas de una unidad o target, permitiendo visualizar qué otras unidades están relacionadas con su funcionamiento y preparación."
+    },
+    {
+      "id": 36,
+      "concept": "systemd-analyze",
+      "definition": "Herramienta de análisis de systemd que permite examinar diferentes aspectos del proceso de arranque, consultar sus tiempos y estudiar cómo se comportan las unidades durante la inicialización."
+    },
+    {
+      "id": 37,
+      "concept": "systemd-analyze blame",
+      "definition": "Subcomando que presenta las unidades ordenadas según el tiempo que han tardado en activarse durante el arranque, ayudando a identificar posibles componentes lentos."
+    },
+    {
+      "id": 38,
+      "concept": "journalctl",
+      "definition": "Herramienta de consulta de los registros gestionados por systemd-journald. Permite investigar mensajes del kernel, servicios y otros componentes para diagnosticar problemas del sistema."
+    },
+    {
+      "id": 39,
+      "concept": "journalctl -b",
+      "definition": "Comando que muestra los registros correspondientes al arranque actual del sistema. Resulta especialmente útil para investigar errores y problemas producidos durante la inicialización."
+    },
+    {
+      "id": 40,
+      "concept": "systemd Timers",
+      "definition": "Unidades de systemd que permiten programar la activación de servicios y tareas en momentos concretos o según determinados eventos temporales, ofreciendo capacidades similares y ampliadas respecto a cron."
+    }
+  ]
+}

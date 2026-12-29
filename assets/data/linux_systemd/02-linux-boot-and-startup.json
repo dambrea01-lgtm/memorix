@@ -1,0 +1,261 @@
+
+{
+    "metadata": {
+        "course": "Linux Boot and Startup",
+        "section": "linux-boot-and-startup",
+        "title": "Linux Boot and Startup - 50 Conceptos Fundamentales",
+        "description": "Tarjetas de estudio sobre el proceso de arranque de Linux: BIOS, UEFI, POST, MBR, GPT, GRUB2, kernel, initramfs, systemd, servicios, targets, entorno gráfico, terminales, TTY, SSH, logind, getty y gestión de sesiones."
+    },
+    "cards": [
+        {
+            "id": 1,
+            "concept": "BIOS",
+            "definition": "Firmware almacenado en la placa base que se ejecuta cuando encendemos el ordenador. Su función es inicializar y comprobar los componentes básicos del hardware y buscar un dispositivo desde el que arrancar el sistema operativo. Es el sistema de firmware tradicional anterior a UEFI."
+        },
+        {
+            "id": 2,
+            "concept": "UEFI",
+            "definition": "Interfaz de firmware moderna que sustituye al sistema tradicional. Se encarga de inicializar el hardware y localizar los cargadores de arranque. Permite utilizar discos con particiones GPT, incorpora opciones de seguridad como Secure Boot y puede almacenar entradas de arranque en memoria NVRAM."
+        },
+        {
+            "id": 3,
+            "concept": "POST",
+            "definition": "Conjunto de comprobaciones que realiza el firmware al encender el ordenador. Comprueba que los componentes esenciales, como la memoria RAM y determinados dispositivos, funcionan correctamente. Si detecta un problema, puede mostrar un mensaje de error o emitir señales acústicas."
+        },
+        {
+            "id": 4,
+            "concept": "Boot Order",
+            "definition": "Prioridad que establece el firmware para decidir desde qué dispositivo intentará iniciar el sistema operativo. Puede incluir discos duros, unidades SSD, USB o dispositivos de red. Por ejemplo, si USB aparece antes que el disco SSD, el ordenador intentará arrancar primero desde una memoria USB conectada."
+        },
+        {
+            "id": 5,
+            "concept": "Secure Boot",
+            "definition": "Característica de seguridad del firmware moderno que verifica las firmas digitales de los componentes del proceso de arranque. Su objetivo es impedir que se ejecuten cargadores de arranque no autorizados o modificados maliciosamente. Su funcionamiento depende de las claves y políticas de confianza configuradas."
+        },
+        {
+            "id": 6,
+            "concept": "MBR",
+            "definition": "Esquema tradicional de particionado de discos. Almacena información sobre las particiones y un pequeño código de arranque en el primer sector del disco. Tiene limitaciones importantes, como el soporte habitual de discos de hasta 2 TB con sectores de 512 bytes y un máximo de cuatro particiones primarias."
+        },
+        {
+            "id": 7,
+            "concept": "GPT",
+            "definition": "Esquema moderno de particionado utilizado principalmente junto con el firmware UEFI. Permite gestionar discos de gran capacidad y numerosas particiones, además de almacenar copias de seguridad de su estructura y utilizar comprobaciones de integridad CRC. Es más flexible y resistente que el esquema tradicional."
+        },
+        {
+            "id": 8,
+            "concept": "Partición EFI (ESP)",
+            "definition": "Partición especial utilizada por los sistemas que arrancan mediante UEFI. Contiene los archivos ejecutables de los cargadores de arranque, normalmente en formato EFI. Suele estar formateada en FAT32 y puede contener archivos de arranque de diferentes sistemas operativos."
+        },
+        {
+            "id": 9,
+            "concept": "GRUB2",
+            "definition": "Gestor de arranque utilizado habitualmente en distribuciones Linux. Permite seleccionar qué sistema operativo o núcleo iniciar. También puede ofrecer opciones de recuperación y parámetros adicionales para modificar el comportamiento del arranque."
+        },
+        {
+            "id": 10,
+            "concept": "GRUB Configuration",
+            "definition": "Conjunto de opciones que define las entradas del menú de arranque, los sistemas operativos disponibles, los núcleos y sus parámetros. En distribuciones como Debian y Kali, el archivo /etc/default/grub contiene opciones generales y los archivos de /etc/grub.d participan en la generación de la configuración final, normalmente almacenada en /boot/grub/grub.cfg."
+        },
+        {
+            "id": 11,
+            "concept": "Bootloader",
+            "definition": "Programa que se ejecuta después de que el firmware haya inicializado el hardware. Su función es localizar y cargar los componentes necesarios para iniciar un sistema operativo. En Linux, existe una herramienta muy utilizada que permite seleccionar entre diferentes sistemas operativos y núcleos."
+        },
+        {
+            "id": 12,
+            "concept": "Linux Kernel",
+            "definition": "Componente central del sistema operativo. Gestiona los recursos del hardware y proporciona servicios a los programas. Se encarga de la memoria, los procesos, los dispositivos, los sistemas de archivos y la comunicación entre el software y el hardware."
+        },
+        {
+            "id": 13,
+            "concept": "Kernel Version",
+            "definition": "Identificador de la versión concreta del núcleo que está ejecutándose. Permite conocer qué versión utiliza el sistema y comprobar su compatibilidad con determinados controladores o funciones. El comando uname -r muestra la versión actualmente activa."
+        },
+        {
+            "id": 14,
+            "concept": "Kernel Modules",
+            "definition": "Componentes de software que permiten ampliar las funcionalidades del núcleo sin necesidad de recompilarlo completamente. Pueden proporcionar controladores para dispositivos, sistemas de archivos y otras funcionalidades. Los comandos lsmod y modprobe permiten consultar y gestionar estos componentes."
+        },
+        {
+            "id": 15,
+            "concept": "initramfs",
+            "definition": "Sistema de archivos temporal cargado en memoria RAM durante el arranque. Contiene herramientas, controladores y scripts necesarios para preparar el sistema antes de montar su sistema de archivos raíz definitivo. Resulta especialmente importante cuando el núcleo necesita controladores que todavía no están disponibles."
+        },
+        {
+            "id": 16,
+            "concept": "Root Filesystem",
+            "definition": "Estructura principal de directorios del sistema operativo, representada por /. Contiene los archivos y directorios necesarios para que funcione el sistema. Durante el arranque, el núcleo debe localizar y montar esta estructura para continuar la inicialización."
+        },
+        {
+            "id": 17,
+            "concept": "PID 1",
+            "definition": "Identificador asignado al primer proceso de espacio de usuario que inicia el núcleo después de preparar el sistema. En las distribuciones modernas que utilizan systemd, este proceso suele ser el gestor de inicialización. Tiene una función fundamental en el arranque y en la gestión de los demás servicios y procesos."
+        },
+        {
+            "id": 18,
+            "concept": "systemd",
+            "definition": "Sistema de inicialización y gestor de servicios utilizado por muchas distribuciones Linux modernas. Es uno de los primeros procesos de espacio de usuario que se ejecutan durante el arranque. Gestiona servicios, dependencias, dispositivos, montajes, objetivos de ejecución y sesiones."
+        },
+        {
+            "id": 19,
+            "concept": "systemctl",
+            "definition": "Herramienta de línea de comandos utilizada para comunicarse con el gestor de inicialización y administrar sus unidades. Permite iniciar, detener, reiniciar, habilitar y consultar servicios y otros componentes. Ejemplos: systemctl status ssh, sudo systemctl restart ssh y systemctl list-units."
+        },
+        {
+            "id": 20,
+            "concept": "Unit",
+            "definition": "Unidad de configuración y gestión que representa un recurso o componente del sistema. Puede ser un servicio, un punto de montaje, un dispositivo, un temporizador o un objetivo de ejecución. Se identifica mediante nombres y extensiones como .service, .mount, .device y .target."
+        },
+        {
+            "id": 21,
+            "concept": "Service Unit",
+            "definition": "Unidad encargada de gestionar un servicio o proceso en segundo plano. Define cómo se inicia, detiene y supervisa un programa. Por ejemplo, ssh.service representa el servicio de acceso remoto. Se puede consultar su estado mediante systemctl status ssh."
+        },
+        {
+            "id": 22,
+            "concept": "Daemon",
+            "definition": "Proceso que normalmente se ejecuta en segundo plano y proporciona un servicio al sistema o a otros programas. Puede encargarse de funciones como la conexión de red, la impresión o el acceso remoto. Muchos de estos procesos se gestionan mediante unidades de servicio."
+        },
+        {
+            "id": 23,
+            "concept": "Enable vs Start",
+            "definition": "Son dos operaciones diferentes de administración de servicios. La primera configura un servicio para que se inicie automáticamente durante los arranques correspondientes. La segunda lo pone en funcionamiento inmediatamente. Un servicio puede estar iniciado pero no habilitado, o habilitado pero no estar ejecutándose."
+        },
+        {
+            "id": 24,
+            "concept": "Disable",
+            "definition": "Operación que elimina la configuración de inicio automático de un servicio durante los arranques correspondientes. No implica necesariamente detenerlo si ya se encuentra en ejecución. Se utiliza mediante el comando systemctl disable nombre.service."
+        },
+        {
+            "id": 25,
+            "concept": "Journal",
+            "definition": "Sistema de registro de eventos que almacena mensajes del núcleo, servicios y otros componentes administrados por el sistema de inicialización. Permite investigar errores y analizar qué ha ocurrido durante el funcionamiento o el arranque. Se consulta principalmente mediante journalctl."
+        },
+        {
+            "id": 26,
+            "concept": "systemd-analyze",
+            "definition": "Herramienta que permite analizar el proceso de arranque y conocer cuánto tiempo tarda el sistema en iniciarse. También permite consultar información sobre las unidades y sus dependencias. Ejemplos: systemd-analyze time y systemd-analyze blame."
+        },
+        {
+            "id": 27,
+            "concept": "Target",
+            "definition": "Unidad especial que agrupa otras unidades para representar un estado o una fase determinada del sistema. Permite organizar el proceso de inicialización y establecer qué servicios y componentes deben estar disponibles. Se identifica mediante la extensión .target."
+        },
+        {
+            "id": 28,
+            "concept": "Runlevel",
+            "definition": "Nivel de ejecución utilizado tradicionalmente en sistemas Unix y Linux para representar diferentes estados de funcionamiento. Los niveles clásicos incluyen modo de un solo usuario, modo multiusuario y modo gráfico. En los sistemas modernos se utilizan objetivos de ejecución, aunque se mantienen equivalencias para facilitar la compatibilidad."
+        },
+        {
+            "id": 29,
+            "concept": "multi-user.target",
+            "definition": "Estado de funcionamiento que permite disponer de servicios y múltiples usuarios, normalmente con acceso a través de terminales, pero sin requerir un entorno gráfico. Es habitual en servidores y sistemas que funcionan sin escritorio. Su equivalencia tradicional es el nivel de ejecución 3."
+        },
+        {
+            "id": 30,
+            "concept": "graphical.target",
+            "definition": "Estado de funcionamiento que incorpora los servicios necesarios para iniciar una sesión gráfica. Normalmente incluye las funcionalidades del modo multiusuario y añade el gestor de inicio de sesión gráfico y los componentes del escritorio. Su equivalencia tradicional es el nivel de ejecución 5."
+        },
+        {
+            "id": 31,
+            "concept": "rescue.target",
+            "definition": "Estado de mantenimiento que inicia un entorno mínimo con los servicios necesarios para realizar tareas de recuperación y administración. Se utiliza para solucionar problemas del sistema cuando el funcionamiento normal no es posible. Su equivalencia tradicional es el nivel de ejecución 1."
+        },
+        {
+            "id": 32,
+            "concept": "default.target",
+            "definition": "Unidad que determina el estado de funcionamiento que se intenta alcanzar de forma predeterminada durante el arranque. Normalmente está configurada mediante un enlace simbólico hacia el objetivo gráfico o multiusuario. Se puede consultar con systemctl get-default."
+        },
+        {
+            "id": 33,
+            "concept": "Dependencies",
+            "definition": "Relaciones que establecen qué unidades deben iniciarse, detenerse o estar disponibles antes o después de otras. Permiten coordinar los diferentes componentes del sistema y organizar correctamente el proceso de arranque. Algunas directivas utilizadas para definirlas son Requires, Wants, After y Before."
+        },
+        {
+            "id": 34,
+            "concept": "sysinit.target",
+            "definition": "Objetivo que agrupa tareas fundamentales de inicialización del sistema. Incluye operaciones necesarias para preparar el entorno antes de iniciar los servicios habituales, como la configuración de determinados componentes del sistema y la preparación de dispositivos y sistemas de archivos."
+        },
+        {
+            "id": 35,
+            "concept": "basic.target",
+            "definition": "Objetivo que representa una fase en la que ya se han completado determinadas tareas básicas de inicialización. Sirve como punto de referencia para iniciar servicios y componentes que necesitan que el entorno fundamental del sistema esté preparado."
+        },
+        {
+            "id": 36,
+            "concept": "Display Manager",
+            "definition": "Programa encargado de presentar la pantalla gráfica de inicio de sesión. Permite seleccionar un usuario, introducir sus credenciales y comenzar una sesión de escritorio. Algunos ejemplos son GDM, SDDM y LightDM."
+        },
+        {
+            "id": 37,
+            "concept": "Desktop Environment",
+            "definition": "Conjunto integrado de programas y componentes que proporciona una interfaz gráfica completa al usuario. Incluye normalmente paneles, menús, explorador de archivos, configuración del sistema y aplicaciones. Algunos ejemplos son GNOME, KDE Plasma y XFCE."
+        },
+        {
+            "id": 38,
+            "concept": "Window Manager",
+            "definition": "Componente gráfico encargado de controlar cómo se muestran y organizan las ventanas en el escritorio. Gestiona acciones como mover, redimensionar, minimizar, maximizar y cambiar entre ventanas. Puede funcionar de forma independiente o formar parte de un entorno gráfico completo."
+        },
+        {
+            "id": 39,
+            "concept": "X11",
+            "definition": "Protocolo y sistema de ventanas tradicional utilizado en entornos gráficos de Unix y Linux. Permite que las aplicaciones gráficas se comuniquen con un servidor encargado de gestionar la pantalla, las ventanas y los dispositivos de entrada. También se conoce como X Window System."
+        },
+        {
+            "id": 40,
+            "concept": "Wayland",
+            "definition": "Protocolo moderno utilizado para gestionar las sesiones gráficas en Linux. Permite la comunicación entre las aplicaciones y el compositor, que se encarga de presentar las ventanas en pantalla. Se diseñó como una alternativa más moderna a la arquitectura gráfica tradicional."
+        },
+        {
+            "id": 41,
+            "concept": "TTY",
+            "definition": "Terminal que permite interactuar con el sistema mediante texto, introduciendo comandos y recibiendo respuestas. El término procede históricamente de los teletipos. En Linux puede hacer referencia a consolas virtuales y a terminales asociadas a sesiones de usuario."
+        },
+        {
+            "id": 42,
+            "concept": "Virtual Console",
+            "definition": "Consola independiente que permite acceder a una sesión de texto del sistema sin necesidad de utilizar el escritorio gráfico. En muchas distribuciones se puede cambiar entre ellas mediante combinaciones como Ctrl + Alt + F2 o Ctrl + Alt + F3, dependiendo de la configuración."
+        },
+        {
+            "id": 43,
+            "concept": "SSH (Secure Shell)",
+            "definition": "Protocolo de red que permite establecer conexiones remotas seguras y administrar otro equipo mediante una terminal. Utiliza cifrado para proteger la comunicación y puede autenticar a los usuarios mediante contraseñas o claves criptográficas. Utiliza habitualmente el puerto TCP 22. El comando habitual para conectarse es ssh usuario@direccion_ip."
+        },
+        {
+            "id": 44,
+            "concept": "systemd-logind",
+            "definition": "Componente encargado de gestionar las sesiones de usuario, los asientos de inicio de sesión y determinados dispositivos de entrada. Permite consultar quién está conectado, gestionar sesiones y controlar operaciones relacionadas con la energía del sistema. Se puede consultar mediante loginctl."
+        },
+        {
+            "id": 45,
+            "concept": "getty",
+            "definition": "Programa que prepara una terminal para que un usuario pueda iniciar sesión. Presenta el indicador de identificación y espera a que se introduzca un nombre de usuario. Habitualmente se inicia mediante unidades administradas por el sistema de inicialización."
+        },
+        {
+            "id": 46,
+            "concept": "agetty",
+            "definition": "Implementación de un programa que prepara terminales para recibir conexiones de inicio de sesión. Se utiliza habitualmente en distribuciones Linux para gestionar las consolas virtuales y presentar el indicador de identificación. Puede ser ejecutado por unidades como getty@tty1.service."
+        },
+        {
+            "id": 47,
+            "concept": "Login",
+            "definition": "Proceso mediante el cual una persona se identifica y autentica para acceder a una cuenta del sistema. Normalmente requiere introducir un nombre de usuario y una contraseña, aunque también puede utilizar otros mecanismos de autenticación. Tras completar el proceso se inicia una sesión de usuario."
+        },
+        {
+            "id": 48,
+            "concept": "User Session",
+            "definition": "Entorno de trabajo asociado a un usuario después de iniciar sesión. Incluye sus procesos, permisos, variables de entorno y recursos disponibles. Puede ser una sesión de terminal, una conexión remota o un entorno gráfico completo."
+        },
+        {
+            "id": 49,
+            "concept": "Logout",
+            "definition": "Operación mediante la cual un usuario finaliza su sesión de trabajo. Normalmente provoca el cierre de los procesos asociados a esa sesión y libera los recursos utilizados, aunque el comportamiento depende de la configuración del sistema. En una terminal puede realizarse mediante el comando exit o la combinación Ctrl + D."
+        },
+        {
+            "id": 50,
+            "concept": "Linux Boot Process",
+            "definition": "Secuencia completa de operaciones que se producen desde que se enciende el ordenador hasta que el sistema está preparado para utilizarse. Incluye la inicialización del hardware, la selección del dispositivo de arranque, la carga del gestor de inicio, la ejecución del núcleo, la preparación del sistema de archivos y el inicio de servicios y sesiones de usuario."
+        }
+    ]
+}

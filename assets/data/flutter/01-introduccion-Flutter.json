@@ -1,0 +1,132 @@
+{
+    "metadata": {
+        "course": "Flutter",
+        "section": "01-introduccion-Flutter",
+        "title": "Introducción a Flutter",
+        "description": "Tarjetas de repaso del capítulo 1."
+    },
+
+    "cards": [
+
+        {
+            "id": 1,
+            "concept": "Flutter",
+            "definition": "Toolkit de interfaz de usuario desarrollado por Google para crear aplicaciones móviles, web y de escritorio desde una base de código común."
+        },
+
+        {
+            "id": 2,
+            "concept": "UI Toolkit",
+            "definition": "Conjunto de herramientas y componentes utilizados para construir interfaces gráficas de usuario."
+        },
+
+        {
+            "id": 3,
+            "concept": "Widget",
+            "definition": "Bloque fundamental de Flutter utilizado para construir la interfaz de usuario."
+        },
+
+        {
+            "id": 4,
+            "concept": "UI declarativa",
+            "definition": "Forma de construir la interfaz describiendo cómo queremos que sea y dejando que Flutter la actualice cuando cambia el estado."
+        },
+
+        {
+            "id": 5,
+            "concept": "Multiplataforma",
+            "definition": "Capacidad de desarrollar aplicaciones para Android, iOS, web, Windows, macOS y Linux utilizando principalmente una misma base de código."
+        },
+
+        {
+            "id": 6,
+            "concept": "Hot Reload",
+            "definition": "Función que permite aplicar rápidamente cambios realizados en el código a una aplicación en ejecución sin tener que reiniciarla completamente."
+        },
+
+        {
+            "id": 7,
+            "concept": "Dart",
+            "definition": "Lenguaje de programación desarrollado por Google utilizado por Flutter para crear aplicaciones."
+        },
+
+        {
+            "id": 8,
+            "concept": "Flutter Framework",
+            "definition": "Capa escrita principalmente en Dart que contiene Widgets, bibliotecas y herramientas de alto nivel para desarrollar aplicaciones."
+        },
+
+        {
+            "id": 9,
+            "concept": "Flutter Engine",
+            "definition": "Capa principalmente escrita en C/C++ que proporciona el tiempo de ejecución y las capacidades de renderizado de Flutter."
+        },
+
+        {
+            "id": 10,
+            "concept": "Embedder",
+            "definition": "Capa específica de cada plataforma que conecta Flutter con el sistema operativo y sus servicios."
+        },
+
+        {
+            "id": 11,
+            "concept": "Native code compilation",
+            "definition": "Proceso mediante el cual una aplicación Flutter puede compilarse a código nativo para la plataforma de destino."
+        },
+
+        {
+            "id": 12,
+            "concept": "Flutter SDK",
+            "definition": "Kit de desarrollo que contiene las herramientas necesarias para crear, compilar, ejecutar y desarrollar aplicaciones Flutter."
+        },
+
+        {
+            "id": 13,
+            "concept": "flutter doctor",
+            "definition": "Comando de Flutter que analiza la instalación y configuración del entorno de desarrollo y muestra posibles problemas."
+        },
+
+        {
+            "id": 14,
+            "concept": "IDE",
+            "definition": "Entorno de desarrollo integrado que proporciona herramientas para escribir, organizar, ejecutar y depurar código."
+        },
+
+        {
+            "id": 15,
+            "concept": "Visual Studio Code",
+            "definition": "Editor de código que puede utilizarse para desarrollar aplicaciones Flutter mediante sus herramientas y extensiones."
+        },
+
+        {
+            "id": 16,
+            "concept": "Package",
+            "definition": "Código Dart reutilizable que proporciona funcionalidades adicionales para una aplicación."
+        },
+
+        {
+            "id": 17,
+            "concept": "Plugin",
+            "definition": "Componente que proporciona funcionalidades adicionales mediante código específico de la plataforma o integración con servicios del sistema."
+        },
+
+        {
+            "id": 18,
+            "concept": "Null Safety",
+            "definition": "Característica de Dart diseñada para prevenir muchos errores relacionados con el uso accidental de valores null."
+        },
+
+        {
+            "id": 19,
+            "concept": "Isolate",
+            "definition": "Mecanismo de Dart para realizar trabajo concurrente de forma aislada sin compartir directamente variables o memoria entre ejecuciones."
+        },
+
+        {
+            "id": 20,
+            "concept": "Open Source",
+            "definition": "Modelo de desarrollo cuyo código fuente está disponible públicamente para ser inspeccionado, utilizado y mejorado."
+        }
+
+    ]
+}

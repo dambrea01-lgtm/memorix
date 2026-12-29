@@ -1,0 +1,311 @@
+
+{
+  "metadata": {
+    "course": "Java",
+    "section": "04-preventing-unexpected-behaviors-with-tests",
+    "title": "Java — 60 conceptos fundamentales sobre pruebas automatizadas",
+    "description": "Tarjetas de estudio sobre pruebas unitarias y de integración, JUnit 5, patrón Arrange-Act-Assert, aserciones, Mockito, Maven, Testcontainers, Docker, Jakarta Persistence, Hibernate y MySQL."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Pruebas automatizadas",
+      "definition": "Procedimientos ejecutados mediante código que comprueban automáticamente si una aplicación produce los resultados esperados, sin necesidad de que una persona revise manualmente cada comportamiento."
+    },
+    {
+      "id": 2,
+      "concept": "Prueba unitaria (Unit Test)",
+      "definition": "Comprobación de una unidad pequeña y aislada de código, normalmente un método o una clase, para verificar que realiza correctamente una operación concreta sin depender de servicios externos."
+    },
+    {
+      "id": 3,
+      "concept": "Prueba de integración (Integration Test)",
+      "definition": "Comprobación que verifica que varios componentes funcionan correctamente cuando colaboran entre sí, incluyendo sus posibles comunicaciones con recursos externos como bases de datos o servicios."
+    },
+    {
+      "id": 4,
+      "concept": "Prueba de aceptación (Acceptance Test)",
+      "definition": "Comprobación que verifica si una aplicación cumple los requisitos y necesidades desde la perspectiva del usuario o del negocio. Por ejemplo, comprobar que un cliente puede completar correctamente una compra."
+    },
+    {
+      "id": 5,
+      "concept": "Alcance de una prueba (Test Scope)",
+      "definition": "Conjunto de elementos y comportamientos de una aplicación que se incluyen dentro de una comprobación. Puede limitarse a un método o abarcar varios módulos, servicios y sistemas externos."
+    },
+    {
+      "id": 6,
+      "concept": "Dependencia externa",
+      "definition": "Recurso o componente ajeno a la lógica que se está comprobando y que una aplicación necesita para funcionar, como una base de datos, una API, un servidor o un servicio de terceros."
+    },
+    {
+      "id": 7,
+      "concept": "Mock",
+      "definition": "Objeto simulado que sustituye a una dependencia real durante una comprobación y permite definir respuestas controladas, evitando tener que utilizar el servicio original."
+    },
+    {
+      "id": 8,
+      "concept": "JUnit 5",
+      "definition": "Plataforma de pruebas para Java que permite escribir, organizar y ejecutar comprobaciones automatizadas mediante anotaciones, aserciones y extensiones. Su modelo de programación principal se denomina Jupiter."
+    },
+    {
+      "id": 9,
+      "concept": "JUnit Jupiter API",
+      "definition": "Módulo que proporciona las anotaciones, interfaces y métodos necesarios para escribir pruebas con la quinta generación del framework, como @Test, @BeforeEach y assertEquals()."
+    },
+    {
+      "id": 10,
+      "concept": "JUnit Jupiter Engine",
+      "definition": "Componente encargado de descubrir y ejecutar las pruebas escritas utilizando el modelo de programación Jupiter."
+    },
+    {
+      "id": 11,
+      "concept": "@Test",
+      "definition": "Anotación que identifica un método como una comprobación automatizada que debe ser descubierta y ejecutada por el motor correspondiente."
+    },
+    {
+      "id": 12,
+      "concept": "@BeforeEach",
+      "definition": "Anotación que indica que un método debe ejecutarse antes de cada método de prueba de una clase. Resulta útil para preparar objetos y datos necesarios para cada ejecución."
+    },
+    {
+      "id": 13,
+      "concept": "@BeforeAll",
+      "definition": "Anotación que identifica un método que se ejecuta una sola vez antes de comenzar todas las pruebas de una clase, normalmente para preparar recursos compartidos."
+    },
+    {
+      "id": 14,
+      "concept": "@AfterEach",
+      "definition": "Anotación que identifica un método que se ejecuta después de cada prueba y permite realizar tareas de limpieza, restaurar estados o liberar recursos."
+    },
+    {
+      "id": 15,
+      "concept": "@AfterAll",
+      "definition": "Anotación que identifica un método que se ejecuta una sola vez después de finalizar todas las pruebas de una clase, permitiendo liberar recursos compartidos."
+    },
+    {
+      "id": 16,
+      "concept": "Arrange-Act-Assert (AAA)",
+      "definition": "Patrón de organización de pruebas que divide cada comprobación en tres fases: preparar los datos y dependencias, ejecutar el comportamiento y verificar que el resultado coincide con lo esperado."
+    },
+    {
+      "id": 17,
+      "concept": "Arrange",
+      "definition": "Primera fase de una comprobación en la que se preparan los objetos, valores, dependencias y condiciones necesarios. Por ejemplo, crear un usuario con un correo electrónico válido."
+    },
+    {
+      "id": 18,
+      "concept": "Act",
+      "definition": "Fase en la que se ejecuta la operación que se desea comprobar, normalmente mediante una llamada a un método. Por ejemplo, invocar register(user)."
+    },
+    {
+      "id": 19,
+      "concept": "Assert",
+      "definition": "Fase final en la que se comparan los resultados obtenidos con los valores o comportamientos esperados para determinar si la comprobación ha sido satisfactoria."
+    },
+    {
+      "id": 20,
+      "concept": "Aserción (Assertion)",
+      "definition": "Instrucción que verifica una condición durante una comprobación automatizada. Si la condición no se cumple, la ejecución de esa prueba se marca como fallida."
+    },
+    {
+      "id": 21,
+      "concept": "assertEquals()",
+      "definition": "Método que comprueba si dos valores son iguales según las reglas de comparación aplicables. Por ejemplo, assertEquals(10, resultado) verifica que el resultado sea 10."
+    },
+    {
+      "id": 22,
+      "concept": "assertTrue()",
+      "definition": "Método que verifica que una expresión booleana tenga el valor true. Por ejemplo, assertTrue(user.isActive()) comprueba que el usuario esté activo."
+    },
+    {
+      "id": 23,
+      "concept": "assertFalse()",
+      "definition": "Método que verifica que una expresión booleana tenga el valor false. Por ejemplo, assertFalse(user.isBlocked()) comprueba que el usuario no esté bloqueado."
+    },
+    {
+      "id": 24,
+      "concept": "assertThrows()",
+      "definition": "Método que comprueba que una operación produce una excepción del tipo esperado y permite recuperar el objeto generado para examinar su mensaje u otras propiedades."
+    },
+    {
+      "id": 25,
+      "concept": "assertAll()",
+      "definition": "Método que agrupa varias comprobaciones independientes y permite ejecutarlas todas aunque alguna falle, proporcionando información conjunta sobre los resultados incorrectos."
+    },
+    {
+      "id": 26,
+      "concept": "Excepción esperada",
+      "definition": "Situación en la que una operación debe producir deliberadamente un error de un tipo determinado debido a unas condiciones concretas. Por ejemplo, rechazar una contraseña demasiado corta."
+    },
+    {
+      "id": 27,
+      "concept": "Caso de prueba (Test Case)",
+      "definition": "Escenario concreto que define unas condiciones iniciales, una operación y un resultado esperado para comprobar un comportamiento determinado de una aplicación."
+    },
+    {
+      "id": 28,
+      "concept": "Caso negativo de prueba",
+      "definition": "Escenario diseñado para verificar cómo responde una aplicación cuando recibe datos incorrectos, encuentra condiciones no permitidas o debe rechazar una operación."
+    },
+    {
+      "id": 29,
+      "concept": "Mockito",
+      "definition": "Biblioteca para Java que permite crear objetos simulados, configurar las respuestas de sus métodos y comprobar las interacciones realizadas con ellos durante las pruebas."
+    },
+    {
+      "id": 30,
+      "concept": "mockito-core",
+      "definition": "Dependencia principal de la biblioteca de simulación que proporciona las funcionalidades necesarias para crear objetos falsos, definir comportamientos y verificar llamadas a métodos."
+    },
+    {
+      "id": 31,
+      "concept": "mockito-junit-jupiter",
+      "definition": "Módulo que permite integrar las funcionalidades de Mockito con el ciclo de ejecución y las extensiones del framework Jupiter."
+    },
+    {
+      "id": 32,
+      "concept": "@ExtendWith",
+      "definition": "Anotación de JUnit 5 utilizada para registrar una extensión que amplía el comportamiento del entorno de pruebas. Por ejemplo, permite activar la integración con MockitoExtension.class."
+    },
+    {
+      "id": 33,
+      "concept": "MockitoExtension",
+      "definition": "Extensión que integra Mockito con JUnit 5 y permite gestionar automáticamente la creación e inicialización de objetos simulados durante las pruebas."
+    },
+    {
+      "id": 34,
+      "concept": "@Mock",
+      "definition": "Anotación que identifica un atributo o parámetro como un objeto simulado cuya respuesta puede configurarse y cuyas interacciones pueden verificarse."
+    },
+    {
+      "id": 35,
+      "concept": "when().thenReturn()",
+      "definition": "Construcción utilizada para indicar qué valor debe devolver un objeto simulado cuando se invoca un método bajo determinadas condiciones. Ejemplo: when(repository.findById(1L)).thenReturn(user)."
+    },
+    {
+      "id": 36,
+      "concept": "doNothing()",
+      "definition": "Instrucción de Mockito que configura una operación para que no realice ninguna acción cuando se invoque sobre un objeto simulado. Resulta especialmente útil al configurar métodos void."
+    },
+    {
+      "id": 37,
+      "concept": "any()",
+      "definition": "Comodín de Mockito que permite aceptar cualquier argumento compatible con el tipo esperado al configurar o verificar una llamada a un método."
+    },
+    {
+      "id": 38,
+      "concept": "verify()",
+      "definition": "Método que permite comprobar si una operación concreta fue invocada sobre un objeto simulado. Por ejemplo, verify(repository).save(user) comprueba que se solicitó guardar ese usuario."
+    },
+    {
+      "id": 39,
+      "concept": "Maven",
+      "definition": "Herramienta de gestión y automatización de proyectos Java que permite descargar dependencias, compilar código, ejecutar pruebas y generar archivos distribuibles mediante un ciclo de construcción."
+    },
+    {
+      "id": 40,
+      "concept": "pom.xml",
+      "definition": "Archivo XML principal de configuración de un proyecto Maven donde se declaran sus coordenadas, dependencias, versiones, complementos y otras propiedades de construcción."
+    },
+    {
+      "id": 41,
+      "concept": "Dependencia Maven",
+      "definition": "Biblioteca externa declarada en la configuración de un proyecto para disponer de clases y funcionalidades desarrolladas por terceros. Por ejemplo, JUnit permite escribir pruebas automatizadas."
+    },
+    {
+      "id": 42,
+      "concept": "scope test",
+      "definition": "Ámbito de dependencia de Maven que indica que una biblioteca se necesita durante la compilación y ejecución de las pruebas, pero no forma parte de las dependencias normales de ejecución de la aplicación."
+    },
+    {
+      "id": 43,
+      "concept": "maven-surefire-plugin",
+      "definition": "Complemento de Maven encargado de descubrir y ejecutar las pruebas automatizadas durante la fase test del ciclo de construcción."
+    },
+    {
+      "id": 44,
+      "concept": "maven-failsafe-plugin",
+      "definition": "Complemento de Maven diseñado para ejecutar comprobaciones de integración mediante las fases integration-test y verify, permitiendo gestionar correctamente la finalización del proceso."
+    },
+    {
+      "id": 45,
+      "concept": "mvn test",
+      "definition": "Comando que solicita a Maven ejecutar las fases necesarias hasta llegar a test, incluyendo la compilación y ejecución de las pruebas unitarias configuradas."
+    },
+    {
+      "id": 46,
+      "concept": "mvn verify",
+      "definition": "Comando que ejecuta el ciclo de construcción hasta la fase de verificación, incluyendo las fases anteriores y las comprobaciones de integración configuradas mediante los complementos correspondientes."
+    },
+    {
+      "id": 47,
+      "concept": "mvn clean package",
+      "definition": "Comando que elimina los resultados de construcciones anteriores, ejecuta las fases necesarias del proyecto y genera el paquete distribuible, como un archivo JAR."
+    },
+    {
+      "id": 48,
+      "concept": "Testcontainers",
+      "definition": "Biblioteca que permite iniciar y gestionar servicios reales dentro de contenedores durante las pruebas automatizadas, como bases de datos, para comprobar las interacciones de una aplicación."
+    },
+    {
+      "id": 49,
+      "concept": "@Testcontainers",
+      "definition": "Anotación que activa la integración de Testcontainers con JUnit 5 y permite gestionar automáticamente el ciclo de vida de los contenedores utilizados durante las pruebas."
+    },
+    {
+      "id": 50,
+      "concept": "@Container",
+      "definition": "Anotación que identifica un atributo que representa un contenedor gestionado automáticamente durante las pruebas. Su ciclo de vida depende de si el atributo es estático o de instancia."
+    },
+    {
+      "id": 51,
+      "concept": "MySQLContainer",
+      "definition": "Clase de Testcontainers especializada en iniciar una instancia de MySQL dentro de un contenedor, permitiendo configurar la imagen, el nombre de la base de datos y las credenciales."
+    },
+    {
+      "id": 52,
+      "concept": "Docker",
+      "definition": "Plataforma que permite empaquetar y ejecutar aplicaciones y servicios en entornos aislados denominados contenedores, facilitando la reproducción de infraestructuras durante el desarrollo y las pruebas."
+    },
+    {
+      "id": 53,
+      "concept": "Imagen Docker",
+      "definition": "Plantilla que contiene los archivos, bibliotecas y configuración necesarios para crear un contenedor. Por ejemplo, mysql:8.3.0 identifica una imagen de MySQL con una versión concreta."
+    },
+    {
+      "id": 54,
+      "concept": "Puerto expuesto",
+      "definition": "Puerto de un contenedor que se pone a disposición de las comunicaciones externas mediante una configuración de red. Por ejemplo, MySQL utiliza habitualmente el puerto 3306."
+    },
+    {
+      "id": 55,
+      "concept": "Docker Compose",
+      "definition": "Herramienta que permite definir y levantar varios servicios relacionados mediante un archivo de configuración YAML, como una aplicación Java y una base de datos MySQL."
+    },
+    {
+      "id": 56,
+      "concept": "Jakarta Persistence (JPA)",
+      "definition": "Especificación de Java que define una API para mapear objetos Java a tablas de bases de datos relacionales y gestionar su persistencia mediante entidades y operaciones de consulta."
+    },
+    {
+      "id": 57,
+      "concept": "Hibernate",
+      "definition": "Implementación de la especificación de persistencia de Java que permite almacenar, recuperar, actualizar y eliminar objetos Java en bases de datos relacionales mediante el mapeo objeto-relacional."
+    },
+    {
+      "id": 58,
+      "concept": "EntityManager",
+      "definition": "Interfaz de Jakarta Persistence que proporciona operaciones para gestionar entidades, ejecutar consultas y sincronizar los cambios realizados sobre los objetos con la base de datos."
+    },
+    {
+      "id": 59,
+      "concept": "persistence.xml",
+      "definition": "Archivo XML de configuración de Jakarta Persistence que permite definir unidades de persistencia, proveedores, propiedades de conexión y otros parámetros relacionados con el acceso a datos."
+    },
+    {
+      "id": 60,
+      "concept": "JDBC Driver",
+      "definition": "Controlador que permite a una aplicación Java comunicarse con un sistema gestor de bases de datos mediante la API JDBC. Por ejemplo, MySQL Connector/J permite establecer conexiones con servidores MySQL."
+    }
+  ]
+}

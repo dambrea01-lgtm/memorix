@@ -1,0 +1,311 @@
+
+{
+  "metadata": {
+    "course": "Linux Administration",
+    "section": "systemd-linux-boot-and-service-control",
+    "title": "systemd Boot Process and System Administration",
+    "description": "60 tarjetas de estudio sobre la configuración del arranque de Linux, administración de servicios con systemctl, objetivos de ejecución y consulta de registros con journalctl."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "GRUB_CMDLINE_LINUX_DEFAULT",
+      "definition": "Variable del archivo de configuración del gestor de arranque que permite establecer opciones adicionales que se transmitirán al núcleo durante su inicio. Se utiliza habitualmente para definir parámetros aplicados en los arranques normales."
+    },
+    {
+      "id": 2,
+      "concept": "quiet",
+      "definition": "Opción que reduce la cantidad de mensajes informativos mostrados en pantalla mientras se inicia el sistema. Permite conseguir un arranque visualmente más limpio, aunque puede dificultar la observación de errores durante el diagnóstico."
+    },
+    {
+      "id": 3,
+      "concept": "update-grub",
+      "definition": "Instrucción utilizada en distribuciones basadas en Debian para regenerar el archivo de configuración del menú de inicio después de modificar sus opciones o detectar cambios en los núcleos instalados."
+    },
+    {
+      "id": 4,
+      "concept": "/etc/default/grub",
+      "definition": "Archivo de texto que contiene las opciones generales utilizadas para configurar el comportamiento del menú de inicio. Permite modificar parámetros como el tiempo de espera, las opciones transmitidas al núcleo y la apariencia del menú."
+    },
+    {
+      "id": 5,
+      "concept": "/etc/grub.d",
+      "definition": "Directorio que contiene diferentes scripts empleados para construir automáticamente las entradas y opciones del menú de inicio. Sus archivos participan en la generación de la configuración final."
+    },
+    {
+      "id": 6,
+      "concept": "/boot/grub/grub.cfg",
+      "definition": "Archivo generado automáticamente que contiene las instrucciones definitivas utilizadas por el gestor de inicio para presentar las opciones disponibles y cargar el sistema. No se recomienda modificarlo directamente."
+    },
+    {
+      "id": 7,
+      "concept": "uname -r",
+      "definition": "Instrucción de terminal que muestra el identificador de la versión del núcleo que está ejecutándose en ese momento. Resulta útil para comprobar qué versión se ha cargado después de reiniciar."
+    },
+    {
+      "id": 8,
+      "concept": "/proc/version",
+      "definition": "Archivo virtual que proporciona información sobre la compilación del núcleo actualmente activo, incluyendo datos de versión y del compilador utilizado. Su contenido se obtiene dinámicamente del propio sistema."
+    },
+    {
+      "id": 9,
+      "concept": "free -h",
+      "definition": "Instrucción que presenta información sobre la memoria física y el espacio de intercambio disponible. La opción utilizada permite mostrar las cantidades en unidades fáciles de interpretar, como MB o GB."
+    },
+    {
+      "id": 10,
+      "concept": "systemd as PID 1",
+      "definition": "Situación en la que el gestor de inicialización ocupa el primer identificador de proceso del espacio de usuario. Desde esa posición coordina el inicio de los componentes del sistema y participa en la supervisión de procesos y servicios."
+    },
+    {
+      "id": 11,
+      "concept": ".service",
+      "definition": "Extensión que identifica un tipo de unidad utilizado para describir cómo debe ejecutarse y administrarse un programa o proceso del sistema. Permite definir operaciones de inicio, parada y supervisión."
+    },
+    {
+      "id": 12,
+      "concept": ".mount",
+      "definition": "Extensión asociada a una unidad que representa el montaje de un sistema de archivos en un directorio concreto. Su configuración permite controlar cuándo y cómo se incorpora un almacenamiento a la estructura de directorios."
+    },
+    {
+      "id": 13,
+      "concept": ".socket",
+      "definition": "Extensión utilizada para representar un punto de comunicación entre procesos. Puede permitir que un servicio se active cuando una aplicación intenta utilizar el canal de comunicación correspondiente."
+    },
+    {
+      "id": 14,
+      "concept": ".timer",
+      "definition": "Extensión destinada a configurar activaciones programadas mediante condiciones temporales. Permite ejecutar determinadas tareas en momentos concretos o después de intervalos establecidos."
+    },
+    {
+      "id": 15,
+      "concept": ".device",
+      "definition": "Extensión que representa dispositivos reconocidos por el sistema y permite establecer relaciones entre su disponibilidad y otras unidades administradas durante el funcionamiento."
+    },
+    {
+      "id": 16,
+      "concept": "Active State",
+      "definition": "Condición que indica que un componente se encuentra actualmente en funcionamiento o ha alcanzado una situación operativa. Se consulta mediante una instrucción específica de administración y no informa por sí sola de su configuración para futuros arranques."
+    },
+    {
+      "id": 17,
+      "concept": "Enabled State",
+      "definition": "Condición que indica que un componente está configurado para iniciarse automáticamente cuando se produzcan las circunstancias de activación correspondientes. No significa necesariamente que esté ejecutándose en ese instante."
+    },
+    {
+      "id": 18,
+      "concept": "systemctl is-active",
+      "definition": "Comando que permite comprobar si un componente administrado se encuentra actualmente en funcionamiento. Devuelve información sobre su estado operativo sin modificar su configuración."
+    },
+    {
+      "id": 19,
+      "concept": "systemctl is-enabled",
+      "definition": "Comando que permite averiguar si un componente está configurado para activarse automáticamente. Es útil para comprobar la configuración de inicio sin necesidad de consultar todo su estado operativo."
+    },
+    {
+      "id": 20,
+      "concept": "systemctl start",
+      "definition": "Operación que solicita poner en funcionamiento un componente administrado. Actúa sobre el estado actual y no configura por sí misma su inicio automático en posteriores arranques."
+    },
+    {
+      "id": 21,
+      "concept": "systemctl stop",
+      "definition": "Operación que solicita finalizar la ejecución de un componente que se encuentra funcionando. No elimina por sí misma la configuración que determina si volverá a iniciarse automáticamente."
+    },
+    {
+      "id": 22,
+      "concept": "systemctl restart",
+      "definition": "Operación que detiene un componente y vuelve a solicitar su inicio. Se utiliza cuando se necesita realizar una nueva puesta en marcha, por ejemplo, después de determinados cambios de configuración."
+    },
+    {
+      "id": 23,
+      "concept": "systemctl reload",
+      "definition": "Operación que solicita a un componente que vuelva a cargar su configuración sin realizar necesariamente una parada y un inicio completos. Solo funciona cuando el programa dispone de mecanismos para admitir esta operación."
+    },
+    {
+      "id": 24,
+      "concept": "systemctl enable",
+      "definition": "Operación que configura un componente para que pueda iniciarse automáticamente durante los arranques correspondientes. Normalmente establece enlaces simbólicos entre su archivo de definición y los directorios de configuración adecuados."
+    },
+    {
+      "id": 25,
+      "concept": "systemctl disable",
+      "definition": "Operación que retira la configuración de activación automática de un componente. No implica necesariamente finalizar su ejecución actual, por lo que puede continuar funcionando hasta que se detenga."
+    },
+    {
+      "id": 26,
+      "concept": "systemctl enable --now",
+      "definition": "Combinación que realiza dos acciones en una misma operación: configura la activación automática para futuros arranques y solicita que el componente comience a funcionar inmediatamente."
+    },
+    {
+      "id": 27,
+      "concept": "systemctl status",
+      "definition": "Comando que presenta información detallada sobre un componente administrado. Permite consultar su situación actual, datos del proceso, mensajes recientes y otros detalles útiles para diagnosticar problemas."
+    },
+    {
+      "id": 28,
+      "concept": "systemctl list-units",
+      "definition": "Instrucción que muestra las unidades cargadas por el gestor de inicialización. Permite examinar sus nombres, estados de carga, condiciones operativas y descripciones."
+    },
+    {
+      "id": 29,
+      "concept": "systemctl list-unit-files",
+      "definition": "Instrucción que permite consultar los archivos de definición disponibles y su configuración de activación. Resulta especialmente útil para conocer qué componentes están habilitados, deshabilitados o presentan otros estados."
+    },
+    {
+      "id": 30,
+      "concept": "systemctl get-default",
+      "definition": "Comando que consulta cuál es el objetivo de ejecución configurado para alcanzarse de manera predeterminada durante el inicio normal del sistema."
+    },
+    {
+      "id": 31,
+      "concept": "systemctl set-default",
+      "definition": "Comando que modifica el objetivo de ejecución que se intentará alcanzar automáticamente en los siguientes arranques. Normalmente actualiza el enlace simbólico utilizado para determinar esa configuración."
+    },
+    {
+      "id": 32,
+      "concept": "systemctl isolate",
+      "definition": "Operación que solicita alcanzar un objetivo concreto y ajusta las unidades en ejecución de acuerdo con las dependencias de ese estado. Puede detener componentes que ya no sean necesarios y provocar el cierre de la sesión gráfica."
+    },
+    {
+      "id": 33,
+      "concept": "emergency.target",
+      "definition": "Objetivo de recuperación que proporciona un entorno extremadamente reducido para intervenir cuando existen problemas graves de inicialización. Ofrece acceso de mantenimiento con servicios mínimos y sin realizar el arranque habitual."
+    },
+    {
+      "id": 34,
+      "concept": "poweroff.target",
+      "definition": "Objetivo cuya finalidad es realizar el apagado del equipo. Coordina las operaciones necesarias para finalizar los servicios y detener el funcionamiento del sistema de forma ordenada."
+    },
+    {
+      "id": 35,
+      "concept": "reboot.target",
+      "definition": "Objetivo utilizado para coordinar el reinicio del equipo. Organiza la finalización de los componentes activos antes de solicitar que el sistema vuelva a iniciar su proceso de arranque."
+    },
+    {
+      "id": 36,
+      "concept": "systemctl reboot",
+      "definition": "Instrucción que solicita reiniciar el equipo utilizando los mecanismos de administración del sistema. Permite realizar esta operación desde una terminal sin recurrir a los controles físicos del ordenador."
+    },
+    {
+      "id": 37,
+      "concept": "systemctl poweroff",
+      "definition": "Instrucción que solicita apagar el equipo de forma controlada. Coordina la finalización de los componentes activos antes de detener el sistema."
+    },
+    {
+      "id": 38,
+      "concept": "Runlevel 0",
+      "definition": "Nivel de ejecución tradicional asociado al estado en el que el equipo termina su funcionamiento y se apaga. En los sistemas modernos que utilizan objetivos de ejecución tiene una equivalencia específica."
+    },
+    {
+      "id": 39,
+      "concept": "Runlevel 1",
+      "definition": "Nivel de ejecución tradicional que representa un entorno de mantenimiento con funcionalidades reducidas y destinado principalmente a tareas administrativas y de recuperación."
+    },
+    {
+      "id": 40,
+      "concept": "Runlevel 3",
+      "definition": "Nivel de ejecución tradicional que representa un sistema multiusuario con servicios disponibles y acceso mediante terminal, pero sin necesidad de iniciar un escritorio gráfico."
+    },
+    {
+      "id": 41,
+      "concept": "Runlevel 5",
+      "definition": "Nivel de ejecución tradicional que representa un sistema multiusuario con los componentes necesarios para ofrecer un entorno de trabajo gráfico."
+    },
+    {
+      "id": 42,
+      "concept": "Runlevel 6",
+      "definition": "Nivel de ejecución tradicional asociado al reinicio del equipo. Representa un estado transitorio en el que se finaliza el funcionamiento actual para volver a iniciar el sistema."
+    },
+    {
+      "id": 43,
+      "concept": "Target Isolation",
+      "definition": "Procedimiento mediante el cual se cambia el estado de funcionamiento del sistema para alcanzar un objetivo determinado, ajustando los componentes activos a las necesidades de ese estado."
+    },
+    {
+      "id": 44,
+      "concept": "Requires",
+      "definition": "Directiva utilizada en los archivos de configuración para expresar una relación de dependencia fuerte entre componentes. Si la unidad requerida no puede activarse, puede afectar a la posibilidad de iniciar correctamente la unidad que establece la relación."
+    },
+    {
+      "id": 45,
+      "concept": "Wants",
+      "definition": "Directiva que establece una relación de dependencia menos estricta. Solicita la activación de otros componentes, pero un fallo al iniciar uno de ellos no impide necesariamente que continúe el proceso de activación de la unidad principal."
+    },
+    {
+      "id": 46,
+      "concept": "After",
+      "definition": "Directiva que establece una restricción de orden entre componentes durante su activación. Indica que una unidad debe iniciarse después de otra, pero no implica por sí sola que esta última sea una dependencia obligatoria."
+    },
+    {
+      "id": 47,
+      "concept": "Before",
+      "definition": "Directiva utilizada para establecer que una unidad debe activarse antes que otra. Define el orden de ejecución, pero no crea por sí misma una relación que obligue a iniciar ambos componentes."
+    },
+    {
+      "id": 48,
+      "concept": "systemd-journald",
+      "definition": "Componente encargado de recopilar y almacenar mensajes generados por el núcleo, los servicios y otros elementos del sistema. Proporciona la infraestructura central para consultar acontecimientos y diagnosticar incidencias."
+    },
+    {
+      "id": 49,
+      "concept": "journalctl",
+      "definition": "Herramienta de terminal utilizada para consultar los mensajes almacenados por el sistema de registro. Permite filtrar la información por fechas, prioridades, componentes y periodos de arranque."
+    },
+    {
+      "id": 50,
+      "concept": "journalctl -n",
+      "definition": "Opción que limita la salida a una cantidad determinada de mensajes recientes. Resulta útil para consultar los últimos acontecimientos sin tener que recorrer todo el historial disponible."
+    },
+    {
+      "id": 51,
+      "concept": "journalctl -f",
+      "definition": "Opción que mantiene abierta la consulta y muestra los nuevos mensajes conforme se van registrando. Es especialmente útil para observar en directo el comportamiento de un componente mientras se realizan pruebas."
+    },
+    {
+      "id": 52,
+      "concept": "journalctl -k",
+      "definition": "Opción que limita la consulta a los mensajes generados por el núcleo. Permite investigar acontecimientos relacionados con dispositivos, controladores y otros elementos de bajo nivel."
+    },
+    {
+      "id": 53,
+      "concept": "journalctl -p",
+      "definition": "Opción que permite filtrar los mensajes según su nivel de prioridad. Facilita localizar advertencias, errores y situaciones críticas sin revisar todos los registros disponibles."
+    },
+    {
+      "id": 54,
+      "concept": "journalctl -u",
+      "definition": "Opción que restringe los resultados a los mensajes relacionados con una unidad concreta. Permite investigar el comportamiento de un servicio específico sin mezclar sus registros con los de otros componentes."
+    },
+    {
+      "id": 55,
+      "concept": "journalctl -b",
+      "definition": "Opción que limita la consulta a los mensajes correspondientes al arranque actual del sistema. Permite analizar qué ha ocurrido desde que se inició la sesión de arranque vigente."
+    },
+    {
+      "id": 56,
+      "concept": "journalctl -b -1",
+      "definition": "Combinación que permite consultar los mensajes correspondientes al inicio anterior al actual. Es especialmente útil cuando un problema aparece después de reiniciar y se necesita investigar el arranque previo."
+    },
+    {
+      "id": 57,
+      "concept": "journalctl --since",
+      "definition": "Opción que establece el momento a partir del cual se quieren consultar los registros. Admite referencias temporales como una fecha, una hora o expresiones relativas del tipo today o yesterday."
+    },
+    {
+      "id": 58,
+      "concept": "journalctl --until",
+      "definition": "Opción que establece el límite temporal final de una consulta de registros. Combinada con otro filtro de fecha permite examinar los acontecimientos producidos dentro de un intervalo concreto."
+    },
+    {
+      "id": 59,
+      "concept": "Journal Priority Levels",
+      "definition": "Clasificación que organiza los mensajes del sistema según la gravedad del acontecimiento registrado. Incluye niveles como información, advertencia, error y situaciones críticas, permitiendo seleccionar los mensajes más relevantes durante un diagnóstico."
+    },
+    {
+      "id": 60,
+      "concept": "Boot Analysis",
+      "definition": "Proceso de investigación del inicio del sistema que permite identificar cuánto tarda en arrancar y qué componentes pueden estar retrasando su disponibilidad. Se puede realizar mediante herramientas que analizan la duración y el orden de activación de las unidades."
+    }
+  ]
+}

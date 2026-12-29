@@ -1,0 +1,484 @@
+import 'package:flutter/material.dart';
+
+import '../core/constants/app_icons.dart';
+import '../core/theme/app_theme.dart';
+import '../state/memorix_store.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key, required this.store});
+
+  final MemorixStore store;
+
+  Future<void> _editUsername(BuildContext context) async {
+    final ctrl = TextEditingController(text: store.profile.username);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Editar nombre de usuario'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Tu nombre o alias',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && ctrl.text.trim().isNotEmpty) {
+      await store.updateUsername(ctrl.text.trim());
+    }
+    ctrl.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = store.profile;
+
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            children: [
+              // User profile banner
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppTheme.primary, AppTheme.primaryDark],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Center(
+                              child: Text(
+                                profile.username.isNotEmpty
+                                    ? profile.username[0].toUpperCase()
+                                    : 'M',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        profile.username,
+                                        style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Cambiar nombre',
+                                      onPressed: () => _editUsername(context),
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Text(
+                                  '${profile.rankTitle} · Nivel ${profile.level}',
+                                  style: const TextStyle(
+                                    color: AppTheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  '${profile.totalPoints}',
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.primary,
+                                  ),
+                                ),
+                                const Text(
+                                  'PUNTOS',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Progreso hacia Nivel ${profile.level + 1}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              color: AppTheme.textMuted,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${profile.currentLevelPoints} / 100 pts',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppTheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: profile.levelProgress,
+                          minHeight: 8,
+                          backgroundColor: AppTheme.background,
+                          color: AppTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Stats Grid
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _ProfileMetricCard(
+                    icon: Icons.sports_esports_rounded,
+                    label: 'Partidas jugadas',
+                    value: '${profile.gamesPlayed}',
+                    color: AppTheme.primary,
+                  ),
+                  _ProfileMetricCard(
+                    icon: Icons.check_circle_outline_rounded,
+                    label: 'Parejas acertadas',
+                    value: '${profile.correctMatches}',
+                    color: AppTheme.accentMint,
+                  ),
+                  _ProfileMetricCard(
+                    icon: Icons.style_outlined,
+                    label: 'Tarjetas repasadas',
+                    value: '${profile.cardsReviewed}',
+                    color: const Color(0xFF0284C7),
+                  ),
+                  _ProfileMetricCard(
+                    icon: Icons.data_object_rounded,
+                    label: 'JSON propios',
+                    value: '${store.customTopicsCount}',
+                    color: const Color(0xFFD97706),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Progreso por temática (base de desbloqueos)
+              const Text(
+                'Dominio y desbloqueo de temáticas',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'En v0.1.0 todas las temáticas iniciales están abiertas para que puedas probarlas. Aquí se refleja tu avance y en v0.2.0 añadiremos desbloqueos por puntos y logros.',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textMuted,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              ...store.categories.map((cat) {
+                final accent = AppIcons.colorFromHex(cat.colorHex);
+                final completed = cat.topics
+                    .where((t) => profile.completedTopicIds.contains(t.id))
+                    .length;
+                final total = cat.topics.length;
+                final pct = total == 0 ? 0.0 : completed / total;
+
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              AppIcons.fromKey(cat.icon),
+                              color: accent,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        cat.title,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '$completed / $total temarios',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: accent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    value: pct,
+                                    minHeight: 6,
+                                    backgroundColor: AppTheme.background,
+                                    color: accent,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              const SizedBox(height: 20),
+
+              // Roadmap
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.map_outlined, color: AppTheme.primary),
+                          SizedBox(width: 8),
+                          Text(
+                            'Hoja de ruta · Memorix',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _RoadmapItem(
+                        version: 'v0.1.0',
+                        status: 'Actual',
+                        description:
+                            'Arquitectura multiplataforma, 5 temáticas con JSON locales, Flashcards 3D, Editor dual de JSON, juegos Conectar Conceptos y Cartas Boca Abajo, y perfil local.',
+                        done: true,
+                      ),
+                      _RoadmapItem(
+                        version: 'v0.2.0',
+                        status: 'Siguiente',
+                        description:
+                            'Sistema de desbloqueo de temarios por puntos/niveles, logros, racha diaria, Quiz Contrarreloj y Verdadero/Falso.',
+                        done: false,
+                      ),
+                      _RoadmapItem(
+                        version: 'v0.3.0',
+                        status: 'Futuro',
+                        description:
+                            'Repaso espaciado (SRS), modo Mix multitemática, exportación/importación de paquetes completos y tema oscuro.',
+                        done: false,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileMetricCard extends StatelessWidget {
+  const _ProfileMetricCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 215,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoadmapItem extends StatelessWidget {
+  const _RoadmapItem({
+    required this.version,
+    required this.status,
+    required this.description,
+    required this.done,
+  });
+
+  final String version;
+  final String status;
+  final String description;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+            size: 18,
+            color: done ? AppTheme.accentMint : AppTheme.textMuted,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$version · $status',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textMuted,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

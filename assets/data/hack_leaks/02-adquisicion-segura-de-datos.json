@@ -1,0 +1,260 @@
+{
+  "metadata": {
+    "course": "Ciberseguridad",
+    "section": "Acquiring-Datasets",
+    "title": "Acquiring Datasets - Adquisición segura de datos",
+    "description": "50 tarjetas de repaso con los conceptos fundamentales sobre adquisición, transferencia, cifrado, privacidad y almacenamiento seguro de conjuntos de datos."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "Dataset",
+      "definition": "Conjunto organizado de datos relacionados que se recopilan para su almacenamiento, procesamiento o análisis. Puede contener información en formatos como CSV, JSON, TXT, imágenes, vídeos o bases de datos."
+    },
+    {
+      "id": 2,
+      "concept": "Adquisición de datos",
+      "definition": "Proceso de obtener información desde diferentes fuentes para utilizarla posteriormente. Incluye la recepción, descarga, copia, almacenamiento y preparación de los datos, teniendo en cuenta su procedencia, integridad y permisos de uso."
+    },
+    {
+      "id": 3,
+      "concept": "Integridad de los datos",
+      "definition": "Propiedad que garantiza que la información no ha sido modificada, alterada o dañada de forma no autorizada. Se puede comprobar mediante funciones hash como SHA-256, comparando el resultado con una referencia confiable."
+    },
+    {
+      "id": 4,
+      "concept": "Confidencialidad",
+      "definition": "Propiedad de la seguridad de la información que garantiza que los datos solamente pueden ser consultados por personas o sistemas autorizados. Se protege mediante mecanismos como el cifrado y los controles de acceso."
+    },
+    {
+      "id": 5,
+      "concept": "Metadatos",
+      "definition": "Datos que describen información sobre otros datos o sobre una actividad. Pueden incluir fechas, tamaños de archivos, nombres, autores, participantes y registros técnicos. Pueden revelar información incluso cuando el contenido principal está cifrado."
+    },
+    {
+      "id": 6,
+      "concept": "WinRAR y compresión de archivos",
+      "definition": "Es una herramienta que permite comprimir y descomprimir archivos, agrupando información en formatos como RAR o ZIP. La compresión facilita el almacenamiento y la transferencia, pero no implica necesariamente que los archivos estén cifrados."
+    },
+    {
+      "id": 7,
+      "concept": "WikiLeaks",
+      "definition": "Organización fundada en 2006 conocida por publicar documentos y materiales confidenciales de interés público. Su actividad ha estado relacionada con filtraciones de información, transparencia y colaboración con medios de comunicación."
+    },
+    {
+      "id": 8,
+      "concept": "Chelsea Manning",
+      "definition": "Antigua analista de inteligencia del ejército estadounidense que en 2010 proporcionó a WikiLeaks una gran cantidad de documentos militares y diplomáticos. Su caso permite estudiar los riesgos relacionados con el acceso, la copia y la divulgación de información confidencial."
+    },
+    {
+      "id": 9,
+      "concept": "Distributed Denial of Secrets (DDoSecrets)",
+      "definition": "Colectivo fundado en 2018 que recopila y publica conjuntos de datos relacionados con investigaciones y transparencia. Es conocido por conservar y difundir grandes colecciones de documentos, registros y otros materiales digitales."
+    },
+    {
+      "id": 10,
+      "concept": "BlueLeaks",
+      "definition": "Conjunto de datos publicado por Distributed Denial of Secrets que contiene documentos procedentes de organismos policiales estadounidenses. Es un ejemplo de dataset compuesto por numerosos registros y documentos institucionales."
+    },
+    {
+      "id": 11,
+      "concept": "Red P2P (Peer-to-Peer)",
+      "definition": "Arquitectura de red en la que diferentes ordenadores, denominados pares o peers, se comunican directamente para compartir recursos. No depende necesariamente de un único servidor central, ya que los participantes pueden actuar como clientes y proveedores de información."
+    },
+    {
+      "id": 12,
+      "concept": "BitTorrent",
+      "definition": "Protocolo de comunicación P2P diseñado para distribuir archivos entre múltiples participantes. Divide los archivos en fragmentos que pueden descargarse desde diferentes equipos y compartirse con otros usuarios."
+    },
+    {
+      "id": 13,
+      "concept": "Peer",
+      "definition": "Ordenador o participante que forma parte de una red BitTorrent. Puede descargar fragmentos de un archivo y compartir con otros participantes los fragmentos que ya tiene disponibles."
+    },
+    {
+      "id": 14,
+      "concept": "Seed (sembrador)",
+      "definition": "Participante de una red BitTorrent que dispone del archivo completo y lo comparte con otros usuarios. Cuantos más seeds estén disponibles, normalmente mayores serán las posibilidades de descargar el contenido."
+    },
+    {
+      "id": 15,
+      "concept": "Leecher",
+      "definition": "Término tradicional utilizado en BitTorrent para identificar a un participante que todavía está descargando un archivo y no dispone necesariamente de todos sus fragmentos. Mientras descarga, también puede compartir las partes que ya ha obtenido."
+    },
+    {
+      "id": 16,
+      "concept": "Swarm",
+      "definition": "Conjunto de participantes que intervienen en la distribución de un mismo archivo mediante BitTorrent. Incluye a quienes descargan fragmentos y a quienes comparten contenido completo o parcial."
+    },
+    {
+      "id": 17,
+      "concept": "Archivo .torrent",
+      "definition": "Archivo de metadatos utilizado por BitTorrent que contiene información necesaria para identificar el contenido y localizar a los participantes de la distribución. No suele contener directamente el archivo que se desea descargar."
+    },
+    {
+      "id": 18,
+      "concept": "Magnet Link",
+      "definition": "Enlace que permite iniciar una descarga BitTorrent sin necesidad de descargar previamente un archivo .torrent convencional. Utiliza información de identificación del contenido, como su identificador criptográfico, para localizar la distribución."
+    },
+    {
+      "id": 19,
+      "concept": "Transmission",
+      "definition": "Cliente BitTorrent de código abierto que permite descargar y compartir archivos mediante redes P2P. Ofrece funciones para gestionar torrents, consultar velocidades, observar participantes y controlar el progreso de las transferencias."
+    },
+    {
+      "id": 20,
+      "concept": "Signal",
+      "definition": "Aplicación de mensajería y comunicación que utiliza cifrado de extremo a extremo para proteger mensajes y llamadas. Incluye funciones como envío de archivos, mensajes temporales y verificación de números de seguridad."
+    },
+    {
+      "id": 21,
+      "concept": "Cifrado de extremo a extremo (E2EE)",
+      "definition": "Sistema de protección en el que los datos se cifran en el dispositivo del emisor y solamente pueden descifrarse en los dispositivos autorizados de los destinatarios. El servidor intermediario transporta los mensajes sin necesitar conocer su contenido original."
+    },
+    {
+      "id": 22,
+      "concept": "Metadatos de comunicación",
+      "definition": "Información asociada a una comunicación que describe aspectos como participantes, fechas, duración o registros técnicos. No corresponde necesariamente al contenido del mensaje y puede seguir existiendo aunque este esté cifrado."
+    },
+    {
+      "id": 23,
+      "concept": "Número de seguridad de Signal",
+      "definition": "Código de verificación criptográfica asociado a una conversación entre dos contactos. Permite comparar la identidad criptográfica de los interlocutores mediante un canal de confianza y detectar cambios inesperados."
+    },
+    {
+      "id": 24,
+      "concept": "Mensajes temporales",
+      "definition": "Función de mensajería que elimina automáticamente los mensajes después de un periodo establecido. Ayuda a reducir la permanencia de la información, pero no garantiza que desaparezcan las capturas de pantalla, copias externas o registros de otros dispositivos."
+    },
+    {
+      "id": 25,
+      "concept": "PGP (Pretty Good Privacy)",
+      "definition": "Sistema de criptografía utilizado para proteger comunicaciones y archivos mediante cifrado y firmas digitales. Se basa principalmente en criptografía de clave pública y permite garantizar confidencialidad, autenticidad e integridad."
+    },
+    {
+      "id": 26,
+      "concept": "Criptografía simétrica",
+      "definition": "Sistema criptográfico que utiliza una misma clave secreta para cifrar y descifrar información. Es eficiente para proteger grandes cantidades de datos, pero requiere compartir la clave de forma segura entre las partes."
+    },
+    {
+      "id": 27,
+      "concept": "Criptografía asimétrica",
+      "definition": "Sistema criptográfico que utiliza dos claves relacionadas matemáticamente: una pública y otra privada. La clave pública puede compartirse, mientras que la privada debe permanecer protegida y bajo el control de su propietario."
+    },
+    {
+      "id": 28,
+      "concept": "Clave pública",
+      "definition": "Clave criptográfica que puede distribuirse a otras personas para realizar operaciones como cifrar información destinada a su propietario o verificar sus firmas digitales. No debe confundirse con la clave privada."
+    },
+    {
+      "id": 29,
+      "concept": "Clave privada",
+      "definition": "Clave criptográfica secreta que debe protegerse frente a accesos no autorizados. Se utiliza, entre otras operaciones, para descifrar información destinada a su propietario y generar firmas digitales."
+    },
+    {
+      "id": 30,
+      "concept": "Firma digital",
+      "definition": "Mecanismo criptográfico que permite comprobar la autenticidad del autor de un documento y detectar modificaciones posteriores. Se genera utilizando la clave privada del firmante y se verifica mediante su clave pública."
+    },
+    {
+      "id": 31,
+      "concept": "GPG (GNU Privacy Guard)",
+      "definition": "Implementación de software libre compatible con OpenPGP que permite generar y administrar claves criptográficas, cifrar y descifrar archivos, y crear o verificar firmas digitales mediante herramientas de línea de comandos."
+    },
+    {
+      "id": 32,
+      "concept": "SHA-256",
+      "definition": "Función hash criptográfica que transforma datos de cualquier tamaño en una huella digital de 256 bits, representada normalmente mediante 64 caracteres hexadecimales. Se utiliza para comprobar la integridad de archivos, aunque no cifra la información."
+    },
+    {
+      "id": 33,
+      "concept": "Tor",
+      "definition": "Red de comunicaciones que encamina el tráfico a través de varios nodos para dificultar la relación entre el origen y el destino de una conexión. Utiliza capas de cifrado y circuitos de encaminamiento para mejorar la privacidad y el anonimato."
+    },
+    {
+      "id": 34,
+      "concept": "Nodo de entrada (Guard Node)",
+      "definition": "Primer nodo de un circuito Tor al que se conecta el usuario. Conoce la dirección IP de origen, pero no conoce directamente el destino final de la conexión."
+    },
+    {
+      "id": 35,
+      "concept": "Nodo intermedio (Middle Relay)",
+      "definition": "Nodo de la red Tor que transmite el tráfico entre el nodo de entrada y el siguiente nodo del circuito. Conoce los nodos vecinos con los que se comunica, pero no dispone por sí solo de toda la información sobre el origen y el destino."
+    },
+    {
+      "id": 36,
+      "concept": "Nodo de salida (Exit Relay)",
+      "definition": "Último nodo de un circuito Tor cuando se accede a una página de Internet convencional. Establece la conexión con el servidor de destino y puede observar el tráfico que no esté protegido adicionalmente mediante HTTPS u otro cifrado de extremo a extremo."
+    },
+    {
+      "id": 37,
+      "concept": "Tor Browser",
+      "definition": "Navegador basado en Firefox y configurado para conectarse a la red Tor. Permite acceder a sitios web convencionales y servicios onion, reduciendo determinados mecanismos de seguimiento y dificultando la identificación de la dirección IP de origen."
+    },
+    {
+      "id": 38,
+      "concept": "Servicio Onion (.onion)",
+      "definition": "Servicio de Internet accesible mediante la red Tor utilizando una dirección que termina en .onion. Permite alojar páginas web y otras aplicaciones con conexiones autenticadas y cifradas a través de la propia red Tor."
+    },
+    {
+      "id": 39,
+      "concept": "OnionShare",
+      "definition": "Herramienta de código abierto que permite compartir y recibir archivos mediante servicios onion de Tor. También ofrece funciones para crear salas de chat y publicar páginas web de forma temporal."
+    },
+    {
+      "id": 40,
+      "concept": "Modo Share de OnionShare",
+      "definition": "Modalidad de OnionShare que permite compartir archivos alojados en el ordenador del usuario mediante una dirección onion. Los destinatarios autorizados pueden acceder al servicio y descargar los documentos compartidos."
+    },
+    {
+      "id": 41,
+      "concept": "Modo Receive de OnionShare",
+      "definition": "Modalidad de OnionShare que convierte el ordenador del usuario en un servicio de recepción de archivos. Otras personas que dispongan de la dirección onion y los permisos necesarios pueden enviar documentos al equipo que aloja el servicio."
+    },
+    {
+      "id": 42,
+      "concept": "VeraCrypt",
+      "definition": "Herramienta de código abierto que permite crear contenedores cifrados y cifrar unidades de almacenamiento. Protege la información almacenada frente a accesos no autorizados cuando el volumen está correctamente configurado y permanece desmontado."
+    },
+    {
+      "id": 43,
+      "concept": "Cifrado de unidades USB",
+      "definition": "Proceso de proteger mediante criptografía la información almacenada en dispositivos extraíbles como memorias USB y discos externos. Si el dispositivo se pierde o es robado, el cifrado dificulta que terceros puedan consultar su contenido sin las credenciales necesarias."
+    },
+    {
+      "id": 44,
+      "concept": "VPS (Virtual Private Server)",
+      "definition": "Servidor privado virtual que proporciona recursos informáticos dentro de un servidor físico compartido mediante virtualización. Permite instalar sistemas operativos, ejecutar aplicaciones, almacenar datos y administrar servicios de forma remota."
+    },
+    {
+      "id": 45,
+      "concept": "SSH (Secure Shell)",
+      "definition": "Protocolo de red que permite establecer conexiones seguras y cifradas entre equipos. Se utiliza principalmente para administrar servidores de forma remota, ejecutar comandos y transferir archivos mediante herramientas como SCP y SFTP."
+    },
+    {
+      "id": 46,
+      "concept": "SCP (Secure Copy Protocol)",
+      "definition": "Herramienta de transferencia de archivos que utiliza SSH para copiar documentos entre equipos de forma cifrada. Permite enviar archivos desde un ordenador local a un servidor remoto y recuperar archivos desde este último."
+    },
+    {
+      "id": 47,
+      "concept": "SFTP (SSH File Transfer Protocol)",
+      "definition": "Protocolo de transferencia y gestión de archivos que funciona sobre una conexión SSH cifrada. Permite subir, descargar, renombrar y administrar archivos y directorios de un servidor remoto."
+    },
+    {
+      "id": 48,
+      "concept": "SecureDrop",
+      "definition": "Plataforma de código abierto diseñada para que organizaciones periodísticas puedan recibir documentos y comunicaciones de fuentes de manera más segura. Utiliza la red Tor y servicios onion, además de procedimientos específicos para proteger la información recibida."
+    },
+    {
+      "id": 49,
+      "concept": "Air-gapped",
+      "definition": "Característica de un equipo o sistema que permanece físicamente aislado de otras redes, especialmente de Internet. Se utiliza para reducir la exposición a amenazas externas y puede formar parte de entornos de análisis y tratamiento de información sensible."
+    },
+    {
+      "id": 50,
+      "concept": "Cadena de custodia digital",
+      "definition": "Registro documentado y cronológico de las operaciones realizadas sobre una evidencia o archivo digital desde su obtención hasta su conservación, análisis o entrega. Permite mantener la trazabilidad y aportar garantías sobre la integridad y procedencia de la información."
+    }
+  ]
+}

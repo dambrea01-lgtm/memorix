@@ -1,0 +1,261 @@
+
+{
+  "metadata": {
+    "course": "Linux y Administración de Sistemas",
+    "section": "The-Command-Line-Interface",
+    "title": "The Command Line Interface - La línea de comandos",
+    "description": "50 tarjetas de estudio sobre el uso de la línea de comandos, terminales, shells, usuarios, rutas, navegación por el sistema de archivos, ayuda, comandos Linux, gestores de paquetes, transferencia de información, scripts y control de versiones."
+  },
+  "cards": [
+    {
+      "id": 1,
+      "concept": "CLI (Command Line Interface)",
+      "definition": "Método de interacción con un sistema operativo mediante instrucciones escritas en texto. Permite ejecutar programas, administrar archivos, configurar el sistema y automatizar tareas sin necesidad de utilizar elementos gráficos."
+    },
+    {
+      "id": 2,
+      "concept": "GUI (Graphical User Interface)",
+      "definition": "Entorno de interacción que permite manejar un sistema mediante elementos visuales como ventanas, iconos, menús, botones y punteros. Facilita el uso del ordenador a través de acciones gráficas en lugar de escribir instrucciones."
+    },
+    {
+      "id": 3,
+      "concept": "Terminal",
+      "definition": "Aplicación que proporciona una ventana donde el usuario puede introducir instrucciones de texto y visualizar los resultados. Actúa como medio de comunicación entre la persona y un intérprete de comandos."
+    },
+    {
+      "id": 4,
+      "concept": "Shell",
+      "definition": "Programa que interpreta las instrucciones introducidas por el usuario y solicita al sistema operativo que las ejecute. También permite utilizar variables, estructuras condicionales, bucles y automatizaciones."
+    },
+    {
+      "id": 5,
+      "concept": "Bash",
+      "definition": "Intérprete de comandos muy utilizado en sistemas Linux y otros entornos Unix. Permite ejecutar órdenes, gestionar variables, utilizar funciones y crear archivos con secuencias automatizadas de instrucciones."
+    },
+    {
+      "id": 6,
+      "concept": "Zsh",
+      "definition": "Intérprete de comandos compatible con muchas características del entorno Bash que incorpora funciones adicionales de personalización, autocompletado y gestión del historial. Es habitual en distribuciones Linux y sistemas macOS."
+    },
+    {
+      "id": 7,
+      "concept": "Prompt",
+      "definition": "Texto o símbolo que aparece en la consola cuando el intérprete está preparado para recibir una nueva instrucción. Puede mostrar información como el usuario actual, el nombre del equipo, el directorio de trabajo y los privilegios disponibles."
+    },
+    {
+      "id": 8,
+      "concept": "Sistema de archivos",
+      "definition": "Estructura lógica utilizada por un sistema operativo para organizar, almacenar y localizar información en dispositivos de almacenamiento. Permite distribuir los datos en unidades, directorios y documentos."
+    },
+    {
+      "id": 9,
+      "concept": "Directorio raíz (/)",
+      "definition": "Punto principal de la estructura de directorios de los sistemas Linux y Unix. Desde esta ubicación se organizan todos los demás directorios y archivos del sistema."
+    },
+    {
+      "id": 10,
+      "concept": "Directorio personal (Home)",
+      "definition": "Ubicación destinada a almacenar los archivos, configuraciones y documentos propios de una cuenta de usuario. En Linux suele encontrarse dentro de /home, mientras que en macOS normalmente se encuentra dentro de /Users."
+    },
+    {
+      "id": 11,
+      "concept": "Usuario root",
+      "definition": "Cuenta especial de los sistemas Linux y Unix que dispone de los máximos privilegios administrativos. Puede realizar operaciones sobre prácticamente cualquier archivo, configuración o recurso del sistema, por lo que su utilización requiere precaución."
+    },
+    {
+      "id": 12,
+      "concept": "sudo",
+      "definition": "Herramienta que permite ejecutar una instrucción con privilegios de otro usuario, normalmente con los permisos administrativos. Su utilización depende de la configuración de seguridad y de las autorizaciones de la cuenta que la solicita."
+    },
+    {
+      "id": 13,
+      "concept": "Ruta absoluta",
+      "definition": "Dirección completa que identifica la ubicación de un archivo o directorio desde el punto inicial de la estructura de almacenamiento. En Linux comienza por una barra inclinada y no depende de la ubicación actual del usuario."
+    },
+    {
+      "id": 14,
+      "concept": "Ruta relativa",
+      "definition": "Dirección que identifica la ubicación de un archivo o directorio tomando como referencia la ubicación de trabajo actual. Puede utilizar nombres de carpetas y símbolos especiales para avanzar o retroceder por la estructura."
+    },
+    {
+      "id": 15,
+      "concept": "Directorio de trabajo actual",
+      "definition": "Ubicación del sistema de archivos que se toma como referencia cuando se ejecutan instrucciones que utilizan direcciones relativas. Se puede consultar en cualquier momento para saber desde qué carpeta se está trabajando."
+    },
+    {
+      "id": 16,
+      "concept": "Directorio padre (..)",
+      "definition": "Referencia especial que permite acceder a la carpeta inmediatamente superior dentro de la estructura de directorios. Se utiliza habitualmente para retroceder un nivel durante la navegación."
+    },
+    {
+      "id": 17,
+      "concept": "Directorio actual (.)",
+      "definition": "Referencia especial que representa la ubicación en la que se encuentra trabajando el usuario. Se utiliza, entre otras situaciones, para ejecutar programas o archivos situados en esa misma carpeta."
+    },
+    {
+      "id": 18,
+      "concept": "Símbolo de inicio (~)",
+      "definition": "Carácter especial que representa la ubicación personal de la cuenta actual en los intérpretes de comandos habituales de Linux. Permite acceder a esa carpeta sin tener que escribir toda su dirección."
+    },
+    {
+      "id": 19,
+      "concept": "pwd",
+      "definition": "Instrucción que muestra la dirección completa de la ubicación en la que se encuentra trabajando actualmente el usuario. Resulta útil para orientarse cuando se navega entre diferentes carpetas."
+    },
+    {
+      "id": 20,
+      "concept": "ls",
+      "definition": "Instrucción que muestra el contenido de una carpeta, incluyendo los nombres de los archivos y subdirectorios que contiene. Puede recibir una dirección como argumento para consultar ubicaciones diferentes a la actual."
+    },
+    {
+      "id": 21,
+      "concept": "ls -a",
+      "definition": "Variante de una instrucción de listado que permite visualizar también los elementos ocultos de una carpeta. En sistemas Linux, estos elementos suelen identificarse porque sus nombres comienzan con un punto."
+    },
+    {
+      "id": 22,
+      "concept": "ls -l",
+      "definition": "Variante que presenta los elementos de una carpeta en formato detallado. Muestra información como permisos, número de enlaces, propietario, grupo, tamaño, fecha de modificación y nombre."
+    },
+    {
+      "id": 23,
+      "concept": "cd",
+      "definition": "Instrucción utilizada para cambiar la ubicación de trabajo dentro de la estructura de carpetas. Puede recibir una dirección absoluta o relativa, y también permite regresar a la ubicación personal si se ejecuta sin argumentos."
+    },
+    {
+      "id": 24,
+      "concept": "clear",
+      "definition": "Instrucción que limpia el contenido visible de la ventana de la consola para facilitar la lectura de nuevas operaciones. No elimina archivos, no borra información almacenada y tampoco modifica el historial de órdenes."
+    },
+    {
+      "id": 25,
+      "concept": "exit",
+      "definition": "Instrucción que finaliza la sesión actual del intérprete de comandos. Dependiendo del entorno, puede cerrar también la ventana o sesión de consola desde la que se estaba trabajando."
+    },
+    {
+      "id": 26,
+      "concept": "Opción o argumento de un comando",
+      "definition": "Elemento adicional que se escribe junto a una instrucción para modificar su comportamiento o indicar sobre qué archivo, carpeta o recurso debe actuar. Las opciones suelen comenzar con uno o dos guiones, mientras que los argumentos proporcionan datos."
+    },
+    {
+      "id": 27,
+      "concept": "--help",
+      "definition": "Opción que muchos programas permiten utilizar para mostrar una explicación breve de su funcionamiento, sus parámetros disponibles y ejemplos de utilización. Es una forma rápida de consultar información sin abandonar la consola."
+    },
+    {
+      "id": 28,
+      "concept": "man",
+      "definition": "Herramienta que permite consultar documentación detallada sobre instrucciones, programas y componentes del sistema. La información suele mostrarse en un visor de texto que permite buscar contenido y desplazarse por sus distintas secciones."
+    },
+    {
+      "id": 29,
+      "concept": "Autocompletado con TAB",
+      "definition": "Función del intérprete que completa automáticamente nombres de archivos, carpetas y, según la configuración, instrucciones mientras se escribe. Reduce errores y evita tener que introducir manualmente direcciones largas."
+    },
+    {
+      "id": 30,
+      "concept": "Historial de comandos",
+      "definition": "Registro de las instrucciones introducidas anteriormente durante una sesión o almacenadas por el intérprete. Permite recuperar órdenes mediante las teclas de dirección y repetirlas o modificarlas sin escribirlas de nuevo."
+    },
+    {
+      "id": 31,
+      "concept": "Comillas simples (' ')",
+      "definition": "Caracteres utilizados para agrupar texto y conservar literalmente su contenido en una instrucción. Evitan que los espacios separen los argumentos y, en Bash, impiden que se interpreten variables y otros caracteres especiales dentro del texto."
+    },
+    {
+      "id": 32,
+      "concept": "Comillas dobles (\" \")",
+      "definition": "Caracteres utilizados para agrupar texto y permitir que los espacios formen parte de un mismo argumento. A diferencia de las comillas simples, permiten interpretar determinadas variables y expresiones especiales del intérprete."
+    },
+    {
+      "id": 33,
+      "concept": "Carácter de escape (\\)",
+      "definition": "Símbolo que permite modificar la interpretación del carácter que aparece a continuación. Se utiliza, por ejemplo, para incluir espacios en nombres de archivos sin necesidad de agrupar toda la expresión mediante comillas."
+    },
+    {
+      "id": 34,
+      "concept": "Gestor de paquetes",
+      "definition": "Sistema que facilita la instalación, actualización, búsqueda y eliminación de programas en un sistema operativo. También puede resolver automáticamente las dependencias necesarias para que las aplicaciones funcionen correctamente."
+    },
+    {
+      "id": 35,
+      "concept": "APT (Advanced Package Tool)",
+      "definition": "Sistema de gestión de paquetes utilizado en distribuciones basadas en Debian, entre ellas Kali Linux y Ubuntu. Permite instalar, actualizar, buscar y eliminar programas utilizando repositorios de software."
+    },
+    {
+      "id": 36,
+      "concept": "sudo apt update",
+      "definition": "Instrucción que actualiza la información local sobre los paquetes disponibles en los repositorios configurados. Permite conocer qué versiones están disponibles, pero por sí sola no instala ni actualiza los programas del equipo."
+    },
+    {
+      "id": 37,
+      "concept": "sudo apt upgrade",
+      "definition": "Instrucción que instala las versiones más recientes disponibles de los paquetes que ya están instalados, de acuerdo con la información de los repositorios. Se utiliza para mantener actualizado el software del sistema."
+    },
+    {
+      "id": 38,
+      "concept": "Homebrew",
+      "definition": "Sistema de gestión de software que permite instalar y mantener aplicaciones desde la consola, especialmente en macOS y también en Linux. Utiliza fórmulas y otros mecanismos para descargar y configurar herramientas."
+    },
+    {
+      "id": 39,
+      "concept": "curl",
+      "definition": "Herramienta de línea de comandos que permite realizar transferencias de información mediante diferentes protocolos de red, como HTTP y HTTPS. Puede consultar páginas web, descargar archivos y enviar datos a servicios remotos."
+    },
+    {
+      "id": 40,
+      "concept": "which",
+      "definition": "Instrucción que busca la ubicación del archivo ejecutable asociado a un programa utilizando las rutas configuradas en la variable PATH. Ayuda a comprobar si una herramienta está disponible y desde dónde se ejecuta."
+    },
+    {
+      "id": 41,
+      "concept": "Redirección de salida (>)",
+      "definition": "Operador que envía el resultado de una instrucción a un archivo en lugar de mostrarlo directamente en la consola. Si el destino ya existe, su contenido se sustituye por el nuevo resultado."
+    },
+    {
+      "id": 42,
+      "concept": "Redirección de salida (>>)",
+      "definition": "Operador que envía el resultado de una instrucción al final de un archivo, conservando el contenido que ya existía. Se utiliza para añadir información progresivamente, por ejemplo, en registros o archivos de notas."
+    },
+    {
+      "id": 43,
+      "concept": "cat",
+      "definition": "Instrucción que permite mostrar en la consola el contenido de archivos de texto y también concatenar varios documentos. Es útil para consultar rápidamente archivos pequeños sin abrir un editor."
+    },
+    {
+      "id": 44,
+      "concept": "Archivo de texto",
+      "definition": "Documento digital cuyo contenido está formado principalmente por caracteres codificados que pueden interpretarse mediante herramientas de lectura de texto. Algunos ejemplos habituales son los documentos con extensiones .txt, .md, .csv y determinados archivos de configuración."
+    },
+    {
+      "id": 45,
+      "concept": "Archivo binario",
+      "definition": "Documento digital cuyo contenido utiliza una estructura de bytes que normalmente necesita una aplicación específica para interpretarse correctamente. Son ejemplos habituales las imágenes, los ejecutables, los vídeos y muchos formatos de documentos."
+    },
+    {
+      "id": 46,
+      "concept": "Visual Studio Code",
+      "definition": "Editor de código fuente que permite trabajar con diferentes lenguajes de programación y formatos de archivos. Incorpora funciones como resaltado de sintaxis, extensiones, búsqueda, terminal integrada y herramientas para trabajar con proyectos."
+    },
+    {
+      "id": 47,
+      "concept": "Shell script",
+      "definition": "Archivo de texto que contiene una secuencia de instrucciones destinadas a ser interpretadas y ejecutadas por un intérprete de comandos. Permite automatizar tareas repetitivas y agrupar varias operaciones en un único documento."
+    },
+    {
+      "id": 48,
+      "concept": "Shebang (#!)",
+      "definition": "Secuencia especial que aparece normalmente en la primera línea de un archivo ejecutable para indicar qué programa debe interpretar su contenido. Por ejemplo, puede señalar la ubicación del intérprete Bash mediante una ruta como /bin/bash."
+    },
+    {
+      "id": 49,
+      "concept": "chmod +x",
+      "definition": "Operación que añade el permiso de ejecución a un archivo en sistemas Linux y Unix. Permite que un documento, como un script, pueda iniciarse directamente si dispone también de un intérprete adecuado."
+    },
+    {
+      "id": 50,
+      "concept": "Git y GitHub",
+      "definition": "Git es un sistema distribuido que registra los cambios realizados en los archivos de un proyecto y permite recuperar versiones anteriores y trabajar mediante ramas. GitHub es una plataforma en línea que aloja repositorios y facilita la colaboración, la revisión de cambios y el intercambio de proyectos."
+    }
+  ]
+}
