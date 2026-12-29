@@ -1,19 +1,34 @@
 /// Gestor de estado reactivo global de **Memorix** (`ChangeNotifier`).
+///
+/// Controla autenticación local con cifrado por clave maestra, aislamiento
+/// de datos por usuario, CRUD completo de temáticas/temarios/tarjetas/clases
+/// de Escuela y estadísticas del perfil.
 library;
 
 import 'package:flutter/foundation.dart';
 
+import '../core/security/local_crypto_service.dart';
 import '../data/memorix_repository.dart';
+import '../models/flashcard.dart';
 import '../models/school_lesson.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
+import '../models/user_account.dart';
 import '../models/user_profile.dart';
 
+/// Resultado de una operación de autenticación o borrado de cuenta.
+class AuthActionResult {
+  /// Crea un resultado indicando éxito o mensaje de error amigable en español.
+  const AuthActionResult({required this.success, this.error});
+
+  /// `true` si la operación se completó satisfactoriamente.
+  final bool success;
+
+  /// Mensaje descriptivo de error si [success] es `false`.
+  final String? error;
+}
+
 /// Gestor de estado reactivo global de **Memorix** basado en [ChangeNotifier].
-///
-/// Centraliza la carga de temáticas, temarios JSON, clases animadas de Escuela
-/// y el perfil del usuario, notificando automáticamente a la interfaz ante
-/// cualquier creación, edición, borrado o puntuación obtenida.
 class MemorixStore extends ChangeNotifier {
   /// Crea el store inyectando un [repository] personalizado o el predeterminado.
   MemorixStore({MemorixRepository? repository})
@@ -21,11 +36,11 @@ class MemorixStore extends ChangeNotifier {
 
   final MemorixRepository _repository;
 
+  List<UserAccount> _accounts = [];
+  UserAccount? _activeAccount;
+
   List<StudyCategory> _categories = [];
-  List<StudyCategory> _customCategories = [];
-  List<StudyTopic> _customTopics = [];
   List<SchoolLesson> _schoolLessons = [];
-  List<SchoolLesson> _customSchoolLessons = [];
   UserProfile _profile = const UserProfile();
 
   bool _isLoading = true;
@@ -34,34 +49,52 @@ class MemorixStore extends ChangeNotifier {
   String? _selectedCategoryId;
   String? _selectedTopicId;
 
-  /// Lista inmutable de todas las temáticas cargadas (precargadas + personalizadas).
+  /// Lista inmutable de cuentas locales registradas en el dispositivo.
+  List<UserAccount> get accounts => List.unmodifiable(_accounts);
+
+  /// Cuenta actualmente autenticada, o `null` si estamos en inicio de sesión.
+  UserAccount? get activeAccount => _activeAccount;
+
+  /// Indica si hay una sesión de usuario activa.
+  bool get isAuthenticated => _activeAccount != null;
+
+  /// Lista inmutable de todas las temáticas del usuario activo.
   List<StudyCategory> get categories => List.unmodifiable(_categories);
 
-  /// Lista inmutable de todas las clases de la Escuela (precargadas + personalizadas).
+  /// Lista inmutable de todas las clases de Escuela del usuario activo.
   List<SchoolLesson> get schoolLessons => List.unmodifiable(_schoolLessons);
 
   /// Perfil actual del estudiante con puntos, nivel y estadísticas.
   UserProfile get profile => _profile;
 
-  /// Indica si la app está cargando inicialmente los JSON locales.
+  /// Indica si la app está cargando inicialmente cuentas y datos locales.
   bool get isLoading => _isLoading;
 
   /// Mensaje de error de arranque si falló la carga inicial, o `null`.
   String? get errorMessage => _errorMessage;
 
-  /// Suma total de temarios disponibles entre todas las temáticas.
+  /// Suma total de temarios disponibles en la cuenta activa.
   int get totalTopicsCount =>
       _categories.fold(0, (sum, cat) => sum + cat.topics.length);
 
-  /// Suma total de tarjetas de estudio entre todas las temáticas.
+  /// Suma total de tarjetas de estudio en la cuenta activa.
   int get totalCardsCount =>
       _categories.fold(0, (sum, cat) => sum + cat.totalCards);
 
-  /// Cantidad de temarios personalizados guardados por el usuario.
-  int get customTopicsCount => _customTopics.length;
+  /// Lista de temarios que contienen al menos una tarjeta (aptos para minijuegos).
+  List<StudyTopic> get playableTopics => _categories
+      .expand((c) => c.topics)
+      .where((t) => t.cards.isNotEmpty)
+      .toList();
 
-  /// Cantidad de clases de Escuela creadas por el usuario.
-  int get customSchoolLessonsCount => _customSchoolLessons.length;
+  /// Indica si existe al menos un temario con tarjetas para poder jugar.
+  bool get hasPlayableTopics => playableTopics.isNotEmpty;
+
+  /// Cantidad de temarios guardados por el usuario activo.
+  int get customTopicsCount => totalTopicsCount;
+
+  /// Cantidad de clases de Escuela del usuario activo.
+  int get customSchoolLessonsCount => _schoolLessons.length;
 
   /// Devuelve las clases de Escuela asociadas a una temática [categoryId].
   List<SchoolLesson> lessonsForCategory(String categoryId) {
@@ -99,33 +132,249 @@ class MemorixStore extends ChangeNotifier {
     return null;
   }
 
-  /// Inicializa el estado cargando assets locales y datos guardados del usuario.
+  /// Busca un temario por su [topicId] recorriendo todas las temáticas.
+  StudyTopic? topicById(String topicId) {
+    for (final c in _categories) {
+      for (final t in c.topics) {
+        if (t.id == topicId) return t;
+      }
+    }
+    return null;
+  }
+
+  // ==================== INICIALIZACIÓN Y AUTENTICACIÓN ====================
+
+  /// Inicializa el almacén cargando cuentas locales y restaurando sesión si existe.
   Future<void> initialize() async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _customCategories = await _repository.loadCustomCategories();
-      _customTopics = await _repository.loadCustomTopics();
-      _customSchoolLessons = await _repository.loadCustomSchoolLessons();
-      _categories = await _repository.loadAllCategories();
-      _schoolLessons = await _repository.loadAllSchoolLessons();
-      _profile = await _repository.loadUserProfile();
+      _accounts = await _repository.loadAccounts();
+      final savedActiveId = await _repository.loadActiveAccountId();
 
-      if (_categories.isNotEmpty) {
-        _selectedCategoryId = _categories.first.id;
-        if (_categories.first.topics.isNotEmpty) {
-          _selectedTopicId = _categories.first.topics.first.id;
+      if (savedActiveId != null) {
+        for (final acc in _accounts) {
+          if (acc.id == savedActiveId) {
+            await _activateAccount(acc);
+            break;
+          }
         }
       }
     } catch (e) {
-      _errorMessage = 'No se pudieron cargar los temarios locales: $e';
+      _errorMessage = 'No se pudieron cargar los datos locales: $e';
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
+  /// Crea un nuevo perfil local cifrando [password] con [masterKey], inicia desde 0
+  /// con el temario Tutorial de bienvenida y abre sesión automáticamente.
+  Future<AuthActionResult> registerAccount({
+    required String username,
+    required String password,
+    required String masterKey,
+  }) async {
+    final cleanName = username.trim();
+    if (cleanName.isEmpty) {
+      return const AuthActionResult(
+        success: false,
+        error: 'Introduce un nombre para tu perfil.',
+      );
+    }
+    if (password.trim().length < 4) {
+      return const AuthActionResult(
+        success: false,
+        error: 'La contraseña debe tener al menos 4 caracteres.',
+      );
+    }
+    if (masterKey.trim().length < 4) {
+      return const AuthActionResult(
+        success: false,
+        error: 'La clave maestra debe tener al menos 4 caracteres.',
+      );
+    }
+    final duplicate = _accounts.any(
+      (a) => a.username.toLowerCase() == cleanName.toLowerCase(),
+    );
+    if (duplicate) {
+      return const AuthActionResult(
+        success: false,
+        error: 'Ya existe un perfil con ese nombre. Elige otro o inicia sesión.',
+      );
+    }
+
+    // Ciframos la contraseña usando la clave maestra antes de guardar en el JSON local.
+    final encrypted = LocalCryptoService.encryptWithMasterKey(
+      plainSecret: password,
+      masterKey: masterKey,
+    );
+
+    final newAccount = UserAccount(
+      id: 'usr_${DateTime.now().millisecondsSinceEpoch}',
+      username: cleanName,
+      encryptedPassword: encrypted,
+      createdAtIso: DateTime.now().toIso8601String(),
+    );
+
+    _accounts = [..._accounts, newAccount];
+    await _repository.saveAccounts(_accounts);
+
+    // Creamos el espacio limpio desde 0 con el Tutorial de bienvenida.
+    final tutorialSeed =
+        _repository.buildWelcomeTutorialSeed(username: cleanName);
+    await _repository.saveAccountWorkspace(newAccount.id, tutorialSeed);
+
+    await _activateAccount(newAccount);
+    await _repository.saveActiveAccountId(newAccount.id);
+    notifyListeners();
+    return const AuthActionResult(success: true);
+  }
+
+  /// Descifra la contraseña almacenada en JSON con [masterKey] y valida el acceso.
+  Future<AuthActionResult> loginAccount({
+    required String accountId,
+    required String password,
+    required String masterKey,
+  }) async {
+    UserAccount? target;
+    for (final acc in _accounts) {
+      if (acc.id == accountId) {
+        target = acc;
+        break;
+      }
+    }
+    if (target == null) {
+      return const AuthActionResult(
+        success: false,
+        error: 'Perfil no encontrado.',
+      );
+    }
+
+    final ok = LocalCryptoService.verifyCredentials(
+      payload: target.encryptedPassword,
+      candidatePassword: password,
+      candidateMasterKey: masterKey,
+    );
+    if (!ok) {
+      return const AuthActionResult(
+        success: false,
+        error:
+            'Contraseña o clave maestra incorrectas. No se pudo descifrar tu acceso.',
+      );
+    }
+
+    await _activateAccount(target);
+    await _repository.saveActiveAccountId(target.id);
+    notifyListeners();
+    return const AuthActionResult(success: true);
+  }
+
+  /// Cierra la sesión actual regresando a la pantalla de inicio de sesión.
+  Future<void> logout() async {
+    _activeAccount = null;
+    _categories = [];
+    _schoolLessons = [];
+    _profile = const UserProfile();
+    _selectedCategoryId = null;
+    _selectedTopicId = null;
+    await _repository.saveActiveAccountId(null);
+    notifyListeners();
+  }
+
+  /// Comprueba contraseña + clave maestra de una cuenta [accountId] antes de borrarla.
+  bool verifyAccountCredentials({
+    required String accountId,
+    required String password,
+    required String masterKey,
+  }) {
+    for (final acc in _accounts) {
+      if (acc.id == accountId) {
+        return LocalCryptoService.verifyCredentials(
+          payload: acc.encryptedPassword,
+          candidatePassword: password,
+          candidateMasterKey: masterKey,
+        );
+      }
+    }
+    return false;
+  }
+
+  /// Elimina permanentemente un perfil y TODOS sus datos tras verificar sus credenciales.
+  Future<AuthActionResult> deleteAccount({
+    required String accountId,
+    required String password,
+    required String masterKey,
+  }) async {
+    final valid = verifyAccountCredentials(
+      accountId: accountId,
+      password: password,
+      masterKey: masterKey,
+    );
+    if (!valid) {
+      return const AuthActionResult(
+        success: false,
+        error: 'Contraseña o clave maestra incorrectas. Eliminación cancelada.',
+      );
+    }
+
+    await _repository.deleteAccountWorkspace(accountId);
+    _accounts = _accounts.where((a) => a.id != accountId).toList();
+    await _repository.saveAccounts(_accounts);
+
+    if (_activeAccount?.id == accountId) {
+      await logout();
+    } else {
+      notifyListeners();
+    }
+    return const AuthActionResult(success: true);
+  }
+
+  /// Devuelve el JSON local de cuentas con contraseñas cifradas (solo lectura).
+  Future<String> getEncryptedAccountsJsonPreview() {
+    return _repository.loadRawAccountsPrettyJson();
+  }
+
+  Future<void> _activateAccount(UserAccount account) async {
+    _activeAccount = account;
+    final workspace = await _repository.loadAccountWorkspace(account);
+    _categories = workspace.categories;
+    _schoolLessons = workspace.schoolLessons;
+    _profile = workspace.profile;
+    _syncSelectionAfterChange();
+  }
+
+  Future<void> _persistActiveWorkspace() async {
+    final acc = _activeAccount;
+    if (acc == null) return;
+    await _repository.saveAccountWorkspace(
+      acc.id,
+      AccountWorkspaceData(
+        categories: _categories,
+        schoolLessons: _schoolLessons,
+        profile: _profile,
+      ),
+    );
+  }
+
+  void _syncSelectionAfterChange() {
+    if (_categories.isEmpty) {
+      _selectedCategoryId = null;
+      _selectedTopicId = null;
+      return;
+    }
+    final cat = selectedCategory ?? _categories.first;
+    _selectedCategoryId = cat.id;
+    if (cat.topics.isEmpty) {
+      _selectedTopicId = null;
+    } else if (!cat.topics.any((t) => t.id == _selectedTopicId)) {
+      _selectedTopicId = cat.topics.first.id;
+    }
+  }
+
+  // ==================== SELECCIÓN Y CRUD DE CONTENIDO ====================
 
   /// Cambia la temática activa y selecciona automáticamente su primer temario.
   void selectCategory(String categoryId) {
@@ -143,7 +392,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Crea y persiste localmente una nueva temática personalizada.
+  /// Crea y persiste localmente una nueva temática personalizada en la cuenta activa.
   Future<StudyCategory> createCategory({
     required String title,
     required String description,
@@ -170,79 +419,145 @@ class MemorixStore extends ChangeNotifier {
       isCustom: true,
     );
 
-    _customCategories = [..._customCategories, newCategory];
-    await _repository.saveCustomCategories(_customCategories);
-    _categories = await _repository.loadAllCategories();
+    _categories = [..._categories, newCategory];
     _selectedCategoryId = newCategory.id;
     _selectedTopicId = null;
+    await _persistActiveWorkspace();
     notifyListeners();
     return newCategory;
   }
 
-  /// Guarda o actualiza un temario JSON personalizado en almacenamiento local.
+  /// Elimina una temática completa junto con todos sus temarios y clases vinculadas.
+  Future<void> deleteCategory(String categoryId) async {
+    _categories = _categories.where((c) => c.id != categoryId).toList();
+    _schoolLessons =
+        _schoolLessons.where((l) => l.categoryId != categoryId).toList();
+    _syncSelectionAfterChange();
+    await _persistActiveWorkspace();
+    notifyListeners();
+  }
+
+  /// Guarda o actualiza un temario JSON en la cuenta activa.
   Future<void> saveCustomTopic(StudyTopic topic) async {
-    final customTopic = topic.copyWith(isCustom: true);
-    final updated = List<StudyTopic>.from(_customTopics);
-    final existingIndex = updated.indexWhere((t) => t.id == customTopic.id);
-    if (existingIndex >= 0) {
-      updated[existingIndex] = customTopic;
-    } else {
-      updated.add(customTopic);
-    }
+    final cleanTopic = topic.copyWith(isCustom: true);
+    _categories = _categories.map((cat) {
+      if (cat.id != cleanTopic.categoryId) return cat;
+      final updatedTopics = List<StudyTopic>.from(cat.topics);
+      final idx = updatedTopics.indexWhere((t) => t.id == cleanTopic.id);
+      if (idx >= 0) {
+        updatedTopics[idx] = cleanTopic;
+      } else {
+        updatedTopics.add(cleanTopic);
+      }
+      return cat.copyWith(topics: updatedTopics);
+    }).toList();
 
-    _customTopics = updated;
-    await _repository.saveCustomTopics(_customTopics);
-    _categories = await _repository.loadAllCategories();
-    _selectedCategoryId = customTopic.categoryId;
-    _selectedTopicId = customTopic.id;
+    _selectedCategoryId = cleanTopic.categoryId;
+    _selectedTopicId = cleanTopic.id;
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
-  /// Elimina un temario personalizado por su [topicId] y actualiza el estado.
+  /// Actualiza la lista completa de tarjetas de un temario (añadir, editar o borrar tarjetas).
+  Future<void> updateTopicCards(
+    String topicId,
+    List<Flashcard> updatedCards,
+  ) async {
+    _categories = _categories.map((cat) {
+      final updatedTopics = cat.topics.map((t) {
+        if (t.id != topicId) return t;
+        return t.copyWith(cards: List<Flashcard>.from(updatedCards));
+      }).toList();
+      return cat.copyWith(topics: updatedTopics);
+    }).toList();
+
+    await _persistActiveWorkspace();
+    notifyListeners();
+  }
+
+  /// Elimina un temario completo de la cuenta activa por su [topicId].
   Future<void> deleteCustomTopic(String topicId) async {
-    _customTopics = _customTopics.where((t) => t.id != topicId).toList();
-    await _repository.saveCustomTopics(_customTopics);
-    _categories = await _repository.loadAllCategories();
-    if (_selectedTopicId == topicId) {
-      final cat = selectedCategory;
-      _selectedTopicId =
-          (cat != null && cat.topics.isNotEmpty) ? cat.topics.first.id : null;
-    }
+    _categories = _categories.map((cat) {
+      final filtered = cat.topics.where((t) => t.id != topicId).toList();
+      return cat.copyWith(topics: filtered);
+    }).toList();
+    _syncSelectionAfterChange();
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
-  /// Guarda o actualiza una clase personalizada de la sección Escuela.
+  /// Guarda o actualiza una clase de la sección Escuela en la cuenta activa.
   Future<void> saveCustomSchoolLesson(SchoolLesson lesson) async {
-    final customLesson = lesson.copyWith(isCustom: true);
-    final updated = List<SchoolLesson>.from(_customSchoolLessons);
-    final existingIndex = updated.indexWhere((l) => l.id == customLesson.id);
+    final cleanLesson = lesson.copyWith(isCustom: true);
+    final updated = List<SchoolLesson>.from(_schoolLessons);
+    final existingIndex = updated.indexWhere((l) => l.id == cleanLesson.id);
     if (existingIndex >= 0) {
-      updated[existingIndex] = customLesson;
+      updated[existingIndex] = cleanLesson;
     } else {
-      updated.add(customLesson);
+      updated.add(cleanLesson);
     }
 
-    _customSchoolLessons = updated;
-    await _repository.saveCustomSchoolLessons(_customSchoolLessons);
-    _schoolLessons = await _repository.loadAllSchoolLessons();
+    _schoolLessons = updated;
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
-  /// Elimina una clase personalizada de la Escuela por su [lessonId].
+  /// Elimina una clase de la Escuela por su [lessonId].
   Future<void> deleteCustomSchoolLesson(String lessonId) async {
-    _customSchoolLessons =
-        _customSchoolLessons.where((l) => l.id != lessonId).toList();
-    await _repository.saveCustomSchoolLessons(_customSchoolLessons);
-    _schoolLessons = await _repository.loadAllSchoolLessons();
+    _schoolLessons = _schoolLessons.where((l) => l.id != lessonId).toList();
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
-  /// Actualiza el nombre visible del usuario y lo guarda localmente.
+  /// Importa opcionalmente el paquete de ejemplo (5 temáticas, 19 temarios, 19 clases)
+  /// dentro del perfil actual sin sobrescribir los temarios ya creados.
+  Future<int> importSampleStarterPack() async {
+    final pack = await _repository.loadBundledSamplePack();
+    var addedTopics = 0;
+
+    final catMap = <String, StudyCategory>{
+      for (final c in _categories) c.id: c,
+    };
+
+    for (final sampleCat in pack.categories) {
+      if (!catMap.containsKey(sampleCat.id)) {
+        catMap[sampleCat.id] = sampleCat;
+        addedTopics += sampleCat.topics.length;
+      }
+    }
+
+    final existingLessonIds = _schoolLessons.map((l) => l.id).toSet();
+    final mergedLessons = List<SchoolLesson>.from(_schoolLessons);
+    for (final sampleLesson in pack.lessons) {
+      if (!existingLessonIds.contains(sampleLesson.id)) {
+        mergedLessons.add(sampleLesson);
+      }
+    }
+
+    _categories = catMap.values.toList();
+    _schoolLessons = mergedLessons;
+    _syncSelectionAfterChange();
+    await _persistActiveWorkspace();
+    notifyListeners();
+    return addedTopics;
+  }
+
+  // ==================== PROGRESO Y ESTADÍSTICAS ====================
+
+  /// Actualiza el nombre visible del usuario tanto en el perfil como en su cuenta local.
   Future<void> updateUsername(String newName) async {
     final cleaned = newName.trim();
     if (cleaned.isEmpty) return;
     _profile = _profile.copyWith(username: cleaned);
-    await _repository.saveUserProfile(_profile);
+    if (_activeAccount != null) {
+      final updatedAcc = _activeAccount!.copyWith(username: cleaned);
+      _activeAccount = updatedAcc;
+      _accounts = _accounts
+          .map((a) => a.id == updatedAcc.id ? updatedAcc : a)
+          .toList();
+      await _repository.saveAccounts(_accounts);
+    }
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
@@ -252,7 +567,7 @@ class MemorixStore extends ChangeNotifier {
       cardsReviewed: _profile.cardsReviewed + 1,
       totalPoints: _profile.totalPoints + 1,
     );
-    await _repository.saveUserProfile(_profile);
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
@@ -267,7 +582,7 @@ class MemorixStore extends ChangeNotifier {
       totalPoints: _profile.totalPoints + (isFirstTime ? 15 : 5),
       completedTopicIds: completedIds,
     );
-    await _repository.saveUserProfile(_profile);
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 
@@ -290,7 +605,7 @@ class MemorixStore extends ChangeNotifier {
       correctMatches: _profile.correctMatches + correctMatches,
       completedTopicIds: completedIds,
     );
-    await _repository.saveUserProfile(_profile);
+    await _persistActiveWorkspace();
     notifyListeners();
   }
 }

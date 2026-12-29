@@ -2,10 +2,12 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
 import '../state/memorix_store.dart';
+import '../widgets/memi_mascot.dart';
 
 /// Pantalla de **Perfil y Progreso** del estudiante en Memorix.
 ///
@@ -18,6 +20,185 @@ class ProfileScreen extends StatelessWidget {
 
   /// Almacén global desde el que se leen y actualizan los datos del usuario.
   final MemorixStore store;
+
+  /// Muestra el JSON local de cuentas con contraseñas cifradas (verificación visual).
+  Future<void> _showEncryptedVaultJson(BuildContext context) async {
+    final pretty = await store.getEncryptedAccountsJsonPreview();
+    if (!context.mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('JSON local de cuentas cifradas'),
+        content: SizedBox(
+          width: 620,
+          height: 360,
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SingleChildScrollView(
+              child: SelectableText(
+                pretty,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 12,
+                  color: Color(0xFFE2E8F0),
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: pretty));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('JSON cifrado copiado.')),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            label: const Text('Copiar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Flujo de borrado de la cuenta activa:
+  /// 1) Solicita contraseña + clave maestra.
+  /// 2) Segunda confirmación Sí/No advirtiendo de la pérdida total de datos.
+  Future<void> _deleteCurrentAccount(BuildContext context) async {
+    final account = store.activeAccount;
+    if (account == null) return;
+
+    final passCtrl = TextEditingController();
+    final keyCtrl = TextEditingController();
+    String? error;
+
+    final verified = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: const Text('Eliminar mi cuenta'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Paso 1 de 2: Introduce tu contraseña y clave maestra para confirmar tu identidad.',
+                  style: TextStyle(fontSize: 13.5, color: AppTheme.textMuted),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Contraseña',
+                    prefixIcon: Icon(Icons.lock_outline_rounded),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: keyCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Clave maestra',
+                    prefixIcon: Icon(Icons.vpn_key_outlined),
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    error!,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+              onPressed: () {
+                final ok = store.verifyAccountCredentials(
+                  accountId: account.id,
+                  password: passCtrl.text,
+                  masterKey: keyCtrl.text,
+                );
+                if (!ok) {
+                  setDlgState(() {
+                    error = 'Contraseña o clave maestra incorrectas.';
+                  });
+                  return;
+                }
+                Navigator.pop(ctx, true);
+              },
+              child: const Text('Continuar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (verified != true || !context.mounted) {
+      passCtrl.dispose();
+      keyCtrl.dispose();
+      return;
+    }
+
+    final finalConfirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(
+          Icons.warning_amber_rounded,
+          color: Colors.redAccent,
+          size: 40,
+        ),
+        title: const Text('¿Eliminar cuenta definitivamente?'),
+        content: const Text(
+          'Paso 2 de 2: Si pulsas "Sí", VAS A PERDER TODOS TUS DATOS (temáticas, temarios, tarjetas, clases de Escuela y puntuación) de forma irreversible.',
+          style: TextStyle(height: 1.45),
+        ),
+        actions: [
+          OutlinedButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('No, conservar datos'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sí, eliminar todo'),
+          ),
+        ],
+      ),
+    );
+
+    if (finalConfirm == true) {
+      await store.deleteAccount(
+        accountId: account.id,
+        password: passCtrl.text,
+        masterKey: keyCtrl.text,
+      );
+    }
+
+    passCtrl.dispose();
+    keyCtrl.dispose();
+  }
 
   /// Abre un diálogo para modificar y persistir el nombre visible del estudiante.
   Future<void> _editUsername(BuildContext context) async {
@@ -63,6 +244,12 @@ class ProfileScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
+              MemiCompanionBar(
+                mood: MemiMood.proud,
+                message:
+                    '¡Nivel ${profile.level} (${profile.rankTitle})! Tu cuenta está cifrada localmente con clave maestra.',
+              ),
+              const SizedBox(height: 14),
               // User profile banner
               Card(
                 child: Padding(
@@ -204,6 +391,100 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Seguridad, cuenta local y paquete de ejemplo opcional.
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.shield_outlined,
+                            color: AppTheme.primary,
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Cuenta local y seguridad',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Tu contraseña se guarda cifrada con tu clave maestra en el almacenamiento JSON local.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => _showEncryptedVaultJson(context),
+                            icon: const Icon(Icons.vpn_key_outlined, size: 18),
+                            label: const Text('Ver JSON cifrado'),
+                          ),
+                          FilledButton.tonalIcon(
+                            onPressed: () async {
+                              final added =
+                                  await store.importSampleStarterPack();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      added > 0
+                                          ? 'Importadas 5 temáticas de ejemplo ($added temarios y 19 clases).'
+                                          : 'El paquete de ejemplo ya estaba importado en tu cuenta.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            icon: const Icon(
+                              Icons.download_for_offline_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Importar temarios de ejemplo'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => store.logout(),
+                            icon: const Icon(Icons.logout_rounded, size: 18),
+                            label: const Text('Cerrar sesión'),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.redAccent,
+                              side: BorderSide(
+                                color: Colors.redAccent.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            onPressed: () => _deleteCurrentAccount(context),
+                            icon: const Icon(
+                              Icons.delete_forever_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Eliminar cuenta'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
 
               // Stats Grid
               Wrap(

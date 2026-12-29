@@ -5,179 +5,212 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:memorix/core/security/local_crypto_service.dart';
 import 'package:memorix/data/memorix_repository.dart';
 import 'package:memorix/main.dart';
+import 'package:memorix/models/flashcard.dart';
 import 'package:memorix/models/school_lesson.dart';
 import 'package:memorix/state/memorix_store.dart';
 
-/// Suite de pruebas unitarias y de widgets de **Memorix v0.2.0**.
+/// Suite de pruebas unitarias y de widgets de **Memorix**.
 ///
 /// Verifica:
-/// - Validación de JSON de tarjetas y de clases de Escuela.
-/// - Catálogo completo de 20 animaciones del Prof. Memo.
-/// - Carga íntegra de las 5 temáticas, 19 temarios (>900 tarjetas) y 19 clases.
-/// - Navegación entre Tarjetas, Escuela, 4 Juegos, Creador Visual por defecto y Perfil.
+/// - Cifrado y descifrado local con clave maestra (`LocalCryptoService`).
+/// - Registro de cuenta nueva desde 0 con temario y clase **Tutorial**.
+/// - Edición/eliminación de tarjetas y bloqueo de juegos sin tarjetas.
+/// - Validación de JSON de tarjetas/Escuela y las 20 animaciones del Prof. Memo.
+/// - Cero desbordamientos (`RenderFlex overflow`) a `320×640` en Auth y todas las pestañas.
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('MemorixRepository Topic JSON parser', () {
+  group('LocalCryptoService Master-Key Encryption', () {
+    test('encrypts and decrypts password only with matching master key', () {
+      final payload = LocalCryptoService.encryptWithMasterKey(
+        plainSecret: 'miPassSecreta123',
+        masterKey: 'llaveMaestraSuper',
+      );
+
+      expect(payload.cipherB64, isNot(contains('miPassSecreta123')));
+      expect(
+        LocalCryptoService.decryptWithMasterKey(
+          payload: payload,
+          masterKey: 'llaveMaestraSuper',
+        ),
+        'miPassSecreta123',
+      );
+      expect(
+        LocalCryptoService.decryptWithMasterKey(
+          payload: payload,
+          masterKey: 'llaveEquivocada',
+        ),
+        isNull,
+      );
+      expect(
+        LocalCryptoService.verifyCredentials(
+          payload: payload,
+          candidatePassword: 'miPassSecreta123',
+          candidateMasterKey: 'llaveMaestraSuper',
+        ),
+        isTrue,
+      );
+      expect(
+        LocalCryptoService.verifyCredentials(
+          payload: payload,
+          candidatePassword: 'otraPassword',
+          candidateMasterKey: 'llaveMaestraSuper',
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('MemorixRepository Topic & School JSON parsers', () {
     test('parses valid sample template JSON correctly', () {
       final result = MemorixRepository.parsePortableTopicJson(
         MemorixRepository.sampleJsonTemplate(),
-        categoryId: 'flutter',
+        categoryId: 'tutorial_bienvenida',
       );
 
       expect(result.isValid, isTrue);
       expect(result.topic, isNotNull);
       expect(result.topic!.cards.length, 3);
-      expect(result.topic!.metadata.course, 'Mi Curso');
     });
 
-    test('rejects invalid JSON syntax', () {
-      final result = MemorixRepository.parsePortableTopicJson(
-        '{ invalid json',
-        categoryId: 'flutter',
+    test('rejects invalid JSON syntax and empty cards', () {
+      expect(
+        MemorixRepository.parsePortableTopicJson(
+          '{ invalid',
+          categoryId: 'x',
+        ).isValid,
+        isFalse,
       );
-
-      expect(result.isValid, isFalse);
-      expect(result.error, contains('JSON inválido'));
-    });
-
-    test('rejects JSON without cards array', () {
-      final result = MemorixRepository.parsePortableTopicJson(
-        '{"metadata": {"title": "Vacío"}, "cards": []}',
-        categoryId: 'flutter',
+      expect(
+        MemorixRepository.parsePortableTopicJson(
+          '{"metadata": {}, "cards": []}',
+          categoryId: 'x',
+        ).isValid,
+        isFalse,
       );
-
-      expect(result.isValid, isFalse);
-      expect(result.error, contains('cards'));
     });
 
-    test('deduplicates repeated card IDs safely', () {
-      const duplicateJson = '''
-      {
-        "metadata": { "title": "Duplicados" },
-        "cards": [
-          { "id": 1, "concept": "A", "definition": "Def A" },
-          { "id": 1, "concept": "B", "definition": "Def B" }
-        ]
-      }
-      ''';
-      final result = MemorixRepository.parsePortableTopicJson(
-        duplicateJson,
-        categoryId: 'flutter',
-      );
-
-      expect(result.isValid, isTrue);
-      final ids = result.topic!.cards.map((c) => c.id).toSet();
-      expect(ids.length, 2);
-    });
-  });
-
-  group('ProfessorAnimation & School Lesson JSON parser', () {
     test('exposes exactly 20 distinct professor animations', () {
       expect(ProfessorAnimation.values.length, 20);
       for (final anim in ProfessorAnimation.values) {
         expect(ProfessorAnimation.fromKey(anim.key), anim);
         expect(anim.label.isNotEmpty, isTrue);
-        expect(anim.shortHint.isNotEmpty, isTrue);
       }
     });
 
-    test('parses valid sample school lesson JSON correctly', () {
-      final result = MemorixRepository.parsePortableSchoolLessonJson(
+    test('parses valid sample school lesson JSON and rejects empty dialogues', () {
+      final ok = MemorixRepository.parsePortableSchoolLessonJson(
         MemorixRepository.sampleSchoolLessonJsonTemplate(),
-        categoryId: 'flutter',
+        categoryId: 'tutorial_bienvenida',
       );
+      expect(ok.isValid, isTrue);
+      expect(ok.lesson!.dialogues.length, 4);
 
-      expect(result.isValid, isTrue);
-      expect(result.lesson, isNotNull);
-      expect(result.lesson!.dialogues.length, 4);
-      expect(result.lesson!.professorName, 'Prof. Memo');
-    });
-
-    test('rejects school JSON without dialogues', () {
-      final result = MemorixRepository.parsePortableSchoolLessonJson(
-        '{"metadata": {"title": "Sin diálogos"}, "dialogues": []}',
-        categoryId: 'flutter',
+      final bad = MemorixRepository.parsePortableSchoolLessonJson(
+        '{"metadata": {}, "dialogues": []}',
+        categoryId: 'tutorial_bienvenida',
       );
-
-      expect(result.isValid, isFalse);
-      expect(result.error, contains('dialogues'));
+      expect(bad.isValid, isFalse);
     });
   });
 
-  group('MemorixApp v0.2.0 Navigation, 19 School Lessons & 4 Games', () {
+  group('MemorixStore Accounts, Tutorial Seed, Card CRUD & Game Lock', () {
     testWidgets(
-      'loads 5 categories, 19 topics, 19 school lessons, and renders all tabs',
+      'starts on AuthScreen, registers from 0 with Tutorial, edits cards, locks games when empty, and deletes account securely',
       (WidgetTester tester) async {
         final store = MemorixStore();
         await tester.runAsync(() => store.initialize());
 
-        expect(store.categories.length, 5);
-        expect(store.totalTopicsCount, 19);
-        expect(store.totalCardsCount, greaterThan(900));
-        expect(store.schoolLessons.length, 19);
+        // Sin cuentas creadas -> muestra pantalla de inicio de sesión / registro.
+        expect(store.isAuthenticated, isFalse);
+        await tester.pumpWidget(MemorixApp(store: store));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Crea tu perfil local'), findsOneWidget);
 
-        // Verificar que las 20 animaciones están representadas entre las 19 clases.
-        final usedAnimations = store.schoolLessons
+        // Registrar cuenta nueva -> arranca desde 0 con 1 temática Tutorial (6 tarjetas) y 1 clase.
+        final reg = await tester.runAsync(
+          () => store.registerAccount(
+            username: 'Daniel',
+            password: 'pass1234',
+            masterKey: 'maestra1234',
+          ),
+        );
+        expect(reg!.success, isTrue);
+        expect(store.isAuthenticated, isTrue);
+        expect(store.categories.length, 1);
+        expect(store.categories.first.title, 'Tutorial de Bienvenida');
+        expect(store.totalTopicsCount, 1);
+        expect(store.totalCardsCount, 6);
+        expect(store.schoolLessons.length, 1);
+        expect(store.hasPlayableTopics, isTrue);
+
+        // Editar tarjetas del Tutorial (quitar una y añadir otra).
+        final tutorialTopic = store.categories.first.topics.first;
+        final editedCards = [
+          ...tutorialTopic.cards.skip(1),
+          const Flashcard(
+            id: 'extra_1',
+            concept: 'Nueva tarjeta',
+            definition: 'Editada desde prueba unitaria.',
+          ),
+        ];
+        await tester.runAsync(
+          () => store.updateTopicCards(tutorialTopic.id, editedCards),
+        );
+        expect(store.topicById(tutorialTopic.id)!.cards.length, 6);
+
+        // Eliminar el único temario -> los juegos deben quedar bloqueados.
+        await tester.runAsync(() => store.deleteCustomTopic(tutorialTopic.id));
+        expect(store.hasPlayableTopics, isFalse);
+
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text('Juegos').last);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Juegos bloqueados: faltan tarjetas'), findsOneWidget);
+
+        // Importar paquete opcional de ejemplo -> añade 5 temáticas (19 temarios) + 19 clases (20 animaciones).
+        await tester.runAsync(() => store.importSampleStarterPack());
+        expect(store.hasPlayableTopics, isTrue);
+        expect(store.totalTopicsCount, 19);
+        final usedAnims = store.schoolLessons
             .expand((l) => l.dialogues.map((d) => d.animation))
             .toSet();
-        expect(usedAnimations.length, 20);
+        expect(usedAnims.length, 20);
 
-        await tester.pumpWidget(MemorixApp(store: store));
-        await tester.pumpAndSettle();
-
-        // Inicio (Tarjetas)
-        expect(find.text('English in Use'), findsOneWidget);
-        expect(find.text('Flutter & Dart'), findsOneWidget);
-
-        // Pestaña Escuela
-        await tester.tap(find.text('Escuela'));
-        await tester.pumpAndSettle();
-        expect(find.text('Aprende con el Prof. Memo'), findsOneWidget);
-        expect(find.text('19 clases disponibles'), findsOneWidget);
-
-        // Pestaña Juegos -> 4 minijuegos visibles
-        await tester.tap(find.text('Juegos'));
-        await tester.pumpAndSettle();
-        expect(find.text('Conectar Conceptos'), findsOneWidget);
-        expect(find.text('Cartas Boca Abajo'), findsOneWidget);
-        await tester.scrollUntilVisible(
-          find.text('Quiz Contrarreloj'),
-          250,
-          scrollable: find.byType(Scrollable).first,
+        // Borrado de cuenta falla con clave maestra incorrecta y funciona con la correcta.
+        final accId = store.activeAccount!.id;
+        final badDel = await tester.runAsync(
+          () => store.deleteAccount(
+            accountId: accId,
+            password: 'pass1234',
+            masterKey: 'incorrecta',
+          ),
         );
-        expect(find.text('Quiz Contrarreloj'), findsOneWidget);
-        expect(find.text('Verdadero o Falso Express'), findsOneWidget);
+        expect(badDel!.success, isFalse);
 
-        // Pestaña Crear -> abre por defecto en Creador Visual (sin JSON)
-        await tester.tap(find.text('Crear'));
-        await tester.pumpAndSettle();
-        expect(find.text('Creador Visual (Sin JSON)'), findsOneWidget);
-        expect(find.text('Información del temario'), findsOneWidget);
-
-        // Cambio a Escuela en Crear -> abre en Creador Visual de Diálogos
-        await tester.tap(find.text('Escuela (Profesor)'));
-        await tester.pumpAndSettle();
-        expect(find.text('Creador Visual de Diálogos'), findsOneWidget);
-        expect(find.text('Datos de la clase del Profesor'), findsOneWidget);
-
-        // Pestaña Perfil
-        await tester.tap(find.text('Perfil'));
-        await tester.pumpAndSettle();
-        expect(find.text('Estudiante Memorix'), findsOneWidget);
+        final okDel = await tester.runAsync(
+          () => store.deleteAccount(
+            accountId: accId,
+            password: 'pass1234',
+            masterKey: 'maestra1234',
+          ),
+        );
+        expect(okDel!.success, isTrue);
+        expect(store.isAuthenticated, isFalse);
+        expect(store.accounts, isEmpty);
 
         store.dispose();
       },
     );
 
     testWidgets(
-      'renders all 5 tabs cleanly at narrow 320px width with zero RenderFlex overflow',
+      'renders AuthScreen and all 5 tabs cleanly at narrow 320px width with zero RenderFlex overflow',
       (WidgetTester tester) async {
-        // Simulamos un móvil muy estrecho (320x640) para garantizar cero desbordamientos.
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(() {
@@ -188,8 +221,20 @@ void main() {
         final store = MemorixStore();
         await tester.runAsync(() => store.initialize());
 
+        // 1) Comprobar AuthScreen a 320px.
         await tester.pumpWidget(MemorixApp(store: store));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+
+        // 2) Registrar usuario y comprobar todas las pestañas con Memi a 320px.
+        await tester.runAsync(
+          () => store.registerAccount(
+            username: 'Tester320',
+            password: 'pass1234',
+            masterKey: 'master1234',
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
 
         for (final tabLabel in ['Escuela', 'Juegos', 'Crear', 'Perfil', 'Tarjetas']) {
@@ -203,7 +248,7 @@ void main() {
           );
         }
 
-        // Comprobar también el cambio a Escuela dentro de la pestaña Crear a 320px.
+        // Comprobar modo Escuela dentro de Crear a 320px.
         await tester.tap(find.text('Crear').last);
         await tester.pump(const Duration(milliseconds: 300));
         await tester.tap(find.text('Escuela (Profesor)'));

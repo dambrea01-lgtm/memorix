@@ -8,12 +8,14 @@ import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/confirm_dialogs.dart';
 import 'flashcards_screen.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 import 'games/quiz_speed_game_screen.dart';
 import 'games/true_false_game_screen.dart';
 import 'professor_classroom_screen.dart';
+import 'topic_cards_manager_screen.dart';
 
 /// Pantalla de detalle de una **Temática** concreta.
 ///
@@ -286,15 +288,34 @@ class CategoryDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(category.title),
             actions: [
-              TextButton.icon(
+              IconButton(
+                tooltip: 'Añadir tema',
                 onPressed: () {
                   store.selectCategory(category.id);
                   onEditTopic(null);
                 },
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Añadir tema JSON'),
+                icon: const Icon(Icons.add_circle_outline_rounded),
               ),
-              const SizedBox(width: 8),
+              IconButton(
+                tooltip: 'Eliminar temática completa',
+                onPressed: () async {
+                  final ok = await showDoubleConfirmDeleteDialog(
+                    context,
+                    itemLabel: category.title,
+                    warningDetail:
+                        'Se eliminarán sus ${category.topics.length} temarios (${category.totalCards} tarjetas) y sus clases de Escuela asociadas.',
+                  );
+                  if (ok && context.mounted) {
+                    await store.deleteCategory(category.id);
+                    if (context.mounted) Navigator.of(context).pop();
+                  }
+                },
+                icon: const Icon(
+                  Icons.delete_forever_outlined,
+                  color: Colors.redAccent,
+                ),
+              ),
+              const SizedBox(width: 6),
             ],
           ),
           body: Center(
@@ -586,32 +607,54 @@ class CategoryDetailScreen extends StatelessWidget {
                                     ),
                                     PopupMenuButton<String>(
                                       onSelected: (action) async {
-                                        if (action == 'view_json') {
+                                        if (action == 'manage') {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  TopicCardsManagerScreen(
+                                                store: store,
+                                                topicId: topic.id,
+                                              ),
+                                            ),
+                                          );
+                                        } else if (action == 'view_json') {
                                           _showJsonPreview(context, topic);
                                         } else if (action == 'edit') {
                                           onEditTopic(topic);
                                         } else if (action == 'delete') {
-                                          await store.deleteCustomTopic(topic.id);
+                                          final ok =
+                                              await showDoubleConfirmDeleteDialog(
+                                            context,
+                                            itemLabel: topic.title,
+                                            warningDetail:
+                                                'Se eliminarán las ${topic.cards.length} tarjetas de este temario.',
+                                          );
+                                          if (ok) {
+                                            await store
+                                                .deleteCustomTopic(topic.id);
+                                          }
                                         }
                                       },
-                                      itemBuilder: (_) => [
-                                        const PopupMenuItem(
+                                      itemBuilder: (_) => const [
+                                        PopupMenuItem(
+                                          value: 'manage',
+                                          child: Text('Revisar / editar tarjetas'),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'edit',
+                                          child: Text('Editar temario completo'),
+                                        ),
+                                        PopupMenuItem(
                                           value: 'view_json',
                                           child: Text('Ver / Copiar JSON'),
                                         ),
-                                        const PopupMenuItem(
-                                          value: 'edit',
-                                          child: Text('Editar en Editor JSON'),
-                                        ),
-                                        if (topic.isCustom)
-                                          const PopupMenuItem(
-                                            value: 'delete',
-                                            child: Text(
-                                              'Eliminar temario',
-                                              style:
-                                                  TextStyle(color: Colors.red),
-                                            ),
+                                        PopupMenuItem(
+                                          value: 'delete',
+                                          child: Text(
+                                            'Eliminar temario',
+                                            style: TextStyle(color: Colors.red),
                                           ),
+                                        ),
                                       ],
                                     ),
                                   ],
@@ -622,35 +665,58 @@ class CategoryDetailScreen extends StatelessWidget {
                                   runSpacing: 8,
                                   children: [
                                     FilledButton.icon(
-                                      onPressed: () {
-                                        store.selectTopic(
-                                          topic.categoryId,
-                                          topic.id,
-                                        );
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (_) => FlashcardsScreen(
-                                              store: store,
-                                              category: category,
-                                              initialTopic: topic,
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                      onPressed: topic.cards.isEmpty
+                                          ? null
+                                          : () {
+                                              store.selectTopic(
+                                                topic.categoryId,
+                                                topic.id,
+                                              );
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      FlashcardsScreen(
+                                                    store: store,
+                                                    category: category,
+                                                    initialTopic: topic,
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                       icon: const Icon(
                                         Icons.style_rounded,
                                         size: 18,
                                       ),
-                                      label: const Text('Estudiar Flashcards'),
+                                      label: const Text('Estudiar'),
                                     ),
                                     OutlinedButton.icon(
-                                      onPressed: () =>
-                                          _showGamePicker(context, topic),
+                                      onPressed: topic.cards.isEmpty
+                                          ? null
+                                          : () =>
+                                              _showGamePicker(context, topic),
                                       icon: const Icon(
                                         Icons.sports_esports_rounded,
                                         size: 18,
                                       ),
                                       label: const Text('Jugar'),
+                                    ),
+                                    OutlinedButton.icon(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                TopicCardsManagerScreen(
+                                              store: store,
+                                              topicId: topic.id,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(
+                                        Icons.checklist_rounded,
+                                        size: 18,
+                                      ),
+                                      label: const Text('Gestionar tarjetas'),
                                     ),
                                   ],
                                 ),

@@ -1,4 +1,4 @@
-/// Capa de persistencia local, carga de assets JSON y validación de esquemas.
+/// Capa de persistencia local, carga de assets JSON, cuentas cifradas y validación.
 library;
 
 import 'dart:convert';
@@ -9,6 +9,7 @@ import '../models/flashcard.dart';
 import '../models/school_lesson.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
+import '../models/user_account.dart';
 import '../models/user_profile.dart';
 
 /// Resultado estructurado de analizar y validar un JSON de temario de tarjetas.
@@ -41,70 +42,336 @@ class SchoolLessonParseResult {
   bool get isValid => lesson != null && error == null;
 }
 
+/// Paquete de datos inicial (Tutorial de bienvenida) asignado a cada perfil nuevo.
+class AccountWorkspaceData {
+  /// Agrupa las temáticas, clases de Escuela y perfil de estadísticas de un usuario.
+  const AccountWorkspaceData({
+    required this.categories,
+    required this.schoolLessons,
+    required this.profile,
+  });
+
+  /// Temáticas del usuario con sus temarios y tarjetas incrustadas.
+  final List<StudyCategory> categories;
+
+  /// Clases de la sección Escuela pertenecientes a la cuenta.
+  final List<SchoolLesson> schoolLessons;
+
+  /// Perfil de experiencia, nivel y estadísticas del usuario.
+  final UserProfile profile;
+}
+
 /// Capa de acceso a datos local de **Memorix**.
 ///
-/// Combina los archivos JSON precargados en `assets/data/` con los datos
-/// personalizados creados por el usuario y persistidos en `SharedPreferences`
-/// (compatible con Android, iOS, Web, Windows, macOS y Linux).
+/// Gestiona:
+/// - El almacén JSON local de cuentas con contraseñas cifradas (`memorix_accounts_v1`).
+/// - Espacios de trabajo 100% aislados por usuario en `SharedPreferences`.
+/// - Generación del Tutorial de bienvenida al crear un perfil nuevo desde 0.
+/// - Carga opcional del paquete de ejemplo (5 temáticas · 19 temarios · 19 clases).
 class MemorixRepository {
-  /// Ruta al índice maestro de temáticas y temarios precargados.
+  /// Ruta al índice maestro del paquete de ejemplo incluido en assets.
   static const String catalogAssetPath = 'assets/data/catalog.json';
 
-  /// Ruta al archivo JSON con las clases iniciales del profesor.
+  /// Ruta al archivo JSON con las 19 clases de ejemplo del profesor.
   static const String schoolLessonsAssetPath = 'assets/data/school_lessons.json';
-  static const String _customCategoriesKey = 'memorix_custom_categories_v1';
-  static const String _customTopicsKey = 'memorix_custom_topics_v1';
-  static const String _customSchoolLessonsKey = 'memorix_custom_school_lessons_v1';
-  static const String _userProfileKey = 'memorix_user_profile_v1';
 
-  /// Carga las temáticas precargadas en `assets/data/catalog.json` y fusiona
-  /// encima las temáticas y temarios creados o editados por el usuario.
-  Future<List<StudyCategory>> loadAllCategories() async {
-    final bundledCategories = await _loadBundledCategories();
-    final customCategories = await loadCustomCategories();
-    final customTopics = await loadCustomTopics();
+  static const String _accountsKey = 'memorix_accounts_v1';
+  static const String _activeAccountIdKey = 'memorix_active_account_id_v1';
 
-    final categoryMap = <String, StudyCategory>{};
-    for (final cat in bundledCategories) {
-      categoryMap[cat.id] = cat;
+  String _categoriesKey(String accountId) => 'memorix_user_${accountId}_categories_v2';
+  String _topicsKey(String accountId) => 'memorix_user_${accountId}_topics_v2';
+  String _lessonsKey(String accountId) => 'memorix_user_${accountId}_lessons_v2';
+  String _profileKey(String accountId) => 'memorix_user_${accountId}_profile_v2';
+
+  // ==================== CUENTAS CIFRADAS EN JSON LOCAL ====================
+
+  /// Recupera todas las cuentas locales registradas con sus claves cifradas.
+  Future<List<UserAccount>> loadAccounts() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_accountsKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(UserAccount.fromJson)
+          .toList();
+    } catch (_) {
+      return [];
     }
-    for (final cat in customCategories) {
-      if (!categoryMap.containsKey(cat.id)) {
-        categoryMap[cat.id] = cat;
-      }
-    }
-
-    // Merge custom topics into their respective categories.
-    for (final customTopic in customTopics) {
-      final targetCat = categoryMap[customTopic.categoryId];
-      if (targetCat == null) continue;
-
-      final updatedTopics = List<StudyTopic>.from(targetCat.topics);
-      final existingIdx = updatedTopics.indexWhere((t) => t.id == customTopic.id);
-      if (existingIdx >= 0) {
-        updatedTopics[existingIdx] = customTopic;
-      } else {
-        updatedTopics.add(customTopic);
-      }
-      categoryMap[customTopic.categoryId] = targetCat.copyWith(topics: updatedTopics);
-    }
-
-    return categoryMap.values.toList();
   }
 
-  /// Carga las clases precargadas de `school_lessons.json` y fusiona las del usuario.
-  Future<List<SchoolLesson>> loadAllSchoolLessons() async {
-    final bundled = await _loadBundledSchoolLessons();
-    final custom = await loadCustomSchoolLessons();
+  /// Guarda la lista de cuentas locales en formato JSON cifrado.
+  Future<void> saveAccounts(List<UserAccount> accounts) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(accounts.map((a) => a.toJson()).toList());
+    await prefs.setString(_accountsKey, encoded);
+  }
 
-    final lessonMap = <String, SchoolLesson>{};
-    for (final l in bundled) {
-      lessonMap[l.id] = l;
+  /// Devuelve el JSON local de cuentas formateado (para verificar que está cifrado).
+  Future<String> loadRawAccountsPrettyJson() async {
+    final accounts = await loadAccounts();
+    const encoder = JsonEncoder.withIndent('  ');
+    return encoder.convert({
+      'version': '0.2.0',
+      'encryption': 'MEMORIX-SHA256-CTR-HMAC-V1',
+      'accounts': accounts.map((a) => a.toJson()).toList(),
+    });
+  }
+
+  /// Lee el identificador de la última cuenta con sesión abierta, si existe.
+  Future<String?> loadActiveAccountId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_activeAccountIdKey);
+  }
+
+  /// Persiste o limpia (`null`) la sesión activa local.
+  Future<void> saveActiveAccountId(String? accountId) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (accountId == null) {
+      await prefs.remove(_activeAccountIdKey);
+    } else {
+      await prefs.setString(_activeAccountIdKey, accountId);
     }
-    for (final l in custom) {
-      lessonMap[l.id] = l;
+  }
+
+  // ==================== ESPACIO DE TRABAJO POR USUARIO ====================
+
+  /// Construye el espacio inicial limpio (desde 0) con el **Tutorial de bienvenida**.
+  AccountWorkspaceData buildWelcomeTutorialSeed({required String username}) {
+    const tutorialCategoryId = 'tutorial_bienvenida';
+    const tutorialTopicId = 'tutorial_memorix_01';
+
+    final welcomeTopic = StudyTopic(
+      id: tutorialTopicId,
+      categoryId: tutorialCategoryId,
+      title: '01. Tutorial de Memorix',
+      metadata: const TopicMetadata(
+        course: 'Tutorial',
+        section: 'primeros-pasos',
+        title: '01. Tutorial de Memorix',
+        description:
+            'Aprende en 6 tarjetas cómo crear temarios, estudiar, jugar y usar la Escuela.',
+      ),
+      isCustom: true,
+      cards: const [
+        Flashcard(
+          id: '1',
+          concept: '¿Cómo funciona Memorix?',
+          definition:
+              'Organizas tu estudio en Temáticas → Temarios → Tarjetas (Concepto y Definición). Todo se guarda en tu perfil local.',
+        ),
+        Flashcard(
+          id: '2',
+          concept: 'Crear tarjetas sin JSON (y con JSON)',
+          definition:
+              'En la pestaña Crear puedes escribir tus tarjetas visualmente paso a paso o cambiar a Modo JSON para importar/exportar archivos .json.',
+        ),
+        Flashcard(
+          id: '3',
+          concept: 'Gestionar y editar tarjetas',
+          definition:
+              'Dentro de cada temario pulsa "Gestionar tarjetas" para revisar todas tus tarjetas, editar textos, añadir nuevas o borrar las que no necesites.',
+        ),
+        Flashcard(
+          id: '4',
+          concept: 'Zona de Juegos (4 minijuegos)',
+          definition:
+              'Tus tarjetas alimentan automáticamente 4 juegos: Conectar Conceptos, Cartas Boca Abajo, Quiz Contrarreloj y Verdadero o Falso Express.',
+        ),
+        Flashcard(
+          id: '5',
+          concept: 'Sección Escuela con el Prof. Memo',
+          definition:
+              'Crea clases explicativas con diálogos paso a paso y elige entre 20 animaciones de Flutter Flame para que el profesor te explique cada tema.',
+        ),
+        Flashcard(
+          id: '6',
+          concept: 'Seguridad con Clave Maestra',
+          definition:
+              'Tu contraseña se guarda cifrada localmente con tu clave maestra. Nadie puede leerla en texto plano y te protege al iniciar sesión o borrar la cuenta.',
+        ),
+      ],
+    );
+
+    final welcomeCategory = StudyCategory(
+      id: tutorialCategoryId,
+      title: 'Tutorial de Bienvenida',
+      description:
+          'Guía rápida para estrenar tu cuenta en Memorix. Puedes editarla o eliminarla cuando quieras.',
+      icon: 'star',
+      colorHex: '#6C63FF',
+      topics: [welcomeTopic],
+      isCustom: true,
+    );
+
+    final welcomeLesson = SchoolLesson(
+      id: 'school_tutorial_welcome',
+      categoryId: tutorialCategoryId,
+      topicId: tutorialTopicId,
+      title: '01. ¡Bienvenido a Memorix, $username!',
+      description:
+          'El Prof. Memo y Memi te enseñan en 1 minuto cómo sacarle partido a tu cuenta.',
+      professorName: 'Prof. Memo',
+      isCustom: true,
+      dialogues: [
+        ProfessorDialogue(
+          id: '1',
+          animation: ProfessorAnimation.greeting,
+          boardTitle: '¡HOLA, $username!',
+          text:
+              '¡Bienvenido a tu nueva cuenta en Memorix! Empiezas con un espacio limpio desde cero junto a Memi y este temario Tutorial.',
+        ),
+        const ProfessorDialogue(
+          id: '2',
+          animation: ProfessorAnimation.explaining,
+          boardTitle: 'TARJETAS → JUEGOS',
+          text:
+              'Cada temario que crees en la pestaña Crear (visualmente o con JSON) alimenta automáticamente las Flashcards 3D y los 4 minijuegos.',
+        ),
+        const ProfessorDialogue(
+          id: '3',
+          animation: ProfessorAnimation.magic,
+          boardTitle: '20 ANIMACIONES FLAME',
+          text:
+              'También puedes editar esta misma clase o crear tus propias lecciones de Escuela eligiendo cualquiera de mis 20 animaciones.',
+        ),
+        const ProfessorDialogue(
+          id: '4',
+          animation: ProfessorAnimation.warning,
+          boardTitle: 'SIN TARJETAS = SIN JUEGOS',
+          text:
+              'Recuerda: si borras todos tus temarios con tarjetas, los minijuegos se bloquearán hasta que vuelvas a crear al menos un temario.',
+        ),
+        const ProfessorDialogue(
+          id: '5',
+          animation: ProfessorAnimation.rocket,
+          boardTitle: '¡LISTO PARA DESPEGAR!',
+          text:
+              '¡Todo tuyo! Repasa las 6 tarjetas del Tutorial o ve directo a Crear para montar tu primera temática real.',
+        ),
+      ],
+    );
+
+    return AccountWorkspaceData(
+      categories: [welcomeCategory],
+      schoolLessons: [welcomeLesson],
+      profile: UserProfile(username: username),
+    );
+  }
+
+  /// Carga todo el espacio aislado de un usuario concreto [accountId].
+  Future<AccountWorkspaceData> loadAccountWorkspace(
+    UserAccount account,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final rawCats = prefs.getString(_categoriesKey(account.id));
+    final rawTopics = prefs.getString(_topicsKey(account.id));
+    final rawLessons = prefs.getString(_lessonsKey(account.id));
+    final rawProfile = prefs.getString(_profileKey(account.id));
+
+    // Si es la primera vez que se accede y no hay datos inicializados, sembramos el Tutorial.
+    if (rawCats == null && rawTopics == null && rawLessons == null) {
+      final seed = buildWelcomeTutorialSeed(username: account.username);
+      await saveAccountWorkspace(account.id, seed);
+      return seed;
     }
-    return lessonMap.values.toList();
+
+    final categoriesBase = <StudyCategory>[];
+    if (rawCats != null && rawCats.isNotEmpty) {
+      try {
+        final list = jsonDecode(rawCats) as List<dynamic>;
+        for (final item in list.whereType<Map<String, dynamic>>()) {
+          categoriesBase.add(StudyCategory.fromStorageJson(item));
+        }
+      } catch (_) {}
+    }
+
+    final topics = <StudyTopic>[];
+    if (rawTopics != null && rawTopics.isNotEmpty) {
+      try {
+        final list = jsonDecode(rawTopics) as List<dynamic>;
+        for (final item in list.whereType<Map<String, dynamic>>()) {
+          topics.add(StudyTopic.fromStorageJson(item));
+        }
+      } catch (_) {}
+    }
+
+    // Asociamos cada temario con su temática correspondiente.
+    final hydratedCategories = categoriesBase.map((cat) {
+      final catTopics = topics.where((t) => t.categoryId == cat.id).toList();
+      return cat.copyWith(topics: catTopics);
+    }).toList();
+
+    final lessons = <SchoolLesson>[];
+    if (rawLessons != null && rawLessons.isNotEmpty) {
+      try {
+        final list = jsonDecode(rawLessons) as List<dynamic>;
+        for (final item in list.whereType<Map<String, dynamic>>()) {
+          lessons.add(SchoolLesson.fromStorageJson(item));
+        }
+      } catch (_) {}
+    }
+
+    UserProfile profile = UserProfile(username: account.username);
+    if (rawProfile != null && rawProfile.isNotEmpty) {
+      try {
+        profile = UserProfile.fromJson(
+          jsonDecode(rawProfile) as Map<String, dynamic>,
+        );
+      } catch (_) {}
+    }
+
+    return AccountWorkspaceData(
+      categories: hydratedCategories,
+      schoolLessons: lessons,
+      profile: profile,
+    );
+  }
+
+  /// Guarda el estado completo del espacio de trabajo de [accountId].
+  Future<void> saveAccountWorkspace(
+    String accountId,
+    AccountWorkspaceData data,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final allTopics = data.categories.expand((c) => c.topics).toList();
+
+    await prefs.setString(
+      _categoriesKey(accountId),
+      jsonEncode(data.categories.map((c) => c.toStorageJson()).toList()),
+    );
+    await prefs.setString(
+      _topicsKey(accountId),
+      jsonEncode(allTopics.map((t) => t.toStorageJson()).toList()),
+    );
+    await prefs.setString(
+      _lessonsKey(accountId),
+      jsonEncode(data.schoolLessons.map((l) => l.toStorageJson()).toList()),
+    );
+    await prefs.setString(
+      _profileKey(accountId),
+      jsonEncode(data.profile.toJson()),
+    );
+  }
+
+  /// Borra permanentemente todos los datos locales asociados a [accountId].
+  Future<void> deleteAccountWorkspace(String accountId) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_categoriesKey(accountId));
+    await prefs.remove(_topicsKey(accountId));
+    await prefs.remove(_lessonsKey(accountId));
+    await prefs.remove(_profileKey(accountId));
+  }
+
+  // ==================== PAQUETE DE EJEMPLO OPCIONAL (ASSETS) ====================
+
+  /// Carga opcionalmente las 5 temáticas y 19 clases de ejemplo desde `assets/data/`.
+  Future<({List<StudyCategory> categories, List<SchoolLesson> lessons})>
+      loadBundledSamplePack() async {
+    final categories = await _loadBundledCategories();
+    final lessons = await _loadBundledSchoolLessons();
+    return (categories: categories, lessons: lessons);
   }
 
   /// Lee y decodifica las lecciones escolares incluidas en el paquete de assets.
@@ -115,7 +382,9 @@ class MemorixRepository {
       final list = decoded['lessons'] as List<dynamic>? ?? [];
       return list
           .whereType<Map<String, dynamic>>()
-          .map((item) => SchoolLesson.fromStorageJson(item).copyWith(isCustom: false))
+          .map(
+            (item) => SchoolLesson.fromStorageJson(item).copyWith(isCustom: true),
+          )
           .where((lesson) => lesson.dialogues.isNotEmpty)
           .toList();
     } catch (_) {
@@ -123,7 +392,7 @@ class MemorixRepository {
     }
   }
 
-  /// Lee el catálogo maestro y carga cada archivo JSON de tarjetas vinculado.
+  /// Lee el catálogo maestro de ejemplo y carga cada archivo JSON de tarjetas.
   Future<List<StudyCategory>> _loadBundledCategories() async {
     final catalogRaw = await rootBundle.loadString(catalogAssetPath);
     final catalogJson = jsonDecode(catalogRaw) as Map<String, dynamic>;
@@ -150,14 +419,12 @@ class MemorixRepository {
             customId: topicId,
             titleOverride: catalogTitle,
             assetPath: assetPath,
-            isCustom: false,
+            isCustom: true,
           );
           if (parsed.isValid && parsed.topic != null) {
             topics.add(parsed.topic!);
           }
-        } catch (_) {
-          // Skip malformed bundled files without crashing app startup.
-        }
+        } catch (_) {}
       }
 
       categories.add(
@@ -169,7 +436,7 @@ class MemorixRepository {
           colorHex: (item['colorHex'] ?? '#6C63FF').toString(),
           requiredPoints: (item['requiredPoints'] as num?)?.toInt() ?? 0,
           topics: topics,
-          isCustom: false,
+          isCustom: true,
         ),
       );
     }
@@ -177,8 +444,9 @@ class MemorixRepository {
     return categories;
   }
 
-  /// Validates and parses Memorix Topic JSON format:
-  /// { "metadata": { ... }, "cards": [ { "id": 1, "concept": "...", "definition": "..." } ] }
+  // ==================== PARSERS Y PLANTILLAS JSON ====================
+
+  /// Valida y analiza el formato JSON portable de un temario de tarjetas.
   static TopicParseResult parsePortableTopicJson(
     String rawJson, {
     required String categoryId,
@@ -232,7 +500,8 @@ class MemorixRepository {
       }
       if (card.definition.isEmpty) {
         return TopicParseResult(
-          error: 'La tarjeta #${i + 1} ("${card.concept}") no tiene el campo "definition".',
+          error:
+              'La tarjeta #${i + 1} ("${card.concept}") no tiene el campo "definition".',
         );
       }
 
@@ -252,15 +521,17 @@ class MemorixRepository {
       fallbackTitle: titleOverride ?? 'Nuevo temario',
     );
 
-    final effectiveTitle = (titleOverride != null && titleOverride.trim().isNotEmpty)
-        ? titleOverride.trim()
-        : (metadata.title.isNotEmpty ? metadata.title : 'Nuevo temario');
+    final effectiveTitle =
+        (titleOverride != null && titleOverride.trim().isNotEmpty)
+            ? titleOverride.trim()
+            : (metadata.title.isNotEmpty ? metadata.title : 'Nuevo temario');
 
     final slug = _slugify(
       customId ??
           (metadata.section.isNotEmpty ? metadata.section : effectiveTitle),
     );
-    final effectiveId = customId ?? '${slug}_${DateTime.now().millisecondsSinceEpoch}';
+    final effectiveId =
+        customId ?? '${slug}_${DateTime.now().millisecondsSinceEpoch}';
 
     return TopicParseResult(
       topic: StudyTopic(
@@ -275,9 +546,7 @@ class MemorixRepository {
     );
   }
 
-  /// Validates and parses Memorix School Lesson JSON format:
-  /// { "metadata": { "title": "...", "description": "...", "professorName": "..." },
-  ///   "dialogues": [ { "id": 1, "animation": "greeting", "boardTitle": "...", "text": "..." } ] }
+  /// Valida y analiza el formato JSON portable de una clase de Escuela.
   static SchoolLessonParseResult parsePortableSchoolLessonJson(
     String rawJson, {
     required String categoryId,
@@ -287,7 +556,9 @@ class MemorixRepository {
   }) {
     final trimmed = rawJson.trim();
     if (trimmed.isEmpty) {
-      return const SchoolLessonParseResult(error: 'El contenido JSON está vacío.');
+      return const SchoolLessonParseResult(
+        error: 'El contenido JSON está vacío.',
+      );
     }
 
     dynamic decoded;
@@ -301,14 +572,16 @@ class MemorixRepository {
 
     if (decoded is! Map<String, dynamic>) {
       return const SchoolLessonParseResult(
-        error: 'La raíz del JSON debe ser un objeto con "metadata" y "dialogues".',
+        error:
+            'La raíz del JSON debe ser un objeto con "metadata" y "dialogues".',
       );
     }
 
     final rawDialogues = decoded['dialogues'];
     if (rawDialogues is! List || rawDialogues.isEmpty) {
       return const SchoolLessonParseResult(
-        error: 'El JSON debe incluir un array "dialogues" con al menos 1 diálogo.',
+        error:
+            'El JSON debe incluir un array "dialogues" con al menos 1 diálogo.',
       );
     }
 
@@ -348,11 +621,13 @@ class MemorixRepository {
             : (metaTitle.isNotEmpty ? metaTitle : 'Nueva clase del profesor');
 
     final description = (meta['description'] ?? '').toString().trim();
-    final professorName = (meta['professorName'] ?? 'Prof. Memo').toString().trim();
+    final professorName =
+        (meta['professorName'] ?? 'Prof. Memo').toString().trim();
     final topicId = meta['topicId']?.toString().trim();
 
     final slug = _slugify(customId ?? effectiveTitle);
-    final effectiveId = customId ?? 'school_${slug}_${DateTime.now().millisecondsSinceEpoch}';
+    final effectiveId =
+        customId ?? 'school_${slug}_${DateTime.now().millisecondsSinceEpoch}';
 
     return SchoolLessonParseResult(
       lesson: SchoolLesson(
@@ -423,117 +698,33 @@ class MemorixRepository {
           'id': 1,
           'animation': 'greeting',
           'boardTitle': 'BIENVENIDOS',
-          'text': '¡Hola clase! Hoy vamos a aprender este tema con calma y buen humor.',
+          'text':
+              '¡Hola clase! Hoy vamos a aprender este tema con calma y buen humor.',
         },
         {
           'id': 2,
           'animation': 'explaining',
           'boardTitle': 'CONCEPTO CLAVE',
-          'text': 'Lo más importante que debes recordar es conectar la teoría con ejemplos reales.',
+          'text':
+              'Lo más importante que debes recordar es conectar la teoría con ejemplos reales.',
         },
         {
           'id': 3,
           'animation': 'eureka',
           'boardTitle': '¡TRUCO PRO!',
-          'text': '¡Eureka! Si puedes explicárselo a un amigo en 30 segundos, ya lo dominas.',
+          'text':
+              '¡Eureka! Si puedes explicárselo a un amigo en 30 segundos, ya lo dominas.',
         },
         {
           'id': 4,
           'animation': 'celebrating',
           'boardTitle': '¡A PRACTICAR!',
-          'text': '¡Bravo! Ahora pasa a las tarjetas o a los minijuegos para fijar lo aprendido.',
+          'text':
+              '¡Bravo! Ahora pasa a las tarjetas o a los minijuegos para fijar lo aprendido.',
         },
       ],
     };
     const encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(sample);
-  }
-
-  /// Recupera las temáticas personalizadas guardadas en `SharedPreferences`.
-  Future<List<StudyCategory>> loadCustomCategories() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_customCategoriesKey);
-    if (raw == null || raw.isEmpty) return [];
-    try {
-      final list = jsonDecode(raw) as List<dynamic>;
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map((e) => StudyCategory.fromStorageJson(e))
-          .toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  /// Persiste la lista de temáticas personalizadas del usuario.
-  Future<void> saveCustomCategories(List<StudyCategory> categories) async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(categories.map((c) => c.toStorageJson()).toList());
-    await prefs.setString(_customCategoriesKey, encoded);
-  }
-
-  /// Recupera los temarios JSON personalizados guardados localmente.
-  Future<List<StudyTopic>> loadCustomTopics() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_customTopicsKey);
-    if (raw == null || raw.isEmpty) return [];
-    try {
-      final list = jsonDecode(raw) as List<dynamic>;
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map((e) => StudyTopic.fromStorageJson(e))
-          .toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  /// Persiste los temarios JSON personalizados del usuario.
-  Future<void> saveCustomTopics(List<StudyTopic> topics) async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(topics.map((t) => t.toStorageJson()).toList());
-    await prefs.setString(_customTopicsKey, encoded);
-  }
-
-  /// Recupera las clases de Escuela personalizadas guardadas localmente.
-  Future<List<SchoolLesson>> loadCustomSchoolLessons() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_customSchoolLessonsKey);
-    if (raw == null || raw.isEmpty) return [];
-    try {
-      final list = jsonDecode(raw) as List<dynamic>;
-      return list
-          .whereType<Map<String, dynamic>>()
-          .map((e) => SchoolLesson.fromStorageJson(e))
-          .toList();
-    } catch (_) {
-      return [];
-    }
-  }
-
-  /// Persiste las clases de Escuela personalizadas del usuario.
-  Future<void> saveCustomSchoolLessons(List<SchoolLesson> lessons) async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(lessons.map((l) => l.toStorageJson()).toList());
-    await prefs.setString(_customSchoolLessonsKey, encoded);
-  }
-
-  /// Carga el perfil del estudiante o devuelve un perfil inicial nuevo.
-  Future<UserProfile> loadUserProfile() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_userProfileKey);
-    if (raw == null || raw.isEmpty) return const UserProfile();
-    try {
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return UserProfile.fromJson(decoded);
-    } catch (_) {
-      return const UserProfile();
-    }
-  }
-
-  /// Guarda el perfil actualizado del usuario en `SharedPreferences`.
-  Future<void> saveUserProfile(UserProfile profile) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userProfileKey, jsonEncode(profile.toJson()));
   }
 }

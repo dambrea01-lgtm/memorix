@@ -7,6 +7,8 @@ import '../core/theme/app_theme.dart';
 import '../models/school_lesson.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/memorix_logo.dart';
+import 'auth_screen.dart';
 import 'categories_screen.dart';
 import 'games_hub_screen.dart';
 import 'json_editor_screen.dart';
@@ -90,6 +92,10 @@ class _HomeShellState extends State<HomeShell> {
           );
         }
 
+        if (!widget.store.isAuthenticated) {
+          return AuthScreen(store: widget.store);
+        }
+
         final pages = [
           CategoriesScreen(
             key: const ValueKey('tab_categories'),
@@ -105,6 +111,7 @@ class _HomeShellState extends State<HomeShell> {
           GamesHubScreen(
             key: const ValueKey('tab_games'),
             store: widget.store,
+            onGoCreateCards: () => _openCardsEditor(null),
           ),
           JsonEditorScreen(
             key: const ValueKey('tab_editor'),
@@ -167,28 +174,7 @@ class _HomeShellState extends State<HomeShell> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppTheme.primary, AppTheme.primaryDark],
-                            ),
-                            borderRadius: BorderRadius.circular(13),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppTheme.primary.withValues(alpha: 0.3),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
+                        const MemorixLogo(size: 42),
                         if (MediaQuery.sizeOf(context).width >= 1140) ...[
                           const SizedBox(width: 12),
                           const Column(

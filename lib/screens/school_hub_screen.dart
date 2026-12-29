@@ -8,6 +8,8 @@ import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
 import '../models/school_lesson.dart';
 import '../state/memorix_store.dart';
+import '../widgets/confirm_dialogs.dart';
+import '../widgets/memi_mascot.dart';
 import 'professor_classroom_screen.dart';
 
 /// Pantalla principal de la sección **Escuela** de Memorix.
@@ -151,7 +153,13 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
                                 );
                               },
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
+                      const MemiCompanionBar(
+                        mood: MemiMood.listening,
+                        message:
+                            '¡Memi ya tiene puesto su birrete! Puedes abrir cualquier clase o editar sus diálogos y animaciones.',
+                      ),
+                      const SizedBox(height: 16),
 
                       // Filtros horizontales con desplazamiento suave.
                       SingleChildScrollView(
@@ -278,9 +286,17 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
                           },
                           onEdit: () => widget.onCreateOrEditLesson(lesson),
                           onViewJson: () => _showLessonJsonDialog(lesson),
-                          onDelete: lesson.isCustom
-                              ? () => store.deleteCustomSchoolLesson(lesson.id)
-                              : null,
+                          onDelete: () async {
+                            final ok = await showDoubleConfirmDeleteDialog(
+                              context,
+                              itemLabel: lesson.title,
+                              warningDetail:
+                                  'Se eliminarán sus ${lesson.dialogues.length} diálogos del profesor.',
+                            );
+                            if (ok) {
+                              await store.deleteCustomSchoolLesson(lesson.id);
+                            }
+                          },
                         );
                       },
                       childCount: filteredLessons.length,

@@ -8,6 +8,7 @@ import '../core/theme/app_theme.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/memi_mascot.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 import 'games/quiz_speed_game_screen.dart';
@@ -23,10 +24,17 @@ import 'games/true_false_game_screen.dart';
 /// 4. [TrueFalseGameScreen] (Verdadero o Falso Express)
 class GamesHubScreen extends StatefulWidget {
   /// Crea la pantalla del catálogo de minijuegos vinculada a [store].
-  const GamesHubScreen({super.key, required this.store});
+  const GamesHubScreen({
+    super.key,
+    required this.store,
+    this.onGoCreateCards,
+  });
 
   /// Estado reactivo que proporciona la temática y temario JSON activos.
   final MemorixStore store;
+
+  /// Callback opcional para dirigir al usuario al Editor si no tiene tarjetas.
+  final VoidCallback? onGoCreateCards;
 
   @override
   State<GamesHubScreen> createState() => _GamesHubScreenState();
@@ -54,8 +62,11 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
+    final hasAnyPlayable = store.hasPlayableTopics;
     final selectedCategory = store.selectedCategory;
     final selectedTopic = store.selectedTopic;
+    final canPlaySelected =
+        hasAnyPlayable && selectedTopic != null && selectedTopic.cards.isNotEmpty;
 
     return SafeArea(
       child: Center(
@@ -91,8 +102,63 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                   fontSize: 14,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
+              // Mascota Memi animada adaptada a la sección Juegos (o alerta si no hay tarjetas).
+              MemiCompanionBar(
+                mood: hasAnyPlayable ? MemiMood.gaming : MemiMood.emptyAlert,
+                message: hasAnyPlayable
+                    ? '¡Modo arcade listo! Toca a Memi o elige uno de los 4 minijuegos para entrenar tus tarjetas.'
+                    : 'No tienes ningún temario con tarjetas todavía. Los minijuegos necesitan tarjetas para funcionar.',
+              ),
+              const SizedBox(height: 16),
+
+              // Bloqueo explícito cuando no existe ningún temario con tarjetas.
+              if (!hasAnyPlayable) ...[
+                Card(
+                  color: Colors.redAccent.withValues(alpha: 0.06),
+                  child: Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 40,
+                          color: Colors.redAccent,
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Juegos bloqueados: faltan tarjetas',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Crea al menos un temario con tarjetas (o importa el paquete de ejemplo desde tu Perfil) para desbloquear los 4 minijuegos.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppTheme.textMuted,
+                            fontSize: 13.5,
+                            height: 1.4,
+                          ),
+                        ),
+                        if (widget.onGoCreateCards != null) ...[
+                          const SizedBox(height: 14),
+                          FilledButton.icon(
+                            onPressed: widget.onGoCreateCards,
+                            icon: const Icon(Icons.add_circle_outline_rounded),
+                            label: const Text('Crear mi primer temario'),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ] else ...[
               // Selector de temática y tema JSON activo.
               Card(
                 child: Padding(
@@ -234,6 +300,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                 ),
               ),
               const SizedBox(height: 22),
+              ],
 
               const Text(
                 '4 Minijuegos disponibles · v0.2.0',
@@ -257,12 +324,14 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Relaciona cada término con su definición correcta por rondas y suma puntos al completar el temario.',
                       icon: Icons.hub_rounded,
                       color: AppTheme.primary,
-                      onPlay: () => _launchGame(
-                        (topic) => MatchConnectGameScreen(
-                          store: store,
-                          topic: topic,
-                        ),
-                      ),
+                      onPlay: canPlaySelected
+                          ? () => _launchGame(
+                                (topic) => MatchConnectGameScreen(
+                                  store: store,
+                                  topic: topic,
+                                ),
+                              )
+                          : null,
                     ),
                     _PlayableGameCard(
                       title: 'Cartas Boca Abajo',
@@ -271,12 +340,14 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Tablero de cartas ocultas. Voltea parejas de Concepto y Definición y memoriza dónde está cada una.',
                       icon: Icons.grid_view_rounded,
                       color: AppTheme.accentMint,
-                      onPlay: () => _launchGame(
-                        (topic) => MemoryFlipGameScreen(
-                          store: store,
-                          topic: topic,
-                        ),
-                      ),
+                      onPlay: canPlaySelected
+                          ? () => _launchGame(
+                                (topic) => MemoryFlipGameScreen(
+                                  store: store,
+                                  topic: topic,
+                                ),
+                              )
+                          : null,
                     ),
                     _PlayableGameCard(
                       title: 'Quiz Contrarreloj',
@@ -285,12 +356,14 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Responde preguntas tipo test contra el reloj (20s), acumula multiplicadores de racha y repasa tus fallos.',
                       icon: Icons.timer_rounded,
                       color: const Color(0xFFF59E0B),
-                      onPlay: () => _launchGame(
-                        (topic) => QuizSpeedGameScreen(
-                          store: store,
-                          topic: topic,
-                        ),
-                      ),
+                      onPlay: canPlaySelected
+                          ? () => _launchGame(
+                                (topic) => QuizSpeedGameScreen(
+                                  store: store,
+                                  topic: topic,
+                                ),
+                              )
+                          : null,
                     ),
                     _PlayableGameCard(
                       title: 'Verdadero o Falso Express',
@@ -299,12 +372,14 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Ráfaga rápida: decide si la definición corresponde al concepto real antes de perder tus 3 corazones.',
                       icon: Icons.rule_rounded,
                       color: const Color(0xFFE11D48),
-                      onPlay: () => _launchGame(
-                        (topic) => TrueFalseGameScreen(
-                          store: store,
-                          topic: topic,
-                        ),
-                      ),
+                      onPlay: canPlaySelected
+                          ? () => _launchGame(
+                                (topic) => TrueFalseGameScreen(
+                                  store: store,
+                                  topic: topic,
+                                ),
+                              )
+                          : null,
                     ),
                   ];
 
@@ -377,7 +452,7 @@ class _PlayableGameCard extends StatelessWidget {
   final String description;
   final IconData icon;
   final Color color;
-  final VoidCallback onPlay;
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -453,8 +528,14 @@ class _PlayableGameCard extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onPlay,
                 style: FilledButton.styleFrom(backgroundColor: color),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Jugar ahora'),
+                icon: Icon(
+                  onPlay == null
+                      ? Icons.lock_outline_rounded
+                      : Icons.play_arrow_rounded,
+                ),
+                label: Text(
+                  onPlay == null ? 'Requiere tarjetas' : 'Jugar ahora',
+                ),
               ),
             ),
           ],

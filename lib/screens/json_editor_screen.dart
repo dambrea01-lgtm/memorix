@@ -12,6 +12,7 @@ import '../models/flashcard.dart';
 import '../models/school_lesson.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/memi_mascot.dart';
 import 'professor_classroom_screen.dart';
 
 /// Dominio activo dentro del Estudio de Creación: tarjetas o clases de Escuela.
@@ -678,7 +679,10 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
   @override
   Widget build(BuildContext context) {
     final categories = widget.store.categories;
-    if (_selectedCategoryId == null && categories.isNotEmpty) {
+    if (categories.isEmpty) {
+      _selectedCategoryId = null;
+    } else if (_selectedCategoryId == null ||
+        !categories.any((c) => c.id == _selectedCategoryId)) {
       _selectedCategoryId = categories.first.id;
     }
 
@@ -711,13 +715,13 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           ? 'Crea una clase para el Profesor'
                           : 'Crea tus tarjetas de estudio',
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.textPrimary,
                         letterSpacing: -0.4,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
 
                     // Domain Switcher: Cards vs School (etiquetas compactas para 320px+).
                     SizedBox(
@@ -832,6 +836,12 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
       children: [
+        const MemiCompanionBar(
+          mood: MemiMood.creating,
+          message:
+              'Crea tarjetas visualmente sin tocar JSON, o cambia a Modo JSON cuando quieras importar/exportar.',
+        ),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1125,6 +1135,12 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
       children: [
+        const MemiCompanionBar(
+          mood: MemiMood.creating,
+          message:
+              'Añade, edita o borra diálogos del Prof. Memo eligiendo entre sus 20 animaciones (o importa JSON).',
+        ),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),

@@ -5,6 +5,16 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
 ## [0.2.0] - 2026-12-29
 
 ### Añadido
+- **Inicio de sesión y cuentas locales cifradas con clave maestra**:
+  - Pantalla de acceso (`AuthScreen`) para crear nuevos perfiles con nombre, contraseña y clave maestra (cifrada en JSON local mediante `LocalCryptoService` con derivación SHA-256 + CTR + HMAC-SHA256).
+  - Cada perfil nuevo comienza limpio **desde 0** con el temario **Tutorial de Bienvenida** (6 tarjetas) y su clase animada del Prof. Memo (con opción en Perfil para importar el paquete de ejemplo de 5 temáticas / 19 temarios / 19 clases).
+  - Eliminación de cuenta protegida en 2 pasos: validación con contraseña + clave maestra y segunda confirmación Sí/No advirtiendo de la pérdida total de datos.
+- **Gestión completa de tarjetas, temarios y clases**:
+  - Nueva pantalla **Gestionar tarjetas** (`TopicCardsManagerScreen`) para revisar, buscar, añadir, editar y eliminar tarjetas individuales.
+  - Eliminación de temarios, temáticas y clases de Escuela con **doble confirmación** (`showDoubleConfirmDeleteDialog`).
+  - **Bloqueo automático de juegos** en `GamesHubScreen` cuando no existe ningún temario con tarjetas.
+- **Icono oficial (`MemorixLogo`) y mascota creativa animada (`Memi`)**:
+  - Nuevo logotipo vectorial de Memorix y mascota no-animal **Memi** (cubo-tarjetero holográfico animado con visor LED y 7 estados distintos presentes en cada sección de la app).
 - **Nueva sección Escuela (Profesor animado con Flutter Flame)**:
   - Motor `ProfessorClassroomGame` (`flame`) con **20 animaciones modernas y expresivas** del *Prof. Memo*: `greeting`, `explaining`, `eureka`, `thinking`, `warning`, `coffee`, `celebrating`, `mindBlown`, `coding`, `detective`, `laughing`, `sleepy`, `superhero`, `magic`, `scientist`, `music`, `stopwatch`, `trophy`, `reading` y `rocket`.
   - Escenario interactivo (toca para lanzar chispas/reacción) con pizarra inteligente reactiva y boca sincronizada con el texto.

@@ -8,6 +8,8 @@ import '../core/theme/app_theme.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/memi_mascot.dart';
+import '../widgets/memorix_logo.dart';
 import 'category_detail_screen.dart';
 
 /// Pantalla principal del catálogo de **Temáticas** y temarios de estudio.
@@ -211,7 +213,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         onCreateCategory: _showCreateCategoryDialog,
                         onOpenEditor: () => widget.onOpenEditor(null),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 14),
+                      MemiCompanionBar(
+                        mood: store.hasPlayableTopics
+                            ? MemiMood.studying
+                            : MemiMood.emptyAlert,
+                        message: store.hasPlayableTopics
+                            ? '¡Hola, ${store.profile.username}! Toca una temática para estudiar, gestionar tus tarjetas o entrar a clase.'
+                            : 'Aún no tienes tarjetas creadas. Crea tu primera temática o añade un temario para empezar.',
+                      ),
+                      const SizedBox(height: 16),
                       TextField(
                         onChanged: (v) => setState(() => _searchQuery = v),
                         decoration: InputDecoration(
@@ -382,21 +393,35 @@ class _HeroHeader extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  'MEMORIX · v0.2.0',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const MemorixLogo(size: 26, showShadow: false),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text(
+                        'MEMORIX · v0.2.0',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
