@@ -1,3 +1,6 @@
+/// Motor gráfico de aula en **Flutter Flame** con las 20 animaciones del Prof. Memo.
+library;
+
 import 'dart:math' as math;
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';

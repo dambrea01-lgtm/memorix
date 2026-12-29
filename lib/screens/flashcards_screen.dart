@@ -1,3 +1,6 @@
+/// Pantalla de estudio de tarjetas (flashcards) con volteo 3D y atajos de teclado.
+library;
+
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,6 +41,7 @@ class FlashcardsScreen extends StatefulWidget {
   State<FlashcardsScreen> createState() => _FlashcardsScreenState();
 }
 
+/// Estado interno de [FlashcardsScreen] que gestiona la animación 3D y el mazo actual.
 class _FlashcardsScreenState extends State<FlashcardsScreen>
     with SingleTickerProviderStateMixin {
   late StudyTopic _currentTopic;
@@ -71,6 +75,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     super.dispose();
   }
 
+  /// Cambia el temario activo dentro de la misma temática y reinicia el índice.
   void _selectTopic(StudyTopic topic) {
     setState(() {
       _currentTopic = topic;
@@ -83,6 +88,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     widget.store.selectTopic(topic.categoryId, topic.id);
   }
 
+  /// Voltea la tarjeta actual entre Concepto y Definición y registra el repaso (+1 pt).
   void _flipCard() {
     if (_cards.isEmpty) return;
     setState(() {
@@ -99,6 +105,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     }
   }
 
+  /// Avanza cíclicamente a la siguiente tarjeta del mazo.
   void _nextCard() {
     if (_cards.isEmpty) return;
     setState(() {
@@ -108,6 +115,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     _flipController.value = 0;
   }
 
+  /// Retrocede cíclicamente a la tarjeta anterior del mazo.
   void _previousCard() {
     if (_cards.isEmpty) return;
     setState(() {
@@ -117,6 +125,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     _flipController.value = 0;
   }
 
+  /// Baraja aleatoriamente las tarjetas en memoria sin alterar el JSON original.
   void _shuffleCards() {
     if (_cards.isEmpty) return;
     setState(() {
@@ -133,6 +142,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     );
   }
 
+  /// Restaura el orden original del temario desde la primera tarjeta.
   void _resetDeck() {
     setState(() {
       _cards = List<Flashcard>.from(_currentTopic.cards);
@@ -427,6 +437,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
   }
 }
 
+/// Cara visual (anverso o reverso) de la tarjeta 3D de estudio.
 class _FlashcardFace extends StatelessWidget {
   const _FlashcardFace({
     required this.label,

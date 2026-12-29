@@ -1,3 +1,6 @@
+/// Catálogo de la **Zona de Juegos** con selector de temario JSON y 4 minijuegos.
+library;
+
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_icons.dart';

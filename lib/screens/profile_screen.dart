@@ -1,3 +1,6 @@
+/// Pantalla de perfil del usuario, estadísticas locales y hoja de ruta de Memorix.
+library;
+
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_icons.dart';
@@ -16,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
   /// Almacén global desde el que se leen y actualizan los datos del usuario.
   final MemorixStore store;
 
+  /// Abre un diálogo para modificar y persistir el nombre visible del estudiante.
   Future<void> _editUsername(BuildContext context) async {
     final ctrl = TextEditingController(text: store.profile.username);
     final confirmed = await showDialog<bool>(
@@ -381,6 +385,7 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
+/// Tarjeta de métrica numérica individual (partidas, aciertos, clases, etc.).
 class _ProfileMetricCard extends StatelessWidget {
   const _ProfileMetricCard({
     required this.icon,
@@ -441,6 +446,7 @@ class _ProfileMetricCard extends StatelessWidget {
   }
 }
 
+/// Elemento visual de la hoja de ruta por versión dentro del perfil.
 class _RoadmapItem extends StatelessWidget {
   const _RoadmapItem({
     required this.version,

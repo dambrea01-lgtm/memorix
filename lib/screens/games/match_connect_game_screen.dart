@@ -1,3 +1,6 @@
+/// Minijuego educativo **Conectar Conceptos** basado en parejas por rondas.
+library;
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 
@@ -29,6 +32,7 @@ class MatchConnectGameScreen extends StatefulWidget {
   State<MatchConnectGameScreen> createState() => _MatchConnectGameScreenState();
 }
 
+/// Estado de [MatchConnectGameScreen] que controla rondas, selección y puntuación.
 class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
   static const int _cardsPerRound = 8;
 
@@ -68,6 +72,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     super.dispose();
   }
 
+  /// Reinicia por completo la partida mezclando todas las tarjetas del temario.
   void _startNewGame() {
     _transitionTimer?.cancel();
     setState(() {
@@ -85,6 +90,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     _startRound();
   }
 
+  /// Toma hasta [_cardsPerRound] tarjetas restantes y baraja términos y definiciones.
   void _startRound() {
     if (_remainingCards.isEmpty) {
       _finishGame();
@@ -113,6 +119,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     });
   }
 
+  /// Reinicia únicamente la ronda en curso descontando sus aciertos y fallos previos.
   void _resetRound() {
     if (_gameFinished || _isTransitioning || _currentRoundCards.isEmpty) return;
     setState(() {
@@ -131,6 +138,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     });
   }
 
+  /// Selecciona o deselecciona un término en la columna izquierda y verifica pareja.
   void _onTermTap(String id) {
     if (_gameFinished || _isTransitioning || _matchedIds.contains(id)) return;
     setState(() {
@@ -139,6 +147,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     _checkPair();
   }
 
+  /// Selecciona o deselecciona una definición en la columna derecha y verifica pareja.
   void _onDefTap(String id) {
     if (_gameFinished || _isTransitioning || _matchedIds.contains(id)) return;
     setState(() {
@@ -147,6 +156,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     _checkPair();
   }
 
+  /// Comprueba si el término y la definición seleccionados comparten el mismo ID.
   void _checkPair() {
     if (_selectedTermId == null || _selectedDefId == null) return;
 
@@ -191,6 +201,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     }
   }
 
+  /// Marca la ronda como completada y avanza automáticamente tras una pausa breve.
   void _completeRound() {
     setState(() {
       _isTransitioning = true;
@@ -210,6 +221,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
     });
   }
 
+  /// Concluye la partida y persiste la puntuación neta obtenida en [MemorixStore].
   void _finishGame() {
     final earnedPoints = (_score - _mistakes).clamp(1, 9999);
     setState(() {
@@ -516,6 +528,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
   }
 }
 
+/// Botón táctil para un término o definición con estados visual de selección/acierto/error.
 class _MatchTile extends StatelessWidget {
   const _MatchTile({
     required this.text,
@@ -598,6 +611,7 @@ class _MatchTile extends StatelessWidget {
   }
 }
 
+/// Píldora compacta de marcador (ronda, aciertos, fallos, puntos o restantes).
 class _StatPill extends StatelessWidget {
   const _StatPill({
     required this.label,

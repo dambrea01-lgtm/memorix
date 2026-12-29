@@ -1,3 +1,6 @@
+/// Mapeo portable entre claves de texto JSON e iconos/colores de Flutter.
+library;
+
 import 'package:flutter/material.dart';
 
 /// Utilidades para mapear claves de texto JSON a iconos Material y colores HEX.
@@ -39,11 +42,13 @@ class AppIcons {
   /// Convierte una cadena hexadecimal `#RRGGBB` en [Color].
   /// Devuelve índigo por defecto si la cadena no es válida.
   static Color colorFromHex(String hex) {
+    // Eliminamos el prefijo '#' y espacios para parsear los 6 dígitos RGB con opacidad FF.
     final cleaned = hex.replaceAll('#', '').trim();
     if (cleaned.length == 6) {
       final value = int.tryParse('FF$cleaned', radix: 16);
       if (value != null) return Color(value);
     }
+    // Color índigo por defecto ante valores malformados.
     return const Color(0xFF6C63FF);
   }
 }

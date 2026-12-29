@@ -1,3 +1,6 @@
+/// Pantalla de detalle que lista los temarios JSON y la clase de Escuela de una temática.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -35,6 +38,7 @@ class CategoryDetailScreen extends StatelessWidget {
   /// Callback invocado al pulsar "Editar" sobre un temario.
   final void Function(StudyTopic? topic) onEditTopic;
 
+  /// Abre un diálogo con el JSON formateado del [topic] y botón de copia rápida.
   void _showJsonPreview(BuildContext context, StudyTopic topic) {
     final pretty = topic.toPrettyPortableJson();
     showDialog<void>(
@@ -83,6 +87,7 @@ class CategoryDetailScreen extends StatelessWidget {
     );
   }
 
+  /// Abre una hoja inferior con los 4 minijuegos educativos disponibles para [topic].
   void _showGamePicker(BuildContext context, StudyTopic topic) {
     showModalBottomSheet<void>(
       context: context,

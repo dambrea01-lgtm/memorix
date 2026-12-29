@@ -1,3 +1,6 @@
+/// Modelos de dominio y catálogo de 20 animaciones para la sección **Escuela**.
+library;
+
 import 'dart:convert';
 import 'package:flutter/material.dart';
 

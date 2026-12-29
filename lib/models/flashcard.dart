@@ -1,3 +1,6 @@
+/// Modelo de dominio para una tarjeta de estudio (flashcard) de **Memorix**.
+library;
+
 /// Modelo inmutable que representa una tarjeta de estudio (flashcard).
 ///
 /// Cada tarjeta consta de un identificador [id], un [concept] (anverso) y su
@@ -22,6 +25,7 @@ class Flashcard {
 
   /// Deserializa una tarjeta desde JSON, generando un ID alternativo si falta.
   factory Flashcard.fromJson(Map<String, dynamic> json, {int fallbackIndex = 0}) {
+    // Limpiamos espacios sobrantes y generamos un ID secuencial si el JSON no lo trae.
     final rawId = json['id'];
     final concept = (json['concept'] ?? '').toString().trim();
     final definition = (json['definition'] ?? '').toString().trim();
@@ -38,6 +42,7 @@ class Flashcard {
 
   /// Serializa la tarjeta preservando IDs numéricos cuando sea posible.
   Map<String, dynamic> toJson() {
+    // Mantenemos el ID como entero si es numérico para compatibilidad con JSON originales.
     final numericId = int.tryParse(id);
     return {
       'id': numericId ?? id,

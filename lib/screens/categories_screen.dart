@@ -1,3 +1,6 @@
+/// Pantalla de inicio con el catálogo de temáticas y creación de nuevas áreas.
+library;
+
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_icons.dart';
@@ -34,9 +37,12 @@ class CategoriesScreen extends StatefulWidget {
   State<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
+/// Estado interno de [CategoriesScreen] encargado del filtro y creación de temáticas.
 class _CategoriesScreenState extends State<CategoriesScreen> {
+  /// Texto actual escrito en la barra de búsqueda.
   String _searchQuery = '';
 
+  /// Muestra un diálogo modal para crear una temática personalizada con icono y color.
   Future<void> _showCreateCategoryDialog() async {
     final titleCtrl = TextEditingController();
     final descCtrl = TextEditingController();
@@ -179,6 +185,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     final store = widget.store;
+    // Filtramos por título/descripción de la temática o por cualquiera de sus temas.
     final query = _searchQuery.trim().toLowerCase();
     final filtered = store.categories.where((cat) {
       if (query.isEmpty) return true;
@@ -329,6 +336,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 }
 
+/// Cabecera destacada con versión de la app, nivel del usuario y accesos rápidos.
 class _HeroHeader extends StatelessWidget {
   const _HeroHeader({
     required this.store,
@@ -469,6 +477,7 @@ class _HeroHeader extends StatelessWidget {
   }
 }
 
+/// Tarjeta visual de una temática con contador de temas, tarjetas y barra de dominio.
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.category,
@@ -601,6 +610,7 @@ class _CategoryCard extends StatelessWidget {
   }
 }
 
+/// Insignia compacta con icono y etiqueta usada dentro de [_CategoryCard].
 class _MiniBadge extends StatelessWidget {
   const _MiniBadge({
     required this.icon,

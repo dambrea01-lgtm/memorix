@@ -1,3 +1,6 @@
+/// Aula interactiva con escenario **Flutter Flame** y sistema de diálogos RPG.
+library;
+
 import 'dart:async';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +41,7 @@ class ProfessorClassroomScreen extends StatefulWidget {
       _ProfessorClassroomScreenState();
 }
 
+/// Estado de [ProfessorClassroomScreen] que coordina el temporizador de texto y Flame.
 class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     with SingleTickerProviderStateMixin {
   late final ProfessorClassroomGame _game;
@@ -84,6 +88,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     super.dispose();
   }
 
+  /// Inicia el diálogo actual actualizando la animación en Flame y el efecto escritura.
   void _startCurrentDialogue() {
     _typingTimer?.cancel();
     final dlg = _currentDialogue;
@@ -125,6 +130,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     });
   }
 
+  /// Completa de golpe el texto del diálogo actual y detiene el movimiento de boca.
   void _completeTypingImmediately() {
     _typingTimer?.cancel();
     _game.setTalking(false);
@@ -134,6 +140,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     });
   }
 
+  /// Si el texto aún se escribe lo completa; si terminó, avanza al siguiente diálogo.
   void _advanceDialogue() {
     if (_isTyping) {
       _completeTypingImmediately();
@@ -150,6 +157,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     }
   }
 
+  /// Retrocede al diálogo inmediatamente anterior.
   void _previousDialogue() {
     if (_dialogueIndex <= 0) return;
     setState(() {
@@ -159,6 +167,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     _startCurrentDialogue();
   }
 
+  /// Reinicia la explicación desde el primer diálogo de la clase.
   void _restartLesson() {
     setState(() {
       _dialogueIndex = 0;
@@ -167,6 +176,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     _startCurrentDialogue();
   }
 
+  /// Finaliza la clase, celebra en Flame y otorga la recompensa de puntos una sola vez.
   void _finishLesson() {
     _typingTimer?.cancel();
     _game.updateState(
@@ -184,6 +194,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     }
   }
 
+  /// Resuelve el temario de tarjetas vinculado para ofrecer accesos directos al acabar.
   StudyTopic? _resolveLinkedTopic() {
     final cat = widget.store.categoryById(widget.lesson.categoryId);
     if (cat == null || cat.topics.isEmpty) return null;
@@ -391,6 +402,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     );
   }
 
+  /// Construye el cuadrante inferior moderno de diálogo con efecto máquina de escribir.
   Widget _buildDialogueBox({
     required String speaker,
     required ProfessorAnimation mood,
@@ -576,6 +588,7 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     );
   }
 
+  /// Construye el panel de cierre al completar la clase con accesos a repaso y juegos.
   Widget _buildCompletionBox(StudyTopic? linkedTopic) {
     final linkedCat = widget.store.categoryById(widget.lesson.categoryId);
 

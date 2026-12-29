@@ -1,3 +1,6 @@
+/// Pruebas unitarias y de integración de interfaz para **Memorix v0.2.0**.
+library;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

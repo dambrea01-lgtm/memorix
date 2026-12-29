@@ -1,3 +1,6 @@
+/// Minijuego educativo **Quiz Contrarreloj** de opción múltiple basado en JSON.
+library;
+
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -44,6 +47,7 @@ class QuizSpeedGameScreen extends StatefulWidget {
   State<QuizSpeedGameScreen> createState() => _QuizSpeedGameScreenState();
 }
 
+/// Estado interno de [QuizSpeedGameScreen] que gestiona temporizador, rachas y resumen.
 class _QuizSpeedGameScreenState extends State<QuizSpeedGameScreen> {
   static const int _secondsPerQuestion = 20;
   static const int _maxQuestionsPerMatch = 10;
@@ -265,6 +269,7 @@ class _QuizSpeedGameScreenState extends State<QuizSpeedGameScreen> {
     );
   }
 
+  /// Construye la vista activa de pregunta con temporizador y 4 opciones A-D.
   Widget _buildQuestionView(double timerRatio, Color timerColor) {
     final question = _questions[_currentIndex];
     final promptLabel = _askConcept ? '¿QUÉ DEFINICIÓN CORRESPONDE A...?' : '¿A QUÉ CONCEPTO PERTENECE...?';
@@ -525,6 +530,7 @@ class _QuizSpeedGameScreenState extends State<QuizSpeedGameScreen> {
     );
   }
 
+  /// Construye la pantalla final con puntuación, mejor racha y lista de fallos a repasar.
   Widget _buildSummaryView() {
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -632,6 +638,7 @@ class _QuizSpeedGameScreenState extends State<QuizSpeedGameScreen> {
   }
 }
 
+/// Píldora compacta de estadísticas mostrada en la cabecera del Quiz.
 class _QuizPill extends StatelessWidget {
   const _QuizPill({
     required this.label,

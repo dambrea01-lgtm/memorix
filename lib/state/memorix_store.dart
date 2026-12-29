@@ -1,3 +1,6 @@
+/// Gestor de estado reactivo global de **Memorix** (`ChangeNotifier`).
+library;
+
 import 'package:flutter/foundation.dart';
 
 import '../data/memorix_repository.dart';
@@ -31,25 +34,41 @@ class MemorixStore extends ChangeNotifier {
   String? _selectedCategoryId;
   String? _selectedTopicId;
 
+  /// Lista inmutable de todas las temáticas cargadas (precargadas + personalizadas).
   List<StudyCategory> get categories => List.unmodifiable(_categories);
+
+  /// Lista inmutable de todas las clases de la Escuela (precargadas + personalizadas).
   List<SchoolLesson> get schoolLessons => List.unmodifiable(_schoolLessons);
+
+  /// Perfil actual del estudiante con puntos, nivel y estadísticas.
   UserProfile get profile => _profile;
+
+  /// Indica si la app está cargando inicialmente los JSON locales.
   bool get isLoading => _isLoading;
+
+  /// Mensaje de error de arranque si falló la carga inicial, o `null`.
   String? get errorMessage => _errorMessage;
 
+  /// Suma total de temarios disponibles entre todas las temáticas.
   int get totalTopicsCount =>
       _categories.fold(0, (sum, cat) => sum + cat.topics.length);
 
+  /// Suma total de tarjetas de estudio entre todas las temáticas.
   int get totalCardsCount =>
       _categories.fold(0, (sum, cat) => sum + cat.totalCards);
 
+  /// Cantidad de temarios personalizados guardados por el usuario.
   int get customTopicsCount => _customTopics.length;
+
+  /// Cantidad de clases de Escuela creadas por el usuario.
   int get customSchoolLessonsCount => _customSchoolLessons.length;
 
+  /// Devuelve las clases de Escuela asociadas a una temática [categoryId].
   List<SchoolLesson> lessonsForCategory(String categoryId) {
     return _schoolLessons.where((l) => l.categoryId == categoryId).toList();
   }
 
+  /// Temática actualmente seleccionada (por defecto la primera disponible).
   StudyCategory? get selectedCategory {
     if (_categories.isEmpty) return null;
     if (_selectedCategoryId != null) {
@@ -60,6 +79,7 @@ class MemorixStore extends ChangeNotifier {
     return _categories.first;
   }
 
+  /// Temario actualmente seleccionado dentro de [selectedCategory].
   StudyTopic? get selectedTopic {
     final cat = selectedCategory;
     if (cat == null || cat.topics.isEmpty) return null;
@@ -71,6 +91,7 @@ class MemorixStore extends ChangeNotifier {
     return cat.topics.first;
   }
 
+  /// Busca una temática por su [id] o devuelve `null` si no existe.
   StudyCategory? categoryById(String id) {
     for (final c in _categories) {
       if (c.id == id) return c;
@@ -106,6 +127,7 @@ class MemorixStore extends ChangeNotifier {
     }
   }
 
+  /// Cambia la temática activa y selecciona automáticamente su primer temario.
   void selectCategory(String categoryId) {
     final cat = categoryById(categoryId);
     if (cat == null) return;
@@ -114,6 +136,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Fija explícitamente tanto la temática como el temario activos.
   void selectTopic(String categoryId, String topicId) {
     _selectedCategoryId = categoryId;
     _selectedTopicId = topicId;
@@ -175,6 +198,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Elimina un temario personalizado por su [topicId] y actualiza el estado.
   Future<void> deleteCustomTopic(String topicId) async {
     _customTopics = _customTopics.where((t) => t.id != topicId).toList();
     await _repository.saveCustomTopics(_customTopics);
@@ -204,6 +228,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Elimina una clase personalizada de la Escuela por su [lessonId].
   Future<void> deleteCustomSchoolLesson(String lessonId) async {
     _customSchoolLessons =
         _customSchoolLessons.where((l) => l.id != lessonId).toList();
@@ -212,6 +237,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Actualiza el nombre visible del usuario y lo guarda localmente.
   Future<void> updateUsername(String newName) async {
     final cleaned = newName.trim();
     if (cleaned.isEmpty) return;
@@ -220,6 +246,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Suma 1 tarjeta repasada y +1 punto de experiencia al voltear una flashcard.
   Future<void> recordFlashcardReviewed() async {
     _profile = _profile.copyWith(
       cardsReviewed: _profile.cardsReviewed + 1,
@@ -229,6 +256,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Marca una clase de Escuela como completada (+15 pts la primera vez, +5 pts al repetir).
   Future<void> recordSchoolLessonCompleted(String lessonId) async {
     final completedIds = List<String>.from(_profile.completedTopicIds);
     final isFirstTime = !completedIds.contains(lessonId);

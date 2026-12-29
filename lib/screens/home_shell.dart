@@ -1,3 +1,6 @@
+/// Shell de navegación multiplataforma de **Memorix** (móvil, web y escritorio).
+library;
+
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
@@ -26,12 +29,14 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
+/// Estado interno del shell de navegación y enrutamiento al Editor.
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   EditorDomain _editorDomain = EditorDomain.cards;
   StudyTopic? _topicToEdit;
   SchoolLesson? _lessonToEdit;
 
+  /// Abre la pestaña *Crear* en modo Tarjetas, opcionalmente precargando [topic].
   void _openCardsEditor(StudyTopic? topic) {
     setState(() {
       _editorDomain = EditorDomain.cards;
@@ -41,6 +46,7 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  /// Abre la pestaña *Crear* en modo Escuela, opcionalmente precargando [lesson].
   void _openSchoolEditor(SchoolLesson? lesson) {
     setState(() {
       _editorDomain = EditorDomain.school;
@@ -50,6 +56,7 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  /// Navega directamente a la pestaña de Zona de Juegos.
   void _goToGamesTab() {
     setState(() {
       _selectedIndex = 2;
@@ -58,6 +65,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Escuchamos los cambios de MemorixStore para refrescar toda la navegación.
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
@@ -123,6 +131,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ];
 
+        // Transición animada suave al cambiar entre las 5 secciones principales.
         final animatedBody = AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           switchInCurve: Curves.easeOutCubic,
@@ -130,6 +139,7 @@ class _HomeShellState extends State<HomeShell> {
           child: pages[_selectedIndex],
         );
 
+        // Usamos NavigationRail en escritorio/web (>= 860px) y NavigationBar en móvil.
         final isWide = MediaQuery.sizeOf(context).width >= 860;
 
         if (isWide) {

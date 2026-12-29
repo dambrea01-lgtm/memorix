@@ -1,3 +1,6 @@
+/// Minijuego educativo **Cartas Boca Abajo (Memoria)** con parejas Concepto-Definición.
+library;
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 
@@ -6,8 +9,10 @@ import '../../models/flashcard.dart';
 import '../../models/study_topic.dart';
 import '../../state/memorix_store.dart';
 
+/// Distingue si una carta oculta del tablero contiene un concepto o una definición.
 enum _MemoryTileKind { concept, definition }
 
+/// Carta individual colocada boca abajo en el tablero de memoria.
 class _MemoryTile {
   const _MemoryTile({
     required this.uid,
@@ -45,6 +50,7 @@ class MemoryFlipGameScreen extends StatefulWidget {
   State<MemoryFlipGameScreen> createState() => _MemoryFlipGameScreenState();
 }
 
+/// Estado de [MemoryFlipGameScreen] que gestiona el tablero, volteos y emparejamiento.
 class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
   int _pairsPerRound = 6;
   late List<Flashcard> _deckPool;
@@ -78,6 +84,7 @@ class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
     super.dispose();
   }
 
+  /// Reinicia la partida completa desde la ronda 1 barajando todo el mazo JSON.
   void _startNewGame() {
     _hideTimer?.cancel();
     setState(() {
@@ -92,6 +99,7 @@ class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
     _dealRound();
   }
 
+  /// Reparte un nuevo tablero de `_pairsPerRound` parejas (2 cartas por concepto).
   void _dealRound() {
     _hideTimer?.cancel();
     if (_deckPool.isEmpty) {
@@ -138,6 +146,7 @@ class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
     });
   }
 
+  /// Voltea una carta boca abajo y evalúa si forma pareja con la carta abierta previa.
   void _onTileTap(_MemoryTile tile) {
     if (_isLocked ||
         _matchedCardIds.contains(tile.cardId) ||
@@ -215,6 +224,7 @@ class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
     }
   }
 
+  /// Muestra en un diálogo ampliado el texto completo de una carta abierta al mantener pulsado.
   void _showTileFullDialog(_MemoryTile tile) {
     showDialog<void>(
       context: context,
@@ -616,6 +626,7 @@ class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
   }
 }
 
+/// Indicador numérico compacto del tablero (ronda, conectadas, movimientos y fallos).
 class _BadgeMetric extends StatelessWidget {
   const _BadgeMetric({
     required this.label,

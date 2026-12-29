@@ -1,3 +1,6 @@
+/// Modelos de dominio para un temario de estudio (`StudyTopic`) y sus metadatos.
+library;
+
 import 'dart:convert';
 import 'flashcard.dart';
 
@@ -109,7 +112,9 @@ class StudyTopic {
         'isCustom': isCustom,
       };
 
+  /// Reconstruye un [StudyTopic] previamente serializado en `SharedPreferences`.
   factory StudyTopic.fromStorageJson(Map<String, dynamic> json) {
+    // Parseamos defensivamente la lista de tarjetas ignorando entradas malformadas.
     final cardsRaw = (json['cards'] as List<dynamic>? ?? []);
     final cards = <Flashcard>[];
     for (var i = 0; i < cardsRaw.length; i++) {
@@ -132,6 +137,7 @@ class StudyTopic {
     );
   }
 
+  /// Devuelve una copia del temario con los campos indicados actualizados.
   StudyTopic copyWith({
     String? id,
     String? categoryId,

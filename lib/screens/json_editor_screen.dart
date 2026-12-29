@@ -1,3 +1,6 @@
+/// Estudio de creación visual por defecto (+ modo JSON) para Tarjetas y Escuela.
+library;
+
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +23,7 @@ enum EditorDomain {
   school,
 }
 
+/// Fila mutable de controladores de texto para editar una tarjeta visualmente.
 class _EditableCardRow {
   _EditableCardRow({String concept = '', String definition = ''})
       : conceptCtrl = TextEditingController(text: concept),
@@ -34,6 +38,7 @@ class _EditableCardRow {
   }
 }
 
+/// Fila mutable de controladores para editar un diálogo y su animación en Flame.
 class _EditableDialogueRow {
   _EditableDialogueRow({
     this.animation = ProfessorAnimation.explaining,
@@ -90,6 +95,7 @@ class JsonEditorScreen extends StatefulWidget {
   State<JsonEditorScreen> createState() => _JsonEditorScreenState();
 }
 
+/// Estado de [JsonEditorScreen] que coordina los modos visual y JSON en ambos dominios.
 class _JsonEditorScreenState extends State<JsonEditorScreen>
     with SingleTickerProviderStateMixin {
   /// Tab 0 = Creador Visual (DEFAULT!), Tab 1 = Modo JSON (Importar / Código)
@@ -199,6 +205,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== CARDS HELPERS ====================
 
+  /// Precarga un [StudyTopic] existente en ambos formularios (visual y código JSON).
   void _loadTopicIntoEditors(StudyTopic topic) {
     _editingTopicId = topic.isCustom ? topic.id : null;
     _selectedCategoryId = topic.categoryId;
@@ -225,6 +232,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
+  /// Limpia el constructor visual de tarjetas dejándolo listo con 2 filas vacías.
   void _resetVisualCardBuilder() {
     _editingTopicId = null;
     _visualTitleCtrl.clear();
@@ -240,6 +248,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       ..add(_EditableCardRow());
   }
 
+  /// Valida en vivo el texto del editor JSON de tarjetas contra el esquema Memorix.
   void _validateRawCardJson() {
     final catId = _selectedCategoryId ?? 'general';
     final result = MemorixRepository.parsePortableTopicJson(
@@ -253,6 +262,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     setState(() => _liveCardParseResult = result);
   }
 
+  /// Construye un [StudyTopic] a partir de las filas completadas en el creador visual.
   StudyTopic? _buildTopicFromVisual() {
     final catId = _selectedCategoryId;
     if (catId == null) return null;
@@ -299,6 +309,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
+  /// Valida y persiste el temario creado en el formulario visual sin escribir JSON.
   Future<void> _saveCardsFromVisual() async {
     final topic = _buildTopicFromVisual();
     if (topic == null) {
@@ -331,6 +342,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
+  /// Valida y persiste el temario pegado o importado en el editor de código JSON.
   Future<void> _saveCardsFromRawJson() async {
     if (_selectedCategoryId == null) return;
     _validateRawCardJson();
@@ -359,6 +371,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== SCHOOL HELPERS ====================
 
+  /// Precarga una [SchoolLesson] existente en el creador visual y en el editor JSON.
   void _loadLessonIntoEditors(SchoolLesson lesson) {
     _editingLessonId = lesson.isCustom ? lesson.id : null;
     _selectedCategoryId = lesson.categoryId;
@@ -390,6 +403,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     _validateRawSchoolJson();
   }
 
+  /// Restablece el creador visual de Escuela con 2 diálogos iniciales de ejemplo.
   void _resetVisualSchoolBuilder() {
     _editingLessonId = null;
     _schoolTitleCtrl.clear();
@@ -416,6 +430,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       );
   }
 
+  /// Valida en vivo el JSON de una clase de Escuela (`metadata` + `dialogues`).
   void _validateRawSchoolJson() {
     final catId = _selectedCategoryId ?? 'general';
     final result = MemorixRepository.parsePortableSchoolLessonJson(
@@ -429,6 +444,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     setState(() => _liveSchoolParseResult = result);
   }
 
+  /// Construye una [SchoolLesson] con las animaciones y textos del formulario visual.
   SchoolLesson? _buildLessonFromVisual() {
     final catId = _selectedCategoryId;
     if (catId == null) return null;
@@ -467,6 +483,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
+  /// Guarda la clase creada visualmente y opcionalmente abre el aula Flame al instante.
   Future<void> _saveSchoolFromVisual({bool openPreview = false}) async {
     final lesson = _buildLessonFromVisual();
     if (lesson == null) {
@@ -509,6 +526,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
+  /// Guarda la clase escolar importada o escrita en el modo JSON.
   Future<void> _saveSchoolFromRawJson() async {
     if (_selectedCategoryId == null) return;
     _validateRawSchoolJson();
@@ -537,6 +555,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== SHARED FILE & JSON PREVIEW ====================
 
+  /// Abre el selector nativo de archivos `.json` (compatible con web, escritorio y móvil).
   Future<void> _pickJsonFile({required bool forSchool}) async {
     try {
       final file = await FilePicker.pickFile(
@@ -583,6 +602,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
+  /// Da formato legible (sangría de 2 espacios) al contenido de un editor JSON.
   void _formatJsonController(
     TextEditingController ctrl,
     VoidCallback revalidate,
@@ -601,6 +621,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
+  /// Muestra el JSON generado en un modal oscuro con botón de copia y salto al editor de código.
   void _showGeneratedJsonModal(String title, String prettyJson, VoidCallback onOpenInCode) {
     showDialog<void>(
       context: context,
@@ -800,6 +821,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== TAB: VISUAL CARDS (DEFAULT) ====================
 
+  /// Pestaña 0 (por defecto): Creador visual de tarjetas sin necesidad de tocar JSON.
   Widget _buildVisualCardsTab() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
@@ -997,6 +1019,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== TAB: RAW CARDS JSON ====================
 
+  /// Pestaña 1: Importador de archivos `.json` y editor de código para tarjetas.
   Widget _buildRawCardsJsonTab() {
     final parse = _liveCardParseResult;
     return ListView(
@@ -1088,6 +1111,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== TAB: VISUAL SCHOOL BUILDER (DEFAULT) ====================
 
+  /// Pestaña 0 (por defecto): Creador visual de diálogos y animaciones del Prof. Memo.
   Widget _buildVisualSchoolTab() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
@@ -1376,6 +1400,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== TAB: RAW SCHOOL JSON ====================
 
+  /// Pestaña 1: Importador y editor directo de JSON para clases de la Escuela.
   Widget _buildRawSchoolJsonTab() {
     final parse = _liveSchoolParseResult;
     return ListView(
@@ -1485,6 +1510,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
   }
 }
 
+/// Banner visual de estado que informa en tiempo real si el JSON es válido o tiene errores.
 class _ValidationBanner extends StatelessWidget {
   const _ValidationBanner({
     required this.isValid,

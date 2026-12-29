@@ -1,3 +1,6 @@
+/// Modelo de dominio para una temática o asignatura que agrupa varios temarios.
+library;
+
 import 'study_topic.dart';
 
 /// Representa una **Temática** o asignatura (p. ej. Flutter, Java Avanzado)
@@ -53,10 +56,12 @@ class StudyCategory {
         'isCustom': isCustom,
       };
 
+  /// Reconstruye una [StudyCategory] a partir de JSON persistido localmente.
   factory StudyCategory.fromStorageJson(
     Map<String, dynamic> json, {
     List<StudyTopic> topics = const [],
   }) {
+    // Aplicamos valores por defecto seguros para icono y color ante datos incompletos.
     return StudyCategory(
       id: (json['id'] ?? '').toString(),
       title: (json['title'] ?? 'Sin nombre').toString(),
@@ -69,6 +74,7 @@ class StudyCategory {
     );
   }
 
+  /// Devuelve una copia inmutable de la temática con los campos actualizados.
   StudyCategory copyWith({
     String? id,
     String? title,

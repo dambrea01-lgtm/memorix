@@ -1,3 +1,6 @@
+/// Minijuego educativo **Verdadero o Falso Express** con sistema de 3 vidas.
+library;
+
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -48,6 +51,7 @@ class TrueFalseGameScreen extends StatefulWidget {
   State<TrueFalseGameScreen> createState() => _TrueFalseGameScreenState();
 }
 
+/// Estado de [TrueFalseGameScreen] que controla afirmaciones, vidas y feedback educativo.
 class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
   static const int _maxLives = 3;
   static const int _maxPrompts = 12;
@@ -192,6 +196,7 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
     );
   }
 
+  /// Construye la tarjeta principal de afirmación, los botones y el panel de corrección.
   Widget _buildGameBody() {
     final prompt = _prompts[_index];
     final progress = (_index + 1) / _prompts.length;
@@ -452,6 +457,7 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
     );
   }
 
+  /// Construye el resumen final al completar las afirmaciones o quedarse sin vidas.
   Widget _buildResultScreen() {
     final won = _lives > 0;
     return Padding(

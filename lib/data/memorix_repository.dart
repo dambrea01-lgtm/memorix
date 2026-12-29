@@ -1,3 +1,6 @@
+/// Capa de persistencia local, carga de assets JSON y validación de esquemas.
+library;
+
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,7 +57,8 @@ class MemorixRepository {
   static const String _customSchoolLessonsKey = 'memorix_custom_school_lessons_v1';
   static const String _userProfileKey = 'memorix_user_profile_v1';
 
-  /// Loads bundled catalog + bundled topic JSONs and merges user local data.
+  /// Carga las temáticas precargadas en `assets/data/catalog.json` y fusiona
+  /// encima las temáticas y temarios creados o editados por el usuario.
   Future<List<StudyCategory>> loadAllCategories() async {
     final bundledCategories = await _loadBundledCategories();
     final customCategories = await loadCustomCategories();
@@ -88,7 +92,7 @@ class MemorixRepository {
     return categoryMap.values.toList();
   }
 
-  /// Loads bundled school lessons and merges custom user-created school lessons.
+  /// Carga las clases precargadas de `school_lessons.json` y fusiona las del usuario.
   Future<List<SchoolLesson>> loadAllSchoolLessons() async {
     final bundled = await _loadBundledSchoolLessons();
     final custom = await loadCustomSchoolLessons();
@@ -103,6 +107,7 @@ class MemorixRepository {
     return lessonMap.values.toList();
   }
 
+  /// Lee y decodifica las lecciones escolares incluidas en el paquete de assets.
   Future<List<SchoolLesson>> _loadBundledSchoolLessons() async {
     try {
       final raw = await rootBundle.loadString(schoolLessonsAssetPath);
@@ -118,6 +123,7 @@ class MemorixRepository {
     }
   }
 
+  /// Lee el catálogo maestro y carga cada archivo JSON de tarjetas vinculado.
   Future<List<StudyCategory>> _loadBundledCategories() async {
     final catalogRaw = await rootBundle.loadString(catalogAssetPath);
     final catalogJson = jsonDecode(catalogRaw) as Map<String, dynamic>;
@@ -362,6 +368,7 @@ class MemorixRepository {
     );
   }
 
+  /// Convierte cualquier título en un identificador slug seguro en minúsculas.
   static String _slugify(String input) {
     final lower = input.toLowerCase().trim();
     final replaced = lower.replaceAll(RegExp(r'[^a-z0-9]+'), '-');
@@ -442,6 +449,7 @@ class MemorixRepository {
     return encoder.convert(sample);
   }
 
+  /// Recupera las temáticas personalizadas guardadas en `SharedPreferences`.
   Future<List<StudyCategory>> loadCustomCategories() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_customCategoriesKey);
@@ -457,12 +465,14 @@ class MemorixRepository {
     }
   }
 
+  /// Persiste la lista de temáticas personalizadas del usuario.
   Future<void> saveCustomCategories(List<StudyCategory> categories) async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(categories.map((c) => c.toStorageJson()).toList());
     await prefs.setString(_customCategoriesKey, encoded);
   }
 
+  /// Recupera los temarios JSON personalizados guardados localmente.
   Future<List<StudyTopic>> loadCustomTopics() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_customTopicsKey);
@@ -478,12 +488,14 @@ class MemorixRepository {
     }
   }
 
+  /// Persiste los temarios JSON personalizados del usuario.
   Future<void> saveCustomTopics(List<StudyTopic> topics) async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(topics.map((t) => t.toStorageJson()).toList());
     await prefs.setString(_customTopicsKey, encoded);
   }
 
+  /// Recupera las clases de Escuela personalizadas guardadas localmente.
   Future<List<SchoolLesson>> loadCustomSchoolLessons() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_customSchoolLessonsKey);
@@ -499,12 +511,14 @@ class MemorixRepository {
     }
   }
 
+  /// Persiste las clases de Escuela personalizadas del usuario.
   Future<void> saveCustomSchoolLessons(List<SchoolLesson> lessons) async {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(lessons.map((l) => l.toStorageJson()).toList());
     await prefs.setString(_customSchoolLessonsKey, encoded);
   }
 
+  /// Carga el perfil del estudiante o devuelve un perfil inicial nuevo.
   Future<UserProfile> loadUserProfile() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_userProfileKey);
@@ -517,6 +531,7 @@ class MemorixRepository {
     }
   }
 
+  /// Guarda el perfil actualizado del usuario en `SharedPreferences`.
   Future<void> saveUserProfile(UserProfile profile) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userProfileKey, jsonEncode(profile.toJson()));

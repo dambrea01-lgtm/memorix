@@ -1,3 +1,6 @@
+/// Catálogo principal de la sección **Escuela** con filtro por temática.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -30,9 +33,12 @@ class SchoolHubScreen extends StatefulWidget {
   State<SchoolHubScreen> createState() => _SchoolHubScreenState();
 }
 
+/// Estado de [SchoolHubScreen] que gestiona el filtro activo por temática.
 class _SchoolHubScreenState extends State<SchoolHubScreen> {
+  /// `'all'` muestra todas las clases o el `categoryId` de la temática elegida.
   String _selectedCategoryFilter = 'all';
 
+  /// Muestra un modal con el JSON portable de [lesson] y opción de copiarlo.
   void _showLessonJsonDialog(SchoolLesson lesson) {
     final pretty = lesson.toPrettyPortableJson();
     showDialog<void>(
@@ -390,6 +396,7 @@ class _SchoolHubScreenState extends State<SchoolHubScreen> {
   }
 }
 
+/// Tarjeta resumen de una clase de Escuela con insignias de animaciones y acciones.
 class _LessonCard extends StatelessWidget {
   const _LessonCard({
     required this.lesson,

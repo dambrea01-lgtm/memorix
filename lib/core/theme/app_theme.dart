@@ -1,3 +1,6 @@
+/// Sistema de diseño y configuración visual global (Material 3) de **Memorix**.
+library;
+
 import 'package:flutter/material.dart';
 
 /// Definición centralizada de colores y tema Material 3 para **Memorix**.
@@ -31,6 +34,7 @@ class AppTheme {
 
   /// Construye y devuelve el [ThemeData] claro basado en Material 3.
   static ThemeData light() {
+    // Esquema de colores generado desde la semilla índigo con verde menta secundario.
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primary,
       brightness: Brightness.light,
@@ -39,6 +43,7 @@ class AppTheme {
       surface: surface,
     );
 
+    // Configuramos tarjetas sin elevación agresiva, bordes suaves y botones redondeados.
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
