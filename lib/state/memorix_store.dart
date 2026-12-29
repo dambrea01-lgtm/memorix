@@ -170,18 +170,17 @@ class MemorixStore extends ChangeNotifier {
     }
   }
 
-  /// Crea un nuevo perfil local cifrando [password] con [masterKey], inicia desde 0
-  /// con el temario Tutorial de bienvenida y abre sesión automáticamente.
+  /// Crea un nuevo perfil local cifrando [password] en el JSON local, inicia
+  /// desde 0 con el temario Tutorial de bienvenida y abre sesión automáticamente.
   Future<AuthActionResult> registerAccount({
     required String username,
     required String password,
-    required String masterKey,
   }) async {
     final cleanName = username.trim();
     if (cleanName.isEmpty) {
       return const AuthActionResult(
         success: false,
-        error: 'Introduce un nombre para tu perfil.',
+        error: 'Introduce un nick para tu usuario.',
       );
     }
     if (password.trim().length < 4) {
@@ -190,27 +189,18 @@ class MemorixStore extends ChangeNotifier {
         error: 'La contraseña debe tener al menos 4 caracteres.',
       );
     }
-    if (masterKey.trim().length < 4) {
-      return const AuthActionResult(
-        success: false,
-        error: 'La clave maestra debe tener al menos 4 caracteres.',
-      );
-    }
     final duplicate = _accounts.any(
       (a) => a.username.toLowerCase() == cleanName.toLowerCase(),
     );
     if (duplicate) {
       return const AuthActionResult(
         success: false,
-        error: 'Ya existe un perfil con ese nombre. Elige otro o inicia sesión.',
+        error: 'Ya existe un usuario con ese nick. Elige otro.',
       );
     }
 
-    // Ciframos la contraseña usando la clave maestra antes de guardar en el JSON local.
-    final encrypted = LocalCryptoService.encryptWithMasterKey(
-      plainSecret: password,
-      masterKey: masterKey,
-    );
+    // Ciframos la contraseña automáticamente antes de guardarla en el JSON local.
+    final encrypted = LocalCryptoService.encryptPassword(password);
 
     final newAccount = UserAccount(
       id: 'usr_${DateTime.now().millisecondsSinceEpoch}',
@@ -233,11 +223,10 @@ class MemorixStore extends ChangeNotifier {
     return const AuthActionResult(success: true);
   }
 
-  /// Descifra la contraseña almacenada en JSON con [masterKey] y valida el acceso.
+  /// Descifra y verifica [password] contra el JSON local y abre la sesión del usuario.
   Future<AuthActionResult> loginAccount({
     required String accountId,
     required String password,
-    required String masterKey,
   }) async {
     UserAccount? target;
     for (final acc in _accounts) {
@@ -249,20 +238,18 @@ class MemorixStore extends ChangeNotifier {
     if (target == null) {
       return const AuthActionResult(
         success: false,
-        error: 'Perfil no encontrado.',
+        error: 'Usuario no encontrado.',
       );
     }
 
-    final ok = LocalCryptoService.verifyCredentials(
+    final ok = LocalCryptoService.verifyPassword(
       payload: target.encryptedPassword,
       candidatePassword: password,
-      candidateMasterKey: masterKey,
     );
     if (!ok) {
       return const AuthActionResult(
         success: false,
-        error:
-            'Contraseña o clave maestra incorrectas. No se pudo descifrar tu acceso.',
+        error: 'Contraseña incorrecta. Inténtalo de nuevo.',
       );
     }
 
@@ -284,39 +271,35 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Comprueba contraseña + clave maestra de una cuenta [accountId] antes de borrarla.
-  bool verifyAccountCredentials({
+  /// Comprueba la contraseña de una cuenta [accountId] antes de permitir su borrado.
+  bool verifyAccountPassword({
     required String accountId,
     required String password,
-    required String masterKey,
   }) {
     for (final acc in _accounts) {
       if (acc.id == accountId) {
-        return LocalCryptoService.verifyCredentials(
+        return LocalCryptoService.verifyPassword(
           payload: acc.encryptedPassword,
           candidatePassword: password,
-          candidateMasterKey: masterKey,
         );
       }
     }
     return false;
   }
 
-  /// Elimina permanentemente un perfil y TODOS sus datos tras verificar sus credenciales.
+  /// Elimina permanentemente un perfil y TODOS sus datos tras verificar su contraseña.
   Future<AuthActionResult> deleteAccount({
     required String accountId,
     required String password,
-    required String masterKey,
   }) async {
-    final valid = verifyAccountCredentials(
+    final valid = verifyAccountPassword(
       accountId: accountId,
       password: password,
-      masterKey: masterKey,
     );
     if (!valid) {
       return const AuthActionResult(
         success: false,
-        error: 'Contraseña o clave maestra incorrectas. Eliminación cancelada.',
+        error: 'Contraseña incorrecta. Eliminación cancelada.',
       );
     }
 

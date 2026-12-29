@@ -1,4 +1,4 @@
-/// Modelo de cuenta de usuario local con contraseña cifrada por clave maestra.
+/// Modelo de cuenta de usuario local con contraseña cifrada en JSON.
 library;
 
 import 'dart:convert';
@@ -6,8 +6,8 @@ import '../core/security/local_crypto_service.dart';
 
 /// Cuenta local almacenada en el archivo JSON de usuarios de **Memorix**.
 ///
-/// La contraseña nunca se guarda en texto plano: se almacena dentro de
-/// [encryptedPassword], cifrada con la clave maestra elegida al crear el perfil.
+/// La contraseña nunca se guarda en texto plano: se almacena cifrada dentro
+/// de [encryptedPassword] usando salt e IV aleatorios por cuenta.
 class UserAccount {
   /// Crea una instancia inmutable de [UserAccount].
   const UserAccount({

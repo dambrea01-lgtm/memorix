@@ -114,7 +114,7 @@ class MemorixRepository {
     const encoder = JsonEncoder.withIndent('  ');
     return encoder.convert({
       'version': '0.2.0',
-      'encryption': 'MEMORIX-SHA256-CTR-HMAC-V1',
+      'encryption': 'MEMORIX-SHA256-CTR-HMAC-V2',
       'accounts': accounts.map((a) => a.toJson()).toList(),
     });
   }
@@ -187,9 +187,9 @@ class MemorixRepository {
         ),
         Flashcard(
           id: '6',
-          concept: 'Seguridad con Clave Maestra',
+          concept: 'Cuentas cifradas en local',
           definition:
-              'Tu contraseña se guarda cifrada localmente con tu clave maestra. Nadie puede leerla en texto plano y te protege al iniciar sesión o borrar la cuenta.',
+              'Tu contraseña se guarda cifrada automáticamente en el JSON local para que nadie pueda leerla y proteger tu sesión y el borrado de cuenta.',
         ),
       ],
     );

@@ -5,10 +5,11 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
 ## [0.2.0] - 2026-12-29
 
 ### Añadido
-- **Inicio de sesión y cuentas locales cifradas con clave maestra**:
-  - Pantalla de acceso (`AuthScreen`) para crear nuevos perfiles con nombre, contraseña y clave maestra (cifrada en JSON local mediante `LocalCryptoService` con derivación SHA-256 + CTR + HMAC-SHA256).
-  - Cada perfil nuevo comienza limpio **desde 0** con el temario **Tutorial de Bienvenida** (6 tarjetas) y su clase animada del Prof. Memo (con opción en Perfil para importar el paquete de ejemplo de 5 temáticas / 19 temarios / 19 clases).
-  - Eliminación de cuenta protegida en 2 pasos: validación con contraseña + clave maestra y segunda confirmación Sí/No advirtiendo de la pérdida total de datos.
+- **Inicio de sesión y cuentas locales cifradas**:
+  - Pantalla principal de perfiles (`AuthScreen`) que lista todos los usuarios existentes (al pinchar uno pide su contraseña para entrar), botón **Crear usuario** (solo nick + contraseña) y **Eliminar usuario** cuando exista alguno.
+  - Cifrado automático local de contraseñas en JSON (`LocalCryptoService` con salt/IV por cuenta + SHA-256-CTR + HMAC-SHA256) para que nadie pueda leerlas en texto plano.
+  - Cada usuario nuevo comienza limpio **desde 0** con el temario **Tutorial de Bienvenida** (6 tarjetas) y su clase animada del Prof. Memo (con opción en Perfil para importar el paquete de ejemplo de 5 temáticas / 19 temarios / 19 clases).
+  - Eliminación de usuario protegida en 2 pasos: validación con su contraseña y segunda confirmación Sí/No advirtiendo de la pérdida total de datos.
 - **Gestión completa de tarjetas, temarios y clases**:
   - Nueva pantalla **Gestionar tarjetas** (`TopicCardsManagerScreen`) para revisar, buscar, añadir, editar y eliminar tarjetas individuales.
   - Eliminación de temarios, temáticas y clases de Escuela con **doble confirmación** (`showDoubleConfirmDeleteDialog`).

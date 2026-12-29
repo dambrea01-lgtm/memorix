@@ -71,14 +71,13 @@ class ProfileScreen extends StatelessWidget {
   }
 
   /// Flujo de borrado de la cuenta activa:
-  /// 1) Solicita contraseña + clave maestra.
+  /// 1) Solicita la contraseña del usuario.
   /// 2) Segunda confirmación Sí/No advirtiendo de la pérdida total de datos.
   Future<void> _deleteCurrentAccount(BuildContext context) async {
     final account = store.activeAccount;
     if (account == null) return;
 
     final passCtrl = TextEditingController();
-    final keyCtrl = TextEditingController();
     String? error;
 
     final verified = await showDialog<bool>(
@@ -92,25 +91,17 @@ class ProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Paso 1 de 2: Introduce tu contraseña y clave maestra para confirmar tu identidad.',
+                  'Paso 1 de 2: Introduce tu contraseña para confirmar tu identidad.',
                   style: TextStyle(fontSize: 13.5, color: AppTheme.textMuted),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: passCtrl,
+                  autofocus: true,
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'Contraseña',
                     prefixIcon: Icon(Icons.lock_outline_rounded),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: keyCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Clave maestra',
-                    prefixIcon: Icon(Icons.vpn_key_outlined),
                   ),
                 ),
                 if (error != null) ...[
@@ -135,14 +126,13 @@ class ProfileScreen extends StatelessWidget {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
               onPressed: () {
-                final ok = store.verifyAccountCredentials(
+                final ok = store.verifyAccountPassword(
                   accountId: account.id,
                   password: passCtrl.text,
-                  masterKey: keyCtrl.text,
                 );
                 if (!ok) {
                   setDlgState(() {
-                    error = 'Contraseña o clave maestra incorrectas.';
+                    error = 'Contraseña incorrecta.';
                   });
                   return;
                 }
@@ -157,7 +147,6 @@ class ProfileScreen extends StatelessWidget {
 
     if (verified != true || !context.mounted) {
       passCtrl.dispose();
-      keyCtrl.dispose();
       return;
     }
 
@@ -192,12 +181,10 @@ class ProfileScreen extends StatelessWidget {
       await store.deleteAccount(
         accountId: account.id,
         password: passCtrl.text,
-        masterKey: keyCtrl.text,
       );
     }
 
     passCtrl.dispose();
-    keyCtrl.dispose();
   }
 
   /// Abre un diálogo para modificar y persistir el nombre visible del estudiante.
@@ -247,7 +234,7 @@ class ProfileScreen extends StatelessWidget {
               MemiCompanionBar(
                 mood: MemiMood.proud,
                 message:
-                    '¡Nivel ${profile.level} (${profile.rankTitle})! Tu cuenta está cifrada localmente con clave maestra.',
+                    '¡Nivel ${profile.level} (${profile.rankTitle})! Tu perfil y tu contraseña cifrada están guardados de forma segura en local.',
               ),
               const SizedBox(height: 14),
               // User profile banner
@@ -421,7 +408,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Tu contraseña se guarda cifrada con tu clave maestra en el almacenamiento JSON local.',
+                        'Tu contraseña se guarda cifrada automáticamente en el archivo JSON local para que nadie pueda leerla.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppTheme.textMuted,

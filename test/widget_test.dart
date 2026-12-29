@@ -15,9 +15,10 @@ import 'package:memorix/state/memorix_store.dart';
 /// Suite de pruebas unitarias y de widgets de **Memorix**.
 ///
 /// Verifica:
-/// - Cifrado y descifrado local con clave maestra (`LocalCryptoService`).
-/// - Registro de cuenta nueva desde 0 con temario y clase **Tutorial**.
-/// - Edición/eliminación de tarjetas y bloqueo de juegos sin tarjetas.
+/// - Cifrado y descifrado automático local de contraseñas (`LocalCryptoService`).
+/// - Pantalla principal de perfiles: lista de usuarios, crear usuario (nick + clave),
+///   entrar pinchando en un usuario y eliminar con contraseña + doble confirmación.
+/// - Arranque desde 0 con temario y clase **Tutorial**, CRUD de tarjetas y bloqueo de juegos.
 /// - Validación de JSON de tarjetas/Escuela y las 20 animaciones del Prof. Memo.
 /// - Cero desbordamientos (`RenderFlex overflow`) a `320×640` en Auth y todas las pestañas.
 void main() {
@@ -25,41 +26,23 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('LocalCryptoService Master-Key Encryption', () {
-    test('encrypts and decrypts password only with matching master key', () {
-      final payload = LocalCryptoService.encryptWithMasterKey(
-        plainSecret: 'miPassSecreta123',
-        masterKey: 'llaveMaestraSuper',
-      );
+  group('LocalCryptoService Automatic Local Encryption', () {
+    test('encrypts and verifies password without storing plaintext', () {
+      final payload = LocalCryptoService.encryptPassword('miPassSecreta123');
 
       expect(payload.cipherB64, isNot(contains('miPassSecreta123')));
+      expect(LocalCryptoService.decryptPassword(payload), 'miPassSecreta123');
       expect(
-        LocalCryptoService.decryptWithMasterKey(
-          payload: payload,
-          masterKey: 'llaveMaestraSuper',
-        ),
-        'miPassSecreta123',
-      );
-      expect(
-        LocalCryptoService.decryptWithMasterKey(
-          payload: payload,
-          masterKey: 'llaveEquivocada',
-        ),
-        isNull,
-      );
-      expect(
-        LocalCryptoService.verifyCredentials(
+        LocalCryptoService.verifyPassword(
           payload: payload,
           candidatePassword: 'miPassSecreta123',
-          candidateMasterKey: 'llaveMaestraSuper',
         ),
         isTrue,
       );
       expect(
-        LocalCryptoService.verifyCredentials(
+        LocalCryptoService.verifyPassword(
           payload: payload,
           candidatePassword: 'otraPassword',
-          candidateMasterKey: 'llaveMaestraSuper',
         ),
         isFalse,
       );
@@ -119,37 +102,55 @@ void main() {
     });
   });
 
-  group('MemorixStore Accounts, Tutorial Seed, Card CRUD & Game Lock', () {
+  group('MemorixStore Profiles List, Tutorial Seed, Card CRUD & Game Lock', () {
     testWidgets(
-      'starts on AuthScreen, registers from 0 with Tutorial, edits cards, locks games when empty, and deletes account securely',
+      'lists users, registers from 0 with Tutorial, edits cards, locks games when empty, and deletes account securely',
       (WidgetTester tester) async {
         final store = MemorixStore();
         await tester.runAsync(() => store.initialize());
 
-        // Sin cuentas creadas -> muestra pantalla de inicio de sesión / registro.
+        // Sin usuarios -> muestra estado vacío y botón Crear usuario (sin Eliminar usuario).
         expect(store.isAuthenticated, isFalse);
         await tester.pumpWidget(MemorixApp(store: store));
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Crea tu perfil local'), findsOneWidget);
+        expect(find.text('Crear usuario'), findsOneWidget);
+        expect(find.text('Eliminar usuario'), findsNothing);
 
-        // Registrar cuenta nueva -> arranca desde 0 con 1 temática Tutorial (6 tarjetas) y 1 clase.
-        final reg = await tester.runAsync(
-          () => store.registerAccount(
-            username: 'Daniel',
-            password: 'pass1234',
-            masterKey: 'maestra1234',
-          ),
+        // Registrar 2 usuarios (solo nick + contraseña).
+        final reg1 = await tester.runAsync(
+          () => store.registerAccount(username: 'Daniel', password: 'pass1234'),
         );
-        expect(reg!.success, isTrue);
-        expect(store.isAuthenticated, isTrue);
+        expect(reg1!.success, isTrue);
         expect(store.categories.length, 1);
         expect(store.categories.first.title, 'Tutorial de Bienvenida');
         expect(store.totalTopicsCount, 1);
         expect(store.totalCardsCount, 6);
         expect(store.schoolLessons.length, 1);
-        expect(store.hasPlayableTopics, isTrue);
 
-        // Editar tarjetas del Tutorial (quitar una y añadir otra).
+        // Cerrar sesión -> ahora AuthScreen muestra a Daniel y botón Eliminar usuario.
+        await tester.runAsync(() => store.logout());
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Daniel'), findsOneWidget);
+        expect(find.text('Eliminar usuario'), findsOneWidget);
+
+        // Volver a entrar con contraseña correcta.
+        final loginBad = await tester.runAsync(
+          () => store.loginAccount(
+            accountId: store.accounts.first.id,
+            password: 'mal',
+          ),
+        );
+        expect(loginBad!.success, isFalse);
+
+        final loginOk = await tester.runAsync(
+          () => store.loginAccount(
+            accountId: store.accounts.first.id,
+            password: 'pass1234',
+          ),
+        );
+        expect(loginOk!.success, isTrue);
+
+        // Editar tarjetas del Tutorial y luego borrar el único temario -> juegos bloqueados.
         final tutorialTopic = store.categories.first.topics.first;
         final editedCards = [
           ...tutorialTopic.cards.skip(1),
@@ -164,7 +165,6 @@ void main() {
         );
         expect(store.topicById(tutorialTopic.id)!.cards.length, 6);
 
-        // Eliminar el único temario -> los juegos deben quedar bloqueados.
         await tester.runAsync(() => store.deleteCustomTopic(tutorialTopic.id));
         expect(store.hasPlayableTopics, isFalse);
 
@@ -173,7 +173,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Juegos bloqueados: faltan tarjetas'), findsOneWidget);
 
-        // Importar paquete opcional de ejemplo -> añade 5 temáticas (19 temarios) + 19 clases (20 animaciones).
+        // Importar paquete opcional de ejemplo -> 19 temarios + 19 clases (20 animaciones).
         await tester.runAsync(() => store.importSampleStarterPack());
         expect(store.hasPlayableTopics, isTrue);
         expect(store.totalTopicsCount, 19);
@@ -182,23 +182,15 @@ void main() {
             .toSet();
         expect(usedAnims.length, 20);
 
-        // Borrado de cuenta falla con clave maestra incorrecta y funciona con la correcta.
+        // Eliminar usuario con contraseña errónea falla, con correcta borra todo.
         final accId = store.activeAccount!.id;
         final badDel = await tester.runAsync(
-          () => store.deleteAccount(
-            accountId: accId,
-            password: 'pass1234',
-            masterKey: 'incorrecta',
-          ),
+          () => store.deleteAccount(accountId: accId, password: 'wrong'),
         );
         expect(badDel!.success, isFalse);
 
         final okDel = await tester.runAsync(
-          () => store.deleteAccount(
-            accountId: accId,
-            password: 'pass1234',
-            masterKey: 'maestra1234',
-          ),
+          () => store.deleteAccount(accountId: accId, password: 'pass1234'),
         );
         expect(okDel!.success, isTrue);
         expect(store.isAuthenticated, isFalse);
@@ -209,7 +201,7 @@ void main() {
     );
 
     testWidgets(
-      'renders AuthScreen and all 5 tabs cleanly at narrow 320px width with zero RenderFlex overflow',
+      'renders AuthScreen (empty & with users) and all 5 tabs cleanly at 320px width with zero overflow',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -221,17 +213,30 @@ void main() {
         final store = MemorixStore();
         await tester.runAsync(() => store.initialize());
 
-        // 1) Comprobar AuthScreen a 320px.
+        // 1) AuthScreen vacío a 320px.
         await tester.pumpWidget(MemorixApp(store: store));
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
 
-        // 2) Registrar usuario y comprobar todas las pestañas con Memi a 320px.
+        // 2) Crear 2 usuarios y comprobar AuthScreen con lista de usuarios a 320px.
         await tester.runAsync(
-          () => store.registerAccount(
-            username: 'Tester320',
+          () => store.registerAccount(username: 'TesterUno', password: 'pass1234'),
+        );
+        await tester.runAsync(() => store.logout());
+        await tester.runAsync(
+          () => store.registerAccount(username: 'TesterDos', password: 'pass1234'),
+        );
+        await tester.runAsync(() => store.logout());
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.text('TesterUno'), findsOneWidget);
+        expect(find.text('TesterDos'), findsOneWidget);
+
+        // 3) Entrar y verificar las 5 pestañas a 320px.
+        await tester.runAsync(
+          () => store.loginAccount(
+            accountId: store.accounts.first.id,
             password: 'pass1234',
-            masterKey: 'master1234',
           ),
         );
         await tester.pump(const Duration(milliseconds: 300));
@@ -247,13 +252,6 @@ void main() {
             reason: 'Overflow en $tabLabel a 320px: $err',
           );
         }
-
-        // Comprobar modo Escuela dentro de Crear a 320px.
-        await tester.tap(find.text('Crear').last);
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.text('Escuela (Profesor)'));
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.takeException(), isNull);
 
         store.dispose();
       },

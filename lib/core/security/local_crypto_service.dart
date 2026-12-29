@@ -1,9 +1,9 @@
-/// Servicio criptográfico local basado en clave maestra para cuentas de **Memorix**.
+/// Servicio criptográfico local para proteger las contraseñas de **Memorix**.
 ///
-/// Cifra contraseñas en el almacenamiento JSON local usando derivación de clave
-/// iterativa (SHA-256 con salt aleatorio), cifrado en flujo por bloques SHA-256-CTR
-/// e integridad verificada con HMAC-SHA256. Permite descifrar posteriormente la
-/// contraseña únicamente si el usuario aporta la misma clave maestra.
+/// Cifra automáticamente cada contraseña antes de escribirla en el JSON local
+/// usando una clave interna de cifrado + salt aleatorio por cuenta + IV aleatorio
+/// + cifrado en flujo SHA-256-CTR + verificación de integridad HMAC-SHA256,
+/// de forma que ninguna contraseña se guarda en texto plano.
 library;
 
 import 'dart:convert';
@@ -11,7 +11,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 
-/// Carga útil cifrada serializable a JSON que se persiste en disco/navegador.
+/// Carga útil cifrada serializable a JSON que se persiste en el almacén local.
 class EncryptedSecretPayload {
   /// Crea un paquete cifrado inmutable con su salt, vector inicial, texto cifrado y MAC.
   const EncryptedSecretPayload({
@@ -26,7 +26,7 @@ class EncryptedSecretPayload {
   /// Identificador del esquema criptográfico usado.
   final String algorithm;
 
-  /// Número de iteraciones de derivación de clave aplicadas sobre la clave maestra.
+  /// Número de iteraciones de derivación de clave aplicadas.
   final int iterations;
 
   /// Salt aleatorio de 16 bytes codificado en Base64.
@@ -38,7 +38,7 @@ class EncryptedSecretPayload {
   /// Bytes de la contraseña cifrada en Base64.
   final String cipherB64;
 
-  /// Etiqueta de autenticación HMAC-SHA256 para detectar claves maestras incorrectas.
+  /// Etiqueta de autenticación HMAC-SHA256 para verificar integridad.
   final String macB64;
 
   /// Serializa la carga útil cifrada a mapa JSON.
@@ -54,7 +54,7 @@ class EncryptedSecretPayload {
   /// Reconstruye una carga útil cifrada desde JSON.
   factory EncryptedSecretPayload.fromJson(Map<String, dynamic> json) {
     return EncryptedSecretPayload(
-      algorithm: (json['algorithm'] ?? 'SHA256-CTR-HMAC').toString(),
+      algorithm: (json['algorithm'] ?? 'MEMORIX-SHA256-CTR-HMAC-V2').toString(),
       iterations: (json['iterations'] as num?)?.toInt() ?? 4096,
       saltB64: (json['salt'] ?? '').toString(),
       ivB64: (json['iv'] ?? '').toString(),
@@ -64,28 +64,27 @@ class EncryptedSecretPayload {
   }
 }
 
-/// Motor de cifrado y descifrado simétrico local usando la clave maestra del usuario.
+/// Motor de cifrado y descifrado local para el archivo JSON de usuarios.
 class LocalCryptoService {
-  static const String _algorithmId = 'MEMORIX-SHA256-CTR-HMAC-V1';
+  static const String _algorithmId = 'MEMORIX-SHA256-CTR-HMAC-V2';
   static const int _defaultIterations = 4096;
 
-  /// Cifra [plainSecret] usando [masterKey] y genera salt/IV aleatorios nuevos.
-  static EncryptedSecretPayload encryptWithMasterKey({
-    required String plainSecret,
-    required String masterKey,
-  }) {
+  /// Semilla interna de cifrado local combinada con el salt único de cada cuenta.
+  static const String _internalAppSecret =
+      'Memorix::LocalVault::v0.2::2026::SecureStorageKey';
+
+  /// Cifra [plainPassword] generando salt e IV aleatorios únicos por usuario.
+  static EncryptedSecretPayload encryptPassword(String plainPassword) {
     final rng = Random.secure();
     final salt = _randomBytes(rng, 16);
     final iv = _randomBytes(rng, 16);
 
-    // Derivamos dos subclaves independientes (cifrado + autenticación HMAC).
-    final encKey = _deriveKey(masterKey, salt, _defaultIterations, 'enc');
-    final macKey = _deriveKey(masterKey, salt, _defaultIterations, 'mac');
+    final encKey = _deriveKey(_internalAppSecret, salt, _defaultIterations, 'enc');
+    final macKey = _deriveKey(_internalAppSecret, salt, _defaultIterations, 'mac');
 
-    final plainBytes = utf8.encode(plainSecret);
+    final plainBytes = utf8.encode(plainPassword);
     final cipherBytes = _xorKeystream(plainBytes, encKey, iv);
 
-    // Calculamos HMAC-SHA256 sobre salt + iv + cipherBytes (Encrypt-then-MAC).
     final macInput = <int>[...salt, ...iv, ...cipherBytes];
     final macBytes = Hmac(sha256, macKey).convert(macInput).bytes;
 
@@ -99,25 +98,17 @@ class LocalCryptoService {
     );
   }
 
-  /// Descifra [payload] utilizando [masterKey].
-  ///
-  /// Devuelve la contraseña original en texto plano si la clave maestra es válida
-  /// y la etiqueta HMAC coincide; devuelve `null` si la clave maestra es incorrecta
-  /// o los datos fueron alterados.
-  static String? decryptWithMasterKey({
-    required EncryptedSecretPayload payload,
-    required String masterKey,
-  }) {
+  /// Descifra [payload] verificando previamente su integridad con HMAC-SHA256.
+  static String? decryptPassword(EncryptedSecretPayload payload) {
     try {
       final salt = base64Decode(payload.saltB64);
       final iv = base64Decode(payload.ivB64);
       final cipherBytes = base64Decode(payload.cipherB64);
       final expectedMac = base64Decode(payload.macB64);
 
-      final encKey = _deriveKey(masterKey, salt, payload.iterations, 'enc');
-      final macKey = _deriveKey(masterKey, salt, payload.iterations, 'mac');
+      final encKey = _deriveKey(_internalAppSecret, salt, payload.iterations, 'enc');
+      final macKey = _deriveKey(_internalAppSecret, salt, payload.iterations, 'mac');
 
-      // Verificación en tiempo constante de la etiqueta HMAC antes de descifrar.
       final macInput = <int>[...salt, ...iv, ...cipherBytes];
       final actualMac = Hmac(sha256, macKey).convert(macInput).bytes;
       if (!_constantTimeEquals(actualMac, expectedMac)) {
@@ -131,16 +122,12 @@ class LocalCryptoService {
     }
   }
 
-  /// Comprueba si [candidatePassword] y [candidateMasterKey] coinciden con [payload].
-  static bool verifyCredentials({
+  /// Verifica si [candidatePassword] coincide con la contraseña cifrada en [payload].
+  static bool verifyPassword({
     required EncryptedSecretPayload payload,
     required String candidatePassword,
-    required String candidateMasterKey,
   }) {
-    final decrypted = decryptWithMasterKey(
-      payload: payload,
-      masterKey: candidateMasterKey,
-    );
+    final decrypted = decryptPassword(payload);
     if (decrypted == null) return false;
     return _constantTimeEquals(
       utf8.encode(decrypted),
@@ -157,14 +144,14 @@ class LocalCryptoService {
     return bytes;
   }
 
-  /// Derivación iterativa de clave mediante HMAC-SHA256 con dominio separado.
+  /// Derivación iterativa de subclave mediante HMAC-SHA256 con dominio separado.
   static List<int> _deriveKey(
-    String masterKey,
+    String secret,
     List<int> salt,
     int iterations,
     String domain,
   ) {
-    final hmac = Hmac(sha256, utf8.encode('$domain:$masterKey'));
+    final hmac = Hmac(sha256, utf8.encode('$domain:$secret'));
     var block = hmac.convert(<int>[...salt, ...utf8.encode(domain)]).bytes;
     for (var i = 1; i < iterations; i++) {
       block = hmac.convert(block).bytes;
@@ -183,7 +170,8 @@ class LocalCryptoService {
     var counter = 0;
     while (offset < input.length) {
       final counterBytes = utf8.encode(':$counter');
-      final streamBlock = Hmac(sha256, key).convert(<int>[...iv, ...counterBytes]).bytes;
+      final streamBlock =
+          Hmac(sha256, key).convert(<int>[...iv, ...counterBytes]).bytes;
       for (var i = 0; i < streamBlock.length && offset < input.length; i++) {
         output[offset] = input[offset] ^ streamBlock[i];
         offset++;
@@ -193,7 +181,7 @@ class LocalCryptoService {
     return output;
   }
 
-  /// Comparación de arreglos de bytes en tiempo constante para evitar filtraciones.
+  /// Comparación en tiempo constante para evitar filtraciones por temporización.
   static bool _constantTimeEquals(List<int> a, List<int> b) {
     if (a.length != b.length) return false;
     var diff = 0;

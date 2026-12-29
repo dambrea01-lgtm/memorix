@@ -1,4 +1,4 @@
-/// Pantalla de inicio de sesión, creación de perfiles y borrado seguro con clave maestra.
+/// Pantalla principal de selección, creación y eliminación de usuarios locales.
 library;
 
 import 'package:flutter/material.dart';
@@ -9,131 +9,342 @@ import '../state/memorix_store.dart';
 import '../widgets/memi_mascot.dart';
 import '../widgets/memorix_logo.dart';
 
-/// Pantalla de acceso local de **Memorix**.
+/// Pantalla principal de perfiles de **Memorix**.
 ///
-/// Permite:
-/// - **Crear un nuevo perfil** indicando nombre, contraseña y clave maestra
-///   (la contraseña se cifra localmente en JSON con dicha clave maestra y el
-///   usuario arranca desde 0 con el temario Tutorial de bienvenida).
-/// - **Iniciar sesión** en un perfil existente descifrando la contraseña con su
-///   clave maestra.
-/// - **Eliminar un perfil** exigiendo primero contraseña + clave maestra y luego
-///   una segunda confirmación explícita Sí/No avisando de la pérdida total de datos.
+/// Muestra de forma clara:
+/// - La lista de **usuarios existentes** (si hay alguno): al pulsar sobre un
+///   usuario, solicita su **contraseña** para entrar en su sesión aislada.
+/// - El botón **Crear usuario**, que pide únicamente **nick + contraseña**
+///   (la contraseña se cifra automáticamente en JSON local).
+/// - La opción **Eliminar usuario** (solo visible si existe al menos uno), que
+///   solicita la contraseña del usuario y una segunda confirmación Sí/No
+///   advirtiendo de la pérdida irreversible de todos sus datos.
 class AuthScreen extends StatefulWidget {
-  /// Crea la pantalla de autenticación vinculada al [store] global.
+  /// Crea la pantalla principal de usuarios conectada al [store] global.
   const AuthScreen({super.key, required this.store});
 
-  /// Gestor de estado encargado del registro, inicio de sesión y cifrado local.
+  /// Almacén global de cuentas locales y datos aislados por perfil.
   final MemorixStore store;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
-/// Estado de [AuthScreen] que alterna entre registro, acceso y borrado seguro.
+/// Estado de [AuthScreen] encargado de los modales de acceso, alta y borrado.
 class _AuthScreenState extends State<AuthScreen> {
-  /// `true` muestra el formulario de crear perfil; `false` muestra iniciar sesión.
-  late bool _isRegisterMode;
-  String? _selectedAccountId;
-
-  final _nameCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
-  final _masterKeyCtrl = TextEditingController();
-
-  bool _obscurePassword = true;
-  bool _obscureMasterKey = true;
-  bool _submitting = false;
-  String? _errorText;
-
-  @override
-  void initState() {
-    super.initState();
-    // Si no existen cuentas todavía, abrimos directamente en Crear nuevo perfil.
-    _isRegisterMode = widget.store.accounts.isEmpty;
-    if (widget.store.accounts.isNotEmpty) {
-      _selectedAccountId = widget.store.accounts.first.id;
-    }
-  }
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _passwordCtrl.dispose();
-    _masterKeyCtrl.dispose();
-    super.dispose();
-  }
-
-  /// Procesa el registro de un nuevo perfil o el inicio de sesión cifrado.
-  Future<void> _submit() async {
-    setState(() {
-      _submitting = true;
-      _errorText = null;
-    });
-
-    final AuthActionResult result;
-    if (_isRegisterMode) {
-      result = await widget.store.registerAccount(
-        username: _nameCtrl.text,
-        password: _passwordCtrl.text,
-        masterKey: _masterKeyCtrl.text,
-      );
-    } else {
-      final accId = _selectedAccountId ??
-          (widget.store.accounts.isNotEmpty
-              ? widget.store.accounts.first.id
-              : '');
-      result = await widget.store.loginAccount(
-        accountId: accId,
-        password: _passwordCtrl.text,
-        masterKey: _masterKeyCtrl.text,
-      );
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _submitting = false;
-      _errorText = result.success ? null : result.error;
-    });
-  }
-
-  /// Flujo en 2 pasos para eliminar una cuenta desde la pantalla de inicio:
-  /// 1) Solicita contraseña + clave maestra.
-  /// 2) Segunda confirmación explícita Sí/No advirtiendo que se perderán todos los datos.
-  Future<void> _showDeleteAccountFlow(UserAccount account) async {
+  /// Abre el diálogo para crear un nuevo usuario pidiendo solo nick y contraseña.
+  Future<void> _showCreateUserDialog() async {
+    final nickCtrl = TextEditingController();
     final passCtrl = TextEditingController();
-    final keyCtrl = TextEditingController();
-    String? dialogError;
+    var obscure = true;
+    String? error;
 
-    final verified = await showDialog<bool>(
+    await showDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => AlertDialog(
-          title: Text('Eliminar perfil "${account.username}"'),
+          title: const Row(
+            children: [
+              Icon(Icons.person_add_alt_1_rounded, color: AppTheme.primary),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Crear nuevo usuario',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Paso 1 de 2: Introduce la contraseña y clave maestra de esta cuenta para autorizar su borrado.',
+                  'Empiezas desde 0 con el temario Tutorial. Tu contraseña se guarda cifrada localmente.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textMuted,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: nickCtrl,
+                  autofocus: true,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Nick del usuario *',
+                    hintText: 'Ej: Daniel, Ana...',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passCtrl,
+                  obscureText: obscure,
+                  decoration: InputDecoration(
+                    labelText: 'Contraseña *',
+                    hintText: 'Mínimo 4 caracteres',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    suffixIcon: IconButton(
+                      onPressed: () => setDlgState(() => obscure = !obscure),
+                      icon: Icon(
+                        obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    error!,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                final res = await widget.store.registerAccount(
+                  username: nickCtrl.text,
+                  password: passCtrl.text,
+                );
+                if (!ctx.mounted) return;
+                if (!res.success) {
+                  setDlgState(() => error = res.error);
+                  return;
+                }
+                Navigator.pop(ctx);
+              },
+              icon: const Icon(Icons.check_rounded, size: 18),
+              label: const Text('Crear y entrar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    nickCtrl.dispose();
+    passCtrl.dispose();
+  }
+
+  /// Al pinchar en un usuario existente, solicita su contraseña para iniciar sesión.
+  Future<void> _showLoginDialog(UserAccount account) async {
+    final passCtrl = TextEditingController();
+    var obscure = true;
+    String? error;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: AppTheme.primary,
+                child: Text(
+                  account.username.isNotEmpty
+                      ? account.username[0].toUpperCase()
+                      : 'U',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  account.username,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Introduce tu contraseña para entrar en tu sesión.',
                   style: TextStyle(fontSize: 13.5, color: AppTheme.textMuted),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: passCtrl,
+                  autofocus: true,
+                  obscureText: obscure,
+                  onSubmitted: (_) async {
+                    final res = await widget.store.loginAccount(
+                      accountId: account.id,
+                      password: passCtrl.text,
+                    );
+                    if (!ctx.mounted) return;
+                    if (!res.success) {
+                      setDlgState(() => error = res.error);
+                      return;
+                    }
+                    Navigator.pop(ctx);
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Contraseña',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    suffixIcon: IconButton(
+                      onPressed: () => setDlgState(() => obscure = !obscure),
+                      icon: Icon(
+                        obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    error!,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                final res = await widget.store.loginAccount(
+                  accountId: account.id,
+                  password: passCtrl.text,
+                );
+                if (!ctx.mounted) return;
+                if (!res.success) {
+                  setDlgState(() => error = res.error);
+                  return;
+                }
+                Navigator.pop(ctx);
+              },
+              icon: const Icon(Icons.login_rounded, size: 18),
+              label: const Text('Entrar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    passCtrl.dispose();
+  }
+
+  /// Permite elegir qué usuario eliminar si se pulsa el botón general "Eliminar usuario".
+  Future<void> _showPickUserToDelete() async {
+    final accounts = widget.store.accounts;
+    if (accounts.isEmpty) return;
+    if (accounts.length == 1) {
+      await _showDeleteUserFlow(accounts.first);
+      return;
+    }
+
+    final selected = await showDialog<UserAccount>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Qué usuario quieres eliminar?'),
+        content: SizedBox(
+          width: 360,
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: accounts.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, idx) {
+              final acc = accounts[idx];
+              return ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: Colors.redAccent.withValues(alpha: 0.14),
+                  child: Text(
+                    acc.username.isNotEmpty ? acc.username[0].toUpperCase() : 'U',
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                title: Text(acc.username),
+                trailing: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: Colors.redAccent,
+                ),
+                onTap: () => Navigator.pop(ctx, acc),
+              );
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+        ],
+      ),
+    );
+
+    if (selected != null && mounted) {
+      await _showDeleteUserFlow(selected);
+    }
+  }
+
+  /// Flujo seguro en 2 pasos para eliminar un usuario:
+  /// 1) Solicita su contraseña.
+  /// 2) Segunda confirmación Sí/No avisando de que se perderán todos sus datos.
+  Future<void> _showDeleteUserFlow(UserAccount account) async {
+    final passCtrl = TextEditingController();
+    String? dialogError;
+
+    final verified = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Text('Eliminar "${account.username}"'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Paso 1 de 2: Introduce la contraseña de este usuario para autorizar la eliminación.',
+                  style: TextStyle(fontSize: 13.5, color: AppTheme.textMuted),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: passCtrl,
+                  autofocus: true,
                   obscureText: true,
                   decoration: const InputDecoration(
                     labelText: 'Contraseña',
                     prefixIcon: Icon(Icons.lock_outline_rounded),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: keyCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Clave maestra',
-                    prefixIcon: Icon(Icons.vpn_key_outlined),
                   ),
                 ),
                 if (dialogError != null) ...[
@@ -158,14 +369,13 @@ class _AuthScreenState extends State<AuthScreen> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
               onPressed: () {
-                final ok = widget.store.verifyAccountCredentials(
+                final ok = widget.store.verifyAccountPassword(
                   accountId: account.id,
                   password: passCtrl.text,
-                  masterKey: keyCtrl.text,
                 );
                 if (!ok) {
                   setDlgState(() {
-                    dialogError = 'Contraseña o clave maestra incorrectas.';
+                    dialogError = 'Contraseña incorrecta.';
                   });
                   return;
                 }
@@ -180,7 +390,6 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (verified != true || !mounted) {
       passCtrl.dispose();
-      keyCtrl.dispose();
       return;
     }
 
@@ -195,13 +404,13 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
         title: const Text('¿Eliminar definitivamente?'),
         content: Text(
-          'Paso 2 de 2: Si pulsas "Sí", se eliminará la cuenta "${account.username}" y VAS A PERDER TODOS TUS DATOS (temáticas, temarios, tarjetas, clases de Escuela y puntuación) de forma irreversible.',
+          'Paso 2 de 2: Si pulsas "Sí", se borrará el usuario "${account.username}" y VAS A PERDER TODOS TUS DATOS (temáticas, temarios, tarjetas, clases de Escuela y puntuación) para siempre.',
           style: const TextStyle(height: 1.45),
         ),
         actions: [
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('No, conservar cuenta'),
+            child: const Text('No, conservar'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
@@ -216,38 +425,22 @@ class _AuthScreenState extends State<AuthScreen> {
       await widget.store.deleteAccount(
         accountId: account.id,
         password: passCtrl.text,
-        masterKey: keyCtrl.text,
       );
       if (mounted) {
-        setState(() {
-          if (widget.store.accounts.isEmpty) {
-            _isRegisterMode = true;
-            _selectedAccountId = null;
-          } else {
-            _selectedAccountId = widget.store.accounts.first.id;
-          }
-        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Cuenta "${account.username}" eliminada por completo.'),
+            content: Text('Usuario "${account.username}" eliminado.'),
           ),
         );
       }
     }
 
     passCtrl.dispose();
-    keyCtrl.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final accounts = widget.store.accounts;
-    if (!_isRegisterMode && accounts.isEmpty) {
-      _isRegisterMode = true;
-    }
-    if (_selectedAccountId == null && accounts.isNotEmpty) {
-      _selectedAccountId = accounts.first.id;
-    }
 
     return Scaffold(
       body: SafeArea(
@@ -255,16 +448,16 @@ class _AuthScreenState extends State<AuthScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: const BoxConstraints(maxWidth: 560),
               child: Column(
                 children: [
-                  // Identidad visual de Memorix + Mascota Memi dando la bienvenida.
+                  // Logo oficial de Memorix + Mascota Memi dando la bienvenida.
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       MemorixLogo(size: 56),
                       SizedBox(width: 14),
-                      MemiMascot(mood: MemiMood.welcoming, size: 68),
+                      MemiMascot(mood: MemiMood.welcoming, size: 70),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -279,7 +472,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Tu espacio personal de tarjetas, juegos y Escuela animada',
+                    'Elige tu perfil para estudiar o crea un usuario nuevo',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppTheme.textMuted,
@@ -288,222 +481,203 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 22),
 
+                  // Lista de usuarios existentes (o estado inicial vacío).
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(22),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (accounts.isNotEmpty) ...[
-                            SizedBox(
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.people_outline_rounded,
+                                color: AppTheme.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  accounts.isEmpty
+                                      ? 'Sin usuarios todavía'
+                                      : 'Usuarios disponibles (${accounts.length})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          if (accounts.isEmpty)
+                            Container(
                               width: double.infinity,
-                              child: SegmentedButton<bool>(
-                                segments: const [
-                                  ButtonSegment(
-                                    value: false,
-                                    icon: Icon(Icons.login_rounded, size: 17),
-                                    label: Text(
-                                      'Iniciar sesión',
-                                      overflow: TextOverflow.ellipsis,
+                              padding: const EdgeInsets.all(18),
+                              decoration: BoxDecoration(
+                                color: AppTheme.background,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppTheme.border),
+                              ),
+                              child: const Column(
+                                children: [
+                                  Icon(
+                                    Icons.person_add_outlined,
+                                    size: 36,
+                                    color: AppTheme.textMuted,
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    'Aún no hay perfiles creados.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14.5,
                                     ),
                                   ),
-                                  ButtonSegment(
-                                    value: true,
-                                    icon: Icon(Icons.person_add_alt_1_rounded, size: 17),
-                                    label: Text(
-                                      'Nuevo perfil',
-                                      overflow: TextOverflow.ellipsis,
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'Pulsa "Crear usuario" para empezar desde 0 con el temario Tutorial.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppTheme.textMuted,
                                     ),
                                   ),
                                 ],
-                                selected: {_isRegisterMode},
-                                onSelectionChanged: (sel) {
-                                  setState(() {
-                                    _isRegisterMode = sel.first;
-                                    _errorText = null;
-                                  });
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                          ],
-
-                          Text(
-                            _isRegisterMode
-                                ? 'Crea tu perfil local'
-                                : 'Entra en tu perfil',
-                            style: const TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _isRegisterMode
-                                ? 'Empiezas desde 0 con el temario Tutorial. Tu contraseña se cifra en JSON local usando tu clave maestra.'
-                                : 'Introduce tu contraseña y tu clave maestra para descifrar tus credenciales locales.',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppTheme.textMuted,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-
-                          if (_isRegisterMode)
-                            TextField(
-                              controller: _nameCtrl,
-                              textInputAction: TextInputAction.next,
-                              decoration: const InputDecoration(
-                                labelText: 'Tu nombre o alias *',
-                                hintText: 'Ej: Daniel, Ana...',
-                                prefixIcon: Icon(Icons.person_outline_rounded),
                               ),
                             )
                           else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    key: ValueKey('acc_$_selectedAccountId'),
-                                    initialValue: _selectedAccountId,
-                                    isExpanded: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Selecciona tu perfil',
-                                      prefixIcon: Icon(Icons.badge_outlined),
-                                    ),
-                                    items: accounts
-                                        .map(
-                                          (a) => DropdownMenuItem(
-                                            value: a.id,
-                                            child: Text(
-                                              a.username,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                            Column(
+                              children: accounts.map((acc) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Material(
+                                    color: AppTheme.background,
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () => _showLoginDialog(acc),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 12,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          border: Border.all(
+                                            color: AppTheme.border,
                                           ),
-                                        )
-                                        .toList(),
-                                    onChanged: (val) => setState(
-                                      () => _selectedAccountId = val,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                IconButton(
-                                  tooltip: 'Eliminar este perfil',
-                                  onPressed: () {
-                                    final acc = accounts.firstWhere(
-                                      (a) => a.id == _selectedAccountId,
-                                      orElse: () => accounts.first,
-                                    );
-                                    _showDeleteAccountFlow(acc);
-                                  },
-                                  icon: const Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: Colors.redAccent,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          const SizedBox(height: 12),
-
-                          TextField(
-                            controller: _passwordCtrl,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              labelText: 'Contraseña *',
-                              hintText: 'Mínimo 4 caracteres',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded),
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          TextField(
-                            controller: _masterKeyCtrl,
-                            obscureText: _obscureMasterKey,
-                            onSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              labelText: 'Clave maestra (cifrado local JSON) *',
-                              hintText: 'Clave para cifrar y descifrar tu acceso',
-                              prefixIcon: const Icon(Icons.vpn_key_outlined),
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(
-                                  () => _obscureMasterKey = !_obscureMasterKey,
-                                ),
-                                icon: Icon(
-                                  _obscureMasterKey
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          if (_errorText != null) ...[
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.redAccent.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: Colors.redAccent.withValues(alpha: 0.4),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline_rounded,
-                                    color: Colors.redAccent,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      _errorText!,
-                                      style: const TextStyle(
-                                        color: Colors.redAccent,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12.5,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 22,
+                                              backgroundColor: AppTheme.primary,
+                                              child: Text(
+                                                acc.username.isNotEmpty
+                                                    ? acc.username[0]
+                                                        .toUpperCase()
+                                                    : 'U',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.w900,
+                                                  fontSize: 18,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    acc.username,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      color:
+                                                          AppTheme.textPrimary,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  const Text(
+                                                    'Pulsa para introducir contraseña',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: AppTheme.textMuted,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Eliminar usuario',
+                                              onPressed: () =>
+                                                  _showDeleteUserFlow(acc),
+                                              icon: const Icon(
+                                                Icons.delete_outline_rounded,
+                                                color: Colors.redAccent,
+                                                size: 20,
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.chevron_right_rounded,
+                                              color: AppTheme.textMuted,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
+                                );
+                              }).toList(),
                             ),
-                          ],
 
-                          const SizedBox(height: 18),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: _submitting ? null : _submit,
-                              icon: Icon(
-                                _isRegisterMode
-                                    ? Icons.rocket_launch_rounded
-                                    : Icons.lock_open_rounded,
+                          const SizedBox(height: 16),
+
+                          // Acciones principales: Crear usuario + Eliminar usuario (si existe al menos uno).
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: _showCreateUserDialog,
+                                icon: const Icon(
+                                  Icons.person_add_alt_1_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Crear usuario'),
                               ),
-                              label: Text(
-                                _submitting
-                                    ? 'Procesando cifrado...'
-                                    : _isRegisterMode
-                                        ? 'Crear perfil y empezar'
-                                        : 'Descifrar y entrar',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
+                              if (accounts.isNotEmpty)
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.redAccent,
+                                    side: BorderSide(
+                                      color: Colors.redAccent
+                                          .withValues(alpha: 0.45),
+                                    ),
+                                  ),
+                                  onPressed: _showPickUserToDelete,
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 18,
+                                  ),
+                                  label: const Text('Eliminar usuario'),
+                                ),
+                            ],
                           ),
                         ],
                       ),
