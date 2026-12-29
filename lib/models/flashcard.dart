@@ -1,14 +1,26 @@
+/// Modelo inmutable que representa una tarjeta de estudio (flashcard).
+///
+/// Cada tarjeta consta de un identificador [id], un [concept] (anverso) y su
+/// [definition] (reverso), y se utiliza tanto en el modo de repaso como en
+/// todos los minijuegos educativos de Memorix.
 class Flashcard {
+  /// Crea una instancia inmutable de [Flashcard].
   const Flashcard({
     required this.id,
     required this.concept,
     required this.definition,
   });
 
+  /// Identificador único dentro del temario JSON.
   final String id;
+
+  /// Término, pregunta o concepto principal mostrado en el anverso.
   final String concept;
+
+  /// Explicación, definición o ejemplo mostrado en el reverso.
   final String definition;
 
+  /// Deserializa una tarjeta desde JSON, generando un ID alternativo si falta.
   factory Flashcard.fromJson(Map<String, dynamic> json, {int fallbackIndex = 0}) {
     final rawId = json['id'];
     final concept = (json['concept'] ?? '').toString().trim();
@@ -24,6 +36,7 @@ class Flashcard {
     );
   }
 
+  /// Serializa la tarjeta preservando IDs numéricos cuando sea posible.
   Map<String, dynamic> toJson() {
     final numericId = int.tryParse(id);
     return {
@@ -33,6 +46,7 @@ class Flashcard {
     };
   }
 
+  /// Crea una copia con los campos especificados reemplazados.
   Flashcard copyWith({
     String? id,
     String? concept,

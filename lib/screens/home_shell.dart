@@ -10,9 +10,16 @@ import 'json_editor_screen.dart';
 import 'profile_screen.dart';
 import 'school_hub_screen.dart';
 
+/// Contenedor principal de navegación adaptativa de **Memorix**.
+///
+/// Muestra un [NavigationRail] lateral en pantallas amplias (escritorio y web)
+/// y una [NavigationBar] inferior en dispositivos móviles, gestionando las 5
+/// secciones principales: Tarjetas, Escuela, Juegos, Crear y Perfil.
 class HomeShell extends StatefulWidget {
+  /// Crea el shell de navegación conectado al [store] global.
   const HomeShell({super.key, required this.store});
 
+  /// Estado reactivo compartido por todas las pantallas hijas.
   final MemorixStore store;
 
   @override

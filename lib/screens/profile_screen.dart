@@ -4,9 +4,16 @@ import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
 import '../state/memorix_store.dart';
 
+/// Pantalla de **Perfil y Progreso** del estudiante en Memorix.
+///
+/// Muestra el nombre editable, rango, nivel actual, barra de experiencia,
+/// estadísticas de partidas/tarjetas/clases, avance por temática y la hoja de
+/// ruta evolutiva del proyecto.
 class ProfileScreen extends StatelessWidget {
+  /// Crea la pantalla de perfil conectada al [store] global.
   const ProfileScreen({super.key, required this.store});
 
+  /// Almacén global desde el que se leen y actualizan los datos del usuario.
   final MemorixStore store;
 
   Future<void> _editUsername(BuildContext context) async {
@@ -352,7 +359,7 @@ class ProfileScreen extends StatelessWidget {
                         version: 'v0.2.0',
                         status: 'Actual',
                         description:
-                            'Sección Escuela con Flutter Flame y 7 animaciones del Prof. Memo, cuadrante de diálogos moderno tipo RPG, creador visual por defecto para Tarjetas y Escuela + modo JSON.',
+                            'Sección Escuela con Flutter Flame y 20 animaciones del Prof. Memo, 19 clases de ejemplo, cuadrante de diálogos moderno, 4 minijuegos (incluyendo Quiz Contrarreloj y Verdadero/Falso) y creador visual por defecto.',
                         done: true,
                       ),
                       _RoadmapItem(

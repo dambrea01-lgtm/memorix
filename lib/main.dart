@@ -4,14 +4,23 @@ import 'core/theme/app_theme.dart';
 import 'screens/home_shell.dart';
 import 'state/memorix_store.dart';
 
+/// Punto de entrada principal de **Memorix**.
+///
+/// Inicializa el enlace de widgets de Flutter y arranca [MemorixApp].
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const MemorixApp());
 }
 
+/// Widget raíz multiplataforma de la aplicación **Memorix**.
+///
+/// Admite inyectar un [store] externo (muy útil en pruebas automatizadas)
+/// o crea e inicializa su propia instancia de [MemorixStore].
 class MemorixApp extends StatefulWidget {
+  /// Crea la aplicación Memorix con un [store] opcional.
   const MemorixApp({super.key, this.store});
 
+  /// Gestor de estado opcional para inyección en tests.
   final MemorixStore? store;
 
   @override

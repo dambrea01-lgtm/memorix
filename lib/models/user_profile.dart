@@ -1,4 +1,9 @@
+/// Perfil local del estudiante en **Memorix**.
+///
+/// Registra puntuación acumulada, nivel, rango, estadísticas de repaso/juegos
+/// y los identificadores de temarios o clases completadas para el progreso.
 class UserProfile {
+  /// Crea una instancia inmutable de [UserProfile].
   const UserProfile({
     this.username = 'Estudiante Memorix',
     this.totalPoints = 0,
@@ -8,21 +13,37 @@ class UserProfile {
     this.completedTopicIds = const [],
   });
 
+  /// Nombre o alias elegido por el usuario.
   final String username;
+
+  /// Puntos totales (XP) acumulados entre flashcards, escuela y minijuegos.
   final int totalPoints;
+
+  /// Cantidad total de partidas jugadas en la zona de juegos.
   final int gamesPlayed;
+
+  /// Total histórico de aciertos/parejas conectadas en los minijuegos.
   final int correctMatches;
+
+  /// Total de tarjetas volteadas en modo estudio.
   final int cardsReviewed;
+
+  /// IDs de temarios y clases de escuela completados.
   final List<String> completedTopicIds;
 
+  /// Puntos necesarios para subir cada nivel.
   static const int pointsPerLevel = 100;
 
+  /// Nivel actual del usuario calculado a partir de [totalPoints].
   int get level => (totalPoints ~/ pointsPerLevel) + 1;
 
+  /// Puntos acumulados dentro del nivel actual (0..99).
   int get currentLevelPoints => totalPoints % pointsPerLevel;
 
+  /// Porcentaje normalizado (0.0..1.0) hacia el siguiente nivel.
   double get levelProgress => currentLevelPoints / pointsPerLevel;
 
+  /// Título de rango desbloqueado según el [level] actual.
   String get rankTitle {
     if (level >= 10) return 'Maestro de Memoria';
     if (level >= 6) return 'Estratega del Repaso';

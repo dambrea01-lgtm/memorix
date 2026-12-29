@@ -1,6 +1,9 @@
 import 'study_topic.dart';
 
+/// Representa una **Temática** o asignatura (p. ej. Flutter, Java Avanzado)
+/// que agrupa múltiples temarios ([StudyTopic]) y personalización visual.
 class StudyCategory {
+  /// Crea una instancia inmutable de [StudyCategory].
   const StudyCategory({
     required this.id,
     required this.title,
@@ -12,17 +15,34 @@ class StudyCategory {
     this.isCustom = false,
   });
 
+  /// Identificador único (slug) de la temática.
   final String id;
+
+  /// Nombre visible de la temática.
   final String title;
+
+  /// Descripción corta del área de conocimiento.
   final String description;
+
+  /// Clave de icono mapeada por `AppIcons.fromKey`.
   final String icon;
+
+  /// Color temático en formato `#RRGGBB`.
   final String colorHex;
+
+  /// Lista de temarios JSON pertenecientes a esta temática.
   final List<StudyTopic> topics;
+
+  /// Puntos requeridos para el futuro sistema de desbloqueo progresivo.
   final int requiredPoints;
+
+  /// Indica si la temática fue creada por el usuario.
   final bool isCustom;
 
+  /// Número total de tarjetas sumando todos los temarios de la temática.
   int get totalCards => topics.fold(0, (sum, topic) => sum + topic.cards.length);
 
+  /// Serializa los metadatos de la temática para almacenamiento local.
   Map<String, dynamic> toStorageJson() => {
         'id': id,
         'title': title,

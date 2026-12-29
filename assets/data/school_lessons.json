@@ -2,214 +2,750 @@
   "version": "0.2.0",
   "lessons": [
     {
-      "id": "school_english_modals",
+      "id": "school_en_01",
       "categoryId": "english_in_use",
       "topicId": "01-can-could-able-to",
       "title": "01. Dominando Can, Could y Be Able To",
-      "description": "El Prof. Memo te explica cuándo usar cada modal sin caer en la trampa clásica del futuro.",
+      "description": "Aprende cuándo usar can, could, be able to y managed to sin caer en la trampa del futuro.",
       "professorName": "Prof. Memo",
       "dialogues": [
         {
           "id": 1,
           "animation": "greeting",
           "boardTitle": "CAN · COULD · BE ABLE TO",
-          "text": "¡Hola, mente brillante! Bienvenido a la Escuela de Memorix. Hoy vamos a desbloquear los verbos modales de capacidad en inglés sin aburrirnos ni un segundo."
+          "text": "¡Hola, mente brillante! Hoy vamos a dominar los verbos modales de capacidad en inglés para hablar con total soltura en presente, pasado y futuro."
         },
         {
           "id": 2,
           "animation": "explaining",
           "boardTitle": "CAN + verbo base",
-          "text": "Empieza por lo fácil: usa CAN para habilidades en el presente, permiso o posibilidad. Siempre va seguido del verbo en forma base, ¡sin 'to' y sin '-s' en tercera persona! Ejemplo: She can speak English."
+          "text": "Usa CAN para habilidades en presente, permiso o posibilidad. Siempre va seguido del verbo en forma base, sin 'to' y sin '-s' en tercera persona: 'She can speak English'."
         },
         {
           "id": 3,
           "animation": "warning",
           "boardTitle": "ERROR: I will can ❌",
-          "text": "¡ALERTA ROJA GRAMATICAL! Jamás digas 'I will can' ni 'I have could'. CAN no tiene futuro ni tiempos compuestos. Si dices eso, a un lingüista le da un microinfarto."
+          "text": "¡Alerta gramatical! Jamás digas 'I will can' ni 'I have could'. CAN no tiene futuro ni tiempos compuestos."
         },
         {
           "id": 4,
           "animation": "eureka",
           "boardTitle": "WILL BE ABLE TO ✔",
-          "text": "¡Aquí entra nuestro salvador: BE ABLE TO! Como sí se conjuga en todos los tiempos, puedes decir 'I will be able to drive next year' o 'I have been able to finish'."
+          "text": "¡Aquí entra nuestro salvador: BE ABLE TO! Se conjuga en cualquier tiempo: 'I will be able to drive next year' o 'I have been able to finish'."
         },
         {
           "id": 5,
           "animation": "thinking",
-          "boardTitle": "COULD vs WAS ABLE TO",
-          "text": "Pregunta trampa de examen: en pasado, usa COULD para habilidades generales ('I could swim at six'), pero usa WAS/WERE ABLE TO o MANAGED TO para un logro concreto en una situación difícil."
+          "boardTitle": "COULD vs MANAGED TO",
+          "text": "En pasado, COULD expresa habilidad general ('I could swim at six'), mientras que WAS/WERE ABLE TO o MANAGED TO se usan para un logro concreto tras una dificultad."
         },
         {
           "id": 6,
           "animation": "celebrating",
-          "boardTitle": "¡LISTO PARA PRACTICAR!",
-          "text": "¡Brutal! Ya tienes el mapa mental completo. Ahora pásate por las Flashcards o reta a tu memoria en Cartas Boca Abajo para fijarlo al 100%."
+          "boardTitle": "¡MODALES SUPERADOS!",
+          "text": "¡Brutal! Ya tienes la base perfecta. Pasa ahora a las flashcards o prueba el Quiz Contrarreloj."
         }
       ]
     },
     {
-      "id": "school_flutter_widgets",
+      "id": "school_en_02",
+      "categoryId": "english_in_use",
+      "topicId": "02-could-could-have-done",
+      "title": "02. Could y Could Have Done sin Confusiones",
+      "description": "Sugerencias en presente/futuro, posibilidades hipotéticas y oportunidades pasadas con could have.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "reading",
+          "boardTitle": "COULD · COULD HAVE",
+          "text": "Muchos estudiantes creen que COULD solo sirve para el pasado... ¡pero tiene superpoderes en el presente y el futuro!"
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "Sugerencias con COULD",
+          "text": "Cuando quieras proponer un plan de forma natural, usa COULD + verbo base: 'We could go to the cinema tonight'. ¡Suena mucho más natural y abierto!"
+        },
+        {
+          "id": 3,
+          "animation": "magic",
+          "boardTitle": "COULD HAVE + participio",
+          "text": "Ahora un truco mágico de viaje en el tiempo: usa COULD HAVE + participio para hablar de algo que era posible en el pasado pero NO ocurrió: 'We could have stayed in a hotel, but we went camping'."
+        },
+        {
+          "id": 4,
+          "animation": "laughing",
+          "boardTitle": "COULDN'T HAVE DONE",
+          "text": "Y si algo habría sido totalmente imposible incluso intentándolo, suelta un COULDN'T HAVE: 'I couldn't have eaten another bite!' ¡Ni aunque me pagaran!"
+        },
+        {
+          "id": 5,
+          "animation": "trophy",
+          "boardTitle": "¡TIEMPOS DOMINADOS!",
+          "text": "¡Nivel experto! Ahora a consolidarlo en Verdadero o Falso Express."
+        }
+      ]
+    },
+    {
+      "id": "school_en_03",
+      "categoryId": "english_in_use",
+      "topicId": "03-must-and-cant",
+      "title": "03. Deducciones Lógicas con Must y Can't",
+      "description": "Conviértete en detective del inglés: deduce hechos presentes y pasados usando must y can't.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "detective",
+          "boardTitle": "MUST & CAN'T · PISTAS",
+          "text": "¡Saca la lupa! Hoy no usamos MUST para dar órdenes, sino para sacar deducciones lógicas cuando estamos casi seguros de algo."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "Deducción Positiva: MUST",
+          "text": "Si ves que alguien lleva trabajando 12 horas seguidas, dices: 'You must be exhausted!'. Es una certeza lógica basada en evidencias."
+        },
+        {
+          "id": 3,
+          "animation": "warning",
+          "boardTitle": "Lo opuesto es CAN'T ❌",
+          "text": "¡Trampa clásica! El opuesto lógico de MUST en deducciones NO es 'mustn't', ¡es CAN'T! Ejemplo: 'You just had lunch, you can't be hungry already!'."
+        },
+        {
+          "id": 4,
+          "animation": "eureka",
+          "boardTitle": "MUST HAVE / CAN'T HAVE",
+          "text": "Para deducir sobre el pasado añade HAVE + participio: 'She must have left early' o 'He can't have forgotten his own birthday'."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "CASO CERRADO 🔍",
+          "text": "¡Misterio resuelto, Sherlock! Ahora repasa las 40 tarjetas de deducciones."
+        }
+      ]
+    },
+    {
+      "id": "school_en_04",
+      "categoryId": "english_in_use",
+      "topicId": "04-may-might-could",
+      "title": "04. Posibilidades con May, Might y Could",
+      "description": "Aprende los matices de posibilidad, formas negativas y la expresión idiomática might as well.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "music",
+          "boardTitle": "MAY · MIGHT · COULD",
+          "text": "¡Pon ritmo al estudio! Hoy exploramos las tres llaves maestras para expresar posibilidad en presente, pasado y futuro."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "MAY vs MIGHT",
+          "text": "Tanto MAY como MIGHT indican que algo es posible ('It may rain' / 'It might rain'). MIGHT suena un toque más tentativo o menos seguro, ¡pero en la práctica casi siempre son intercambiables!"
+        },
+        {
+          "id": 3,
+          "animation": "warning",
+          "boardTitle": "Cuidado con COULDN'T",
+          "text": "En negativo, 'may not' y 'might not' significan 'puede que no ocurra'. Pero 'couldn't' significa que es IMPOSIBLE. ¡No los mezcles!"
+        },
+        {
+          "id": 4,
+          "animation": "coffee",
+          "boardTitle": "MIGHT AS WELL ☕",
+          "text": "Expresión de oro para sonar nativo: 'We might as well walk' significa 'ya puestos, mejor caminamos porque no hay mejor alternativa'."
+        },
+        {
+          "id": 5,
+          "animation": "rocket",
+          "boardTitle": "80 TARJETAS LISTAS 🚀",
+          "text": "¡A despegar! Tienes 80 tarjetas esperándote para dominar cada matiz de posibilidad."
+        }
+      ]
+    },
+    {
+      "id": "school_fl_01",
       "categoryId": "flutter",
       "topicId": "01-introduccion-Flutter",
-      "title": "01. Cómo piensa Flutter (Todo es un Widget)",
-      "description": "Entiende el árbol de widgets, Stateless vs Stateful y por qué Flutter dibuja tan rápido.",
+      "title": "01. Introducción a Flutter: Todo es un Widget",
+      "description": "Descubre la UI declarativa, el motor gráfico multiplataforma y la magia del Hot Reload.",
       "professorName": "Prof. Memo",
       "dialogues": [
         {
           "id": 1,
           "animation": "greeting",
-          "boardTitle": "FLUTTER & DART",
-          "text": "¡Qué pasa, dev! Saca el casco porque hoy entramos al motor de Flutter. Una sola base de código en Dart para móvil, web y escritorio."
+          "boardTitle": "FLUTTER · UI TOOLKIT",
+          "text": "¡Qué pasa, dev! Bienvenido al universo Flutter: un único código en Dart capaz de compilar para Android, iOS, Web, Windows, macOS y Linux."
         },
         {
           "id": 2,
           "animation": "explaining",
-          "boardTitle": "Todo es un Widget",
-          "text": "En Flutter literalmente todo es un widget: un texto, un botón, un padding, una columna e incluso el tema de tu app. Juntos forman un árbol declarativo: UI = f(estado)."
+          "boardTitle": "UI Declarativa = f(estado)",
+          "text": "En Flutter literalmente todo es un widget: texto, botones, márgenes, columnas y temas. Tú describes cómo debe verse la interfaz según el estado actual."
+        },
+        {
+          "id": 3,
+          "animation": "mindBlown",
+          "boardTitle": "HOT RELOAD ⚡",
+          "text": "¡Mente explotada! Cambias un color o una animación, guardas y en menos de un segundo lo ves en pantalla sin perder el estado de tu app."
+        },
+        {
+          "id": 4,
+          "animation": "rocket",
+          "boardTitle": "¡DESPEGAMOS EN FLUTTER!",
+          "text": "¡Arrancamos con fuerza! Repasa las tarjetas de introducción y prepárate para Dart."
+        }
+      ]
+    },
+    {
+      "id": "school_fl_02",
+      "categoryId": "flutter",
+      "topicId": "02-dart-essentials",
+      "title": "02. Dart Essentials: Tipos, Null Safety y Funciones",
+      "description": "Domina variables, tipos fuertes, colecciones y Null Safety para programar en Flutter sin errores.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "coding",
+          "boardTitle": "DART ESSENTIALS </>",
+          "text": "¡Dedos al teclado! Dart es el lenguaje moderno y tipado que impulsa Flutter. Combina seguridad en compilación con una sintaxis limpia y rápida."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "int · double · String · bool",
+          "text": "Puedes declarar tipos explícitos o dejar que Dart los infiera con 'final' y 'const'. Usa 'final' para valores fijados en ejecución y 'const' para constantes de compilación."
+        },
+        {
+          "id": 3,
+          "animation": "superhero",
+          "boardTitle": "SOUND NULL SAFETY 🛡️",
+          "text": "¡Superpoder activado! Por defecto ninguna variable puede ser null a menos que añadas '?' (como String?). Así eliminas de raíz los temidos NullPointerException."
+        },
+        {
+          "id": 4,
+          "animation": "eureka",
+          "boardTitle": "List · Set · Map",
+          "text": "Domina las colecciones: List para secuencias ordenadas, Set para elementos únicos y Map para pares clave-valor... ¡justo como los JSON que cargamos en Memorix!"
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "DART DOMINADO",
+          "text": "¡Impecable! Pasa ahora por las 50 tarjetas de Dart Essentials."
+        }
+      ]
+    },
+    {
+      "id": "school_fl_03",
+      "categoryId": "flutter",
+      "topicId": "03-flutter-building-the-movie-app",
+      "title": "03. Arquitectura, CLI y Estado en una App Real",
+      "description": "Flutter CLI, Stateless vs Stateful, setState, Clean Architecture y principios SOLID aplicados.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "scientist",
+          "boardTitle": "ARQUITECTURA FLUTTER",
+          "text": "¡Hoy entramos al laboratorio de arquitectura! Crear una app real como una Movie App requiere más que apilar widgets: necesita orden y estructura."
+        },
+        {
+          "id": 2,
+          "animation": "coding",
+          "boardTitle": "flutter doctor & CLI",
+          "text": "Tu mejor amigo al empezar es 'flutter doctor': revisa el SDK, emuladores, Chrome y herramientas de escritorio antes de lanzar 'flutter run'."
         },
         {
           "id": 3,
           "animation": "thinking",
           "boardTitle": "Stateless vs Stateful",
-          "text": "¿Cuándo usar StatelessWidget y cuándo StatefulWidget? Si la pieza solo muestra datos que recibe por constructor, es Stateless. Si cambia con interacciones o animaciones internas, usa Stateful."
+          "text": "Si un widget solo muestra datos que recibe por constructor, hazlo StatelessWidget. Si guarda estado mutable (como un contador o animación), usa StatefulWidget + setState()."
         },
         {
           "id": 4,
           "animation": "warning",
-          "boardTitle": "Ojo con rebuilds gigantes",
-          "text": "¡Cuidado! No llames a setState() en lo más alto de toda la pantalla si solo cambió un numerito. Divide en widgets pequeños y usa const siempre que puedas."
+          "boardTitle": "SOLID & Clean Architecture",
+          "text": "¡Ojo! No metas llamadas a APIs, lógica de negocio y botones todo en un mismo fichero de 2.000 líneas. Separa modelos, datos, estado y pantallas."
         },
         {
           "id": 5,
-          "animation": "coffee",
-          "boardTitle": "Hot Reload ☕",
-          "text": "Consejo de supervivencia: aprovecha Hot Reload para iterar diseños en milisegundos, pero recuerda hacer Hot Restart cuando cambies inicializaciones globales o estados profundos."
-        },
-        {
-          "id": 6,
-          "animation": "celebrating",
-          "boardTitle": "MODO DEV ACTIVADO",
-          "text": "¡Genial! Con esto ya entiendes la filosofía central de Flutter. ¡Ahora a repasar Dart Essentials y Basic Widgets!"
+          "animation": "trophy",
+          "boardTitle": "ARQUITECTO FLUTTER 🏆",
+          "text": "¡Así se construyen apps escalables! A repasar con los minijuegos."
         }
       ]
     },
     {
-      "id": "school_hack_leaks_opsec",
-      "categoryId": "hack_leaks",
-      "topicId": "01-proteccion-fuentes",
-      "title": "01. Protección de Fuentes y Terminal Segura",
-      "description": "Principios prácticos de OPSEC, metadatos y trabajo seguro con datasets en línea de comandos.",
+      "id": "school_fl_04",
+      "categoryId": "flutter",
+      "topicId": "04-basic-widgets",
+      "title": "04. Basic Widgets y Configuración de pubspec.yaml",
+      "description": "Aprende el papel de pubspec.yaml, Widget Tree, Scaffold, Row, Column y controles interactivos.",
       "professorName": "Prof. Memo",
       "dialogues": [
         {
           "id": 1,
-          "animation": "greeting",
-          "boardTitle": "HACK LEAKS · OPSEC",
-          "text": "¡Bienvenido a la clase secreta! Hoy hablamos de proteger fuentes, adquirir datos sin comprometer la integridad y dominar la terminal."
+          "animation": "reading",
+          "boardTitle": "pubspec.yaml & WIDGETS",
+          "text": "El corazón de configuración de todo proyecto Flutter es 'pubspec.yaml': ahí declaras dependencias (como Flame), assets JSON, fuentes y la versión de tu app."
         },
         {
           "id": 2,
           "animation": "warning",
-          "boardTitle": "METADATOS OCULTOS",
-          "text": "¡Ojo! Un documento o foto puede delatar a una fuente aunque cambies el nombre del archivo. Los metadatos EXIF, propiedades del PDF y marcas de impresora guardan rastros."
+          "boardTitle": "¡Cuidado con YAML!",
+          "text": "En YAML la indentación con espacios lo es TODO. Un espacio de más o un tabulador despistado y 'flutter pub get' te lanzará un error inmediato."
         },
         {
           "id": 3,
           "animation": "explaining",
-          "boardTitle": "HASHING & INTEGRIDAD",
-          "text": "Antes de analizar cualquier dataset, calcula su hash criptográfico (como SHA-256) y trabaja siempre sobre una copia de solo lectura para preservar la evidencia original."
+          "boardTitle": "Scaffold · Row · Column",
+          "text": "Scaffold te da la estructura clásica (AppBar, body, barra de navegación). Row organiza hijos en horizontal y Column en vertical."
         },
         {
           "id": 4,
-          "animation": "eureka",
-          "boardTitle": "grep · awk · pipes",
-          "text": "¡La magia de la CLI! Combinar comandos con tuberías (|) permite filtrar millones de líneas en segundos sin congelar ningún editor gráfico."
+          "animation": "magic",
+          "boardTitle": "Expanded · Padding · Card",
+          "text": "Envuelve tus piezas con Padding para respirar, Expanded para repartir espacio sin desbordamientos y Card para crear contenedores elegantes."
         },
         {
           "id": 5,
           "animation": "celebrating",
-          "boardTitle": "MISIÓN CUMPLIDA",
-          "text": "¡Excelente trabajo, agente! Repasa las tarjetas de Hack Leaks para memorizar cada comando y protocolo."
+          "boardTitle": "70 WIDGETS LISTOS",
+          "text": "¡Ya dominas los bloques fundamentales! Practícalos en Conectar Conceptos."
         }
       ]
     },
     {
-      "id": "school_java_modern",
+      "id": "school_hl_01",
+      "categoryId": "hack_leaks",
+      "topicId": "01-proteccion-fuentes",
+      "title": "01. Protección de Fuentes y Rastro Digital",
+      "description": "OPSEC esencial para proteger fuentes confidenciales, whistleblowers y autenticar datasets.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "detective",
+          "boardTitle": "PROTECCIÓN DE FUENTES",
+          "text": "¡Bienvenido a la clase confidencial! En periodismo de datos e investigación, proteger a una fuente (whistleblower) es la prioridad absoluta."
+        },
+        {
+          "id": 2,
+          "animation": "warning",
+          "boardTitle": "RASTRO DIGITAL ❌",
+          "text": "¡Ojo! Un correo sin cifrar, una conexión sin protección o un archivo con metadatos de autor pueden exponer la identidad de una fuente en segundos."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "AUTENTICACIÓN DE DATASETS",
+          "text": "Antes de publicar o concluir nada, verifica siempre la autenticidad del dataset contrastando fechas, estructura, fuentes independientes y firmas."
+        },
+        {
+          "id": 4,
+          "animation": "superhero",
+          "boardTitle": "OPSEC ACTIVADO 🛡️",
+          "text": "¡Excelente criterio de seguridad! Pasa a las flashcards para fijar todos los protocolos."
+        }
+      ]
+    },
+    {
+      "id": "school_hl_02",
+      "categoryId": "hack_leaks",
+      "topicId": "02-adquisicion-segura-de-datos",
+      "title": "02. Adquisición, Integridad y Cifrado Seguro",
+      "description": "Cómo transferir, verificar hashes, limpiar metadatos y almacenar datasets sin comprometer su integridad.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "scientist",
+          "boardTitle": "ADQUISICIÓN SEGURA",
+          "text": "Imagina recibir un archivo gigante con evidencias críticas. ¿Qué es lo primero que haces? ¡Jamás trabajes directamente sobre el original!"
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "INTEGRIDAD & CONFIDENCIALIDAD",
+          "text": "La integridad garantiza que los datos no fueron alterados (verificable con hashes criptográficos) y la confidencialidad asegura que solo personas autorizadas los lean."
+        },
+        {
+          "id": 3,
+          "animation": "warning",
+          "boardTitle": "METADATOS OCULTOS",
+          "text": "Los PDF, documentos de oficina e imágenes guardan rutas locales, modelos de cámara y nombres de usuario. ¡Audita y limpia los metadatos siempre!"
+        },
+        {
+          "id": 4,
+          "animation": "coffee",
+          "boardTitle": "COPIA DE SOLO LECTURA ☕",
+          "text": "Regla de oro tranquila pero innegociable: guarda una copia cifrada e intacta como respaldo y haz todos tus experimentos sobre una copia de trabajo."
+        },
+        {
+          "id": 5,
+          "animation": "trophy",
+          "boardTitle": "DATOS PROTEGIDOS 🏆",
+          "text": "¡Perfecto! Ahora repasa las 50 tarjetas de adquisición segura."
+        }
+      ]
+    },
+    {
+      "id": "school_hl_03",
+      "categoryId": "hack_leaks",
+      "topicId": "03-The-Command-Line-Interface",
+      "title": "03. Dominando la Línea de Comandos (CLI)",
+      "description": "CLI vs GUI, Terminal, Shell (Bash/Zsh), rutas, permisos y automatización básica en Linux.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "coding",
+          "boardTitle": "CLI · TERMINAL · SHELL",
+          "text": "¡Hora de quitar el miedo a la pantalla negra! La CLI te da una velocidad y precisión que ninguna interfaz gráfica (GUI) puede igualar."
+        },
+        {
+          "id": 2,
+          "animation": "thinking",
+          "boardTitle": "Terminal vs Shell",
+          "text": "¿Son lo mismo? ¡No! La Terminal es la ventana donde escribes, mientras que la Shell (como Bash o Zsh) es el intérprete que entiende y ejecuta tus comandos."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "Rutas Absolutas y Relativas",
+          "text": "Una ruta absoluta siempre empieza desde la raíz '/' (ej: /var/log). Una ruta relativa parte de tu carpeta actual usando '.' o '..' para subir niveles."
+        },
+        {
+          "id": 4,
+          "animation": "stopwatch",
+          "boardTitle": "man · --help · TAB ⚡",
+          "text": "¡Truco de velocidad! Usa la tecla TAB para autocompletar rutas sin errores y 'man <comando>' cuando necesites consultar cualquier opción."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "NINJA DE LA CLI",
+          "text": "¡A tope! Pon a prueba tus comandos en el minijuego de Cartas Boca Abajo."
+        }
+      ]
+    },
+    {
+      "id": "school_hl_04",
+      "categoryId": "hack_leaks",
+      "topicId": "04-exploring-dataset-in-terminal",
+      "title": "04. Explorando Datasets Gigantes en Terminal",
+      "description": "Variables de entorno, tuberías (pipes), grep, head/tail y filtrado veloz sin colgar tu equipo.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "mindBlown",
+          "boardTitle": "DATASETS EN TERMINAL",
+          "text": "¿Intentaste abrir un CSV de 4 GB en una hoja de cálculo y tu PC empezó a sonar como un avión? ¡En terminal lo exploras en milisegundos!"
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "echo & Variables",
+          "text": "Con 'echo' imprimes texto y con variables de entorno almacenas rutas o configuraciones reutilizables dentro de tus sesiones de Bash."
+        },
+        {
+          "id": 3,
+          "animation": "magic",
+          "boardTitle": "PIPES: cmd1 | cmd2 | cmd3",
+          "text": "La verdadera magia son las tuberías '|': conectan la salida de un comando con la entrada del siguiente para buscar, ordenar, contar y filtrar en cadena."
+        },
+        {
+          "id": 4,
+          "animation": "rocket",
+          "boardTitle": "70 COMANDOS PRO 🚀",
+          "text": "¡A por ello! Explora las 70 tarjetas de análisis en terminal y domina cada herramienta."
+        }
+      ]
+    },
+    {
+      "id": "school_jv_01",
       "categoryId": "java_avanzado",
-      "topicId": "02-java-modern-features",
-      "title": "01. Java Moderno (17-21) sin Código Repetitivo",
-      "description": "Records, Sealed Classes, Pattern Matching y Virtual Threads explicados de forma directa.",
+      "topicId": "01-java-api-collections-nio-exceptions-logging-datetime-lambdas-streams",
+      "title": "01. Java API: Collections, NIO.2, Lambdas y Streams",
+      "description": "Repaso maestro de colecciones, manejo de excepciones, Date-Time moderno y programación funcional.",
       "professorName": "Prof. Memo",
       "dialogues": [
         {
           "id": 1,
           "animation": "greeting",
-          "boardTitle": "JAVA 17 - 21",
-          "text": "¡Hola, arquitecto Java! Si todavía piensas que Java son 200 líneas de getters y setters, prepárate para actualizar tu cerebro."
+          "boardTitle": "JAVA API ESENCIAL",
+          "text": "¡Hola, desarrollador Java! Hoy comprimimos lo mejor de la librería estándar de Java: Collections, NIO.2, Date-Time, Lambdas y Streams."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "List · Set · Map",
+          "text": "Elige bien tu colección: List (ArrayList) mantiene orden y permite duplicados; Set (HashSet) impide duplicados; Map (HashMap) asocia claves únicas a valores."
+        },
+        {
+          "id": 3,
+          "animation": "eureka",
+          "boardTitle": "Lambdas + Streams",
+          "text": "¡Adiós a bucles eternos! Con Streams encadenas operaciones declarativas como filter(), map() y collect() usando expresiones lambda súper legibles."
+        },
+        {
+          "id": 4,
+          "animation": "warning",
+          "boardTitle": "Logging vs System.out",
+          "text": "En producción nunca depures con System.out.println por todas partes: usa una Logging API con niveles (INFO, WARN, ERROR) y maneja excepciones con precisión."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "JAVA API DOMINADA",
+          "text": "¡Genial! Tienes 40 tarjetas de la Java API listas para memorizar."
+        }
+      ]
+    },
+    {
+      "id": "school_jv_02",
+      "categoryId": "java_avanzado",
+      "topicId": "02-java-modern-features",
+      "title": "02. Java Moderno (17-21): Records, Sealed y Virtual Threads",
+      "description": "Descubre cómo Java moderno elimina el código repetitivo y escala la concurrencia.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "laughing",
+          "boardTitle": "JAVA 17 - 21 MODERNO",
+          "text": "¿Todavía alguien dice que Java necesita 200 líneas para una simple clase de datos? ¡JAJA! Muéstrales Java 17 y 21 y verás su cara."
         },
         {
           "id": 2,
           "animation": "eureka",
           "boardTitle": "record User(String name) {}",
-          "text": "¡Boom! Con los Records defines clases inmutables de datos en UNA sola línea: el compilador genera constructor, equals, hashCode y toString automáticamente."
+          "text": "Con un Record defines un portador inmutable de datos en UNA sola línea: el compilador genera constructor, accesores, equals, hashCode y toString."
         },
         {
           "id": 3,
           "animation": "explaining",
-          "boardTitle": "Sealed + Pattern Matching",
-          "text": "Las Sealed Classes controlan exactamente qué clases pueden heredar de un tipo. Combinadas con Pattern Matching en switch, el compilador verifica que cubriste todos los casos."
+          "boardTitle": "Sealed Classes + permits",
+          "text": "Las Sealed Classes definen exactamente qué subclases tienen permiso ('permits') para heredar, haciendo tu jerarquía segura y perfecta para Pattern Matching en switch."
         },
         {
           "id": 4,
           "animation": "coffee",
-          "boardTitle": "Virtual Threads (Java 21)",
-          "text": "Tómate un café tranquilo mientras los Virtual Threads manejan miles de peticiones concurrentes con un coste mínimo en memoria, sin complicar tu código bloqueante."
+          "boardTitle": "Virtual Threads (Java 21) ☕",
+          "text": "Tómate un café relajado mientras millones de Virtual Threads ligeros gestionan peticiones de entrada/salida concurrentes sin ahogar hilos del sistema operativo."
         },
         {
           "id": 5,
-          "animation": "celebrating",
-          "boardTitle": "NIVEL SENIOR +1",
-          "text": "¡Así se hace! Ahora pon a prueba tus reflejos con las tarjetas de Java Avanzado y JPA/Testing."
+          "animation": "superhero",
+          "boardTitle": "JAVA MODERNO PRO ⚡",
+          "text": "¡Nivel senior desbloqueado! Ahora practica estas 40 tarjetas."
         }
       ]
     },
     {
-      "id": "school_linux_systemd",
+      "id": "school_jv_03",
+      "categoryId": "java_avanzado",
+      "topicId": "03-relational-databases",
+      "title": "03. Bases de Datos Relacionales, JDBC y JPA",
+      "description": "Claves primarias/foráneas, SQL, transacciones, JDBC frente a Jakarta Persistence e Hibernate.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "reading",
+          "boardTitle": "SQL · JDBC · JPA",
+          "text": "Toda gran aplicación necesita persistir sus datos con rigor. Hoy conectamos el mundo relacional (tablas, filas y claves) con Java."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "Primary Key & Foreign Key",
+          "text": "Una Primary Key identifica de forma única cada fila (Record) en una tabla, mientras que una Foreign Key enlaza tablas garantizando integridad referencial."
+        },
+        {
+          "id": 3,
+          "animation": "coding",
+          "boardTitle": "JDBC vs Jakarta Persistence",
+          "text": "JDBC te da control directo sobre consultas SQL y conexiones. JPA (implementado por Hibernate) mapea tus clases Java a tablas con anotaciones, JPQL y Criteria API."
+        },
+        {
+          "id": 4,
+          "animation": "warning",
+          "boardTitle": "¡OJO CON TRANSACCIONES!",
+          "text": "Sin transacciones ACID, un error a mitad de una transferencia bancaria podría restar dinero sin sumarlo en destino. Commit si todo va bien, Rollback si algo falla."
+        },
+        {
+          "id": 5,
+          "animation": "trophy",
+          "boardTitle": "70 CONCEPTOS DE BD 🏆",
+          "text": "¡Excelente base! Ponla a prueba en el Quiz Contrarreloj."
+        }
+      ]
+    },
+    {
+      "id": "school_jv_04",
+      "categoryId": "java_avanzado",
+      "topicId": "04-preventing-unexpected-behaviors-with-tests",
+      "title": "04. Testing Profesional: JUnit 5, Mockito y Testcontainers",
+      "description": "Previene bugs antes de producción con el patrón AAA, mocks y bases de datos reales en Docker.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "scientist",
+          "boardTitle": "JUNIT 5 · MOCKITO · DOCKER",
+          "text": "¡Bienvenido al laboratorio de calidad! Probar tu código de forma automatizada es el mejor seguro de vida cuando haces cambios grandes."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "Patrón Arrange - Act - Assert",
+          "text": "Todo buen test sigue 3 pasos claros: Arrange (preparas datos y mocks), Act (ejecutas el método bajo prueba) y Assert (compruebas que el resultado coincide)."
+        },
+        {
+          "id": 3,
+          "animation": "thinking",
+          "boardTitle": "Unit Test vs Integration Test",
+          "text": "Un Unit Test aísla una clase usando Mockito para simular dependencias externas. Un Integration Test comprueba cómo colaboran módulos reales."
+        },
+        {
+          "id": 4,
+          "animation": "mindBlown",
+          "boardTitle": "TESTCONTAINERS + DOCKER",
+          "text": "¡Brutal! Con Testcontainers levantas un contenedor Docker real de MySQL solo durante tus tests de integración y lo destruyes automáticamente al acabar."
+        },
+        {
+          "id": 5,
+          "animation": "celebrating",
+          "boardTitle": "TESTS EN VERDE ✔",
+          "text": "¡Cero sorpresas en producción! Ahora repasa las 60 tarjetas de testing."
+        }
+      ]
+    },
+    {
+      "id": "school_lx_01",
       "categoryId": "linux_systemd",
       "topicId": "01-linux-systemd-boot-process-systemv-targets-services-dependencies",
-      "title": "01. El Viaje del Arranque en Linux y systemd",
-      "description": "Del botón de encendido a PID 1: firmware, GRUB, kernel, targets y systemctl.",
+      "title": "01. systemd, Proceso de Arranque, Targets y Dependencias",
+      "description": "Cómo arranca Linux hasta PID 1, diferencias entre System V y systemd, units y targets.",
       "professorName": "Prof. Memo",
       "dialogues": [
         {
           "id": 1,
           "animation": "greeting",
-          "boardTitle": "LINUX · PID 1",
-          "text": "¡Saludos, sysadmin! ¿Alguna vez te preguntaste qué ocurre exactamente en esos segundos entre pulsar el botón de encendido y ver tu pantalla de login?"
+          "boardTitle": "LINUX · SYSTEMD (PID 1)",
+          "text": "¡Saludos, sysadmin! Vamos a abrir el capó de Linux para ver cómo arranca el sistema desde el encendido hasta que todos los servicios están en marcha."
         },
         {
           "id": 2,
           "animation": "explaining",
-          "boardTitle": "UEFI -> GRUB -> Kernel -> systemd",
-          "text": "La cadena es clara: primero el firmware (BIOS/UEFI) lanza el gestor de arranque (GRUB), que carga el Kernel y el initramfs en memoria. Después, el Kernel arranca systemd como PID 1."
+          "boardTitle": "UEFI -> Bootloader -> Kernel -> PID 1",
+          "text": "El firmware (UEFI/BIOS) entrega el testigo al Bootloader, que carga el Kernel de Linux en memoria. Acto seguido, el Kernel lanza systemd como proceso PID 1."
         },
         {
           "id": 3,
           "animation": "thinking",
-          "boardTitle": "Runlevels vs Targets",
-          "text": "Antes System V usaba runlevels numéricos secuenciales. Hoy systemd organiza el estado del sistema en 'targets' (como multi-user.target o graphical.target) y arranca servicios en paralelo."
+          "boardTitle": "System V vs systemd",
+          "text": "El antiguo System V ejecutaba scripts secuenciales por runlevels. systemd organiza recursos en Units (service, target, mount...) y arranca dependencias en paralelo."
         },
         {
           "id": 4,
-          "animation": "warning",
-          "boardTitle": "start vs enable",
-          "text": "¡Clásico despiste de examen! 'systemctl start' arranca el servicio AHORA, pero tras reiniciar estará apagado. Para que arranque en cada boot necesitas 'systemctl enable' (o 'enable --now')."
+          "animation": "stopwatch",
+          "boardTitle": "systemd-analyze ⚡",
+          "text": "¿Tu Linux tarda mucho en arrancar? Usa 'systemd-analyze blame' para descubrir qué servicio se está tomando demasiado tiempo."
         },
         {
           "id": 5,
           "animation": "celebrating",
-          "boardTitle": "SYSADMIN READY",
-          "text": "¡Impecable! Ya dominas el arranque de Linux. Pasa a los minijuegos para memorizar las unidades y comandos de systemd."
+          "boardTitle": "PID 1 DOMINADO",
+          "text": "¡Impecable! Ya estás listo para memorizar las 40 tarjetas de systemd."
+        }
+      ]
+    },
+    {
+      "id": "school_lx_02",
+      "categoryId": "linux_systemd",
+      "topicId": "02-linux-boot-and-startup",
+      "title": "02. Arranque Profundo: BIOS/UEFI, MBR/GPT, GRUB2 e initramfs",
+      "description": "Del POST y Secure Boot al entorno gráfico, TTYs, SSH, getty y gestión de sesiones con logind.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "sleepy",
+          "boardTitle": "ENCENDIENDO EL EQUIPO...",
+          "text": "Tu ordenador está dormido... pulsas el botón de encendido y en milisegundos comienza una coreografía de hardware y software fascinante."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "POST · BIOS/UEFI · MBR/GPT",
+          "text": "Primero se ejecuta el POST (autocomprobación de hardware). UEFI moderno utiliza tablas de particiones GPT y puede validar firmas con Secure Boot."
+        },
+        {
+          "id": 3,
+          "animation": "eureka",
+          "boardTitle": "GRUB2 + initramfs",
+          "text": "GRUB2 carga el kernel y el initramfs: un mini sistema de archivos temporal en RAM que contiene los drivers necesarios para montar el disco raíz real."
+        },
+        {
+          "id": 4,
+          "animation": "coding",
+          "boardTitle": "TTY · getty · logind · SSH",
+          "text": "Cuando systemd alcanza el target final, getty prepara las consolas TTY, logind gestiona tus sesiones de usuario y sshd te permite entrar remotamente."
+        },
+        {
+          "id": 5,
+          "animation": "rocket",
+          "boardTitle": "ARRANQUE COMPLETADO 🚀",
+          "text": "¡Sistema arriba al 100%! Repasa las 50 tarjetas de arranque e inicio."
+        }
+      ]
+    },
+    {
+      "id": "school_lx_03",
+      "categoryId": "linux_systemd",
+      "topicId": "03-systemd-linux-boot-and-service-control",
+      "title": "03. Control de GRUB, systemctl y Registros con journalctl",
+      "description": "Configura /etc/default/grub, administra servicios con systemctl y diagnostica fallos con journalctl.",
+      "professorName": "Prof. Memo",
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "superhero",
+          "boardTitle": "GRUB · SYSTEMCTL · JOURNALCTL",
+          "text": "¡Ponte la capa de administrador! Hoy toca el control práctico diario: editar GRUB, domar servicios y leer los logs del sistema como un rayo."
+        },
+        {
+          "id": 2,
+          "animation": "warning",
+          "boardTitle": "NO edites grub.cfg directo ❌",
+          "text": "¡Atención! Nunca edites /boot/grub/grub.cfg a mano. Modifica /etc/default/grub (como GRUB_CMDLINE_LINUX_DEFAULT) y regenera con 'update-grub'."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "start vs enable",
+          "text": "'systemctl start' arranca el servicio ahora mismo, pero 'systemctl enable' hace que arranque en futuros reinicios. Usa 'enable --now' para hacer ambas cosas a la vez."
+        },
+        {
+          "id": 4,
+          "animation": "detective",
+          "boardTitle": "journalctl -u servicio -xe",
+          "text": "¿Un servicio falló al iniciar? Saca la lupa de 'journalctl -u <unidad>' para inspeccionar exactamente qué error registró el diario de systemd."
+        },
+        {
+          "id": 5,
+          "animation": "trophy",
+          "boardTitle": "MAESTRO SYSADMIN 🏆",
+          "text": "¡Brutal! Ya tienes las 60 tarjetas listas para dominar el control de servicios."
         }
       ]
     }

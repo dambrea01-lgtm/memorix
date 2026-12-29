@@ -6,13 +6,17 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
 
 ### Añadido
 - **Nueva sección Escuela (Profesor animado con Flutter Flame)**:
-  - Motor `ProfessorClassroomGame` (`flame`) con **7 animaciones modernas y expresivas** del *Prof. Memo*: `greeting` (saludo y guiño), `explaining` (pizarra inteligente + puntero láser), `eureka` (bombilla brillante y destello en gafas), `thinking` (interrogaciones flotantes), `warning` (alerta cómica con gota de sudor), `coffee` (taza humeante relajada) y `celebrating` (salto + confeti).
+  - Motor `ProfessorClassroomGame` (`flame`) con **20 animaciones modernas y expresivas** del *Prof. Memo*: `greeting`, `explaining`, `eureka`, `thinking`, `warning`, `coffee`, `celebrating`, `mindBlown`, `coding`, `detective`, `laughing`, `sleepy`, `superhero`, `magic`, `scientist`, `music`, `stopwatch`, `trophy`, `reading` y `rocket`.
   - Escenario interactivo (toca para lanzar chispas/reacción) con pizarra inteligente reactiva y boca sincronizada con el texto.
   - **Cuadrante de diálogo moderno estilo RPG** debajo de la animación con efecto máquina de escribir, flecha animada pulsante para continuar, botón Anterior, atajos de teclado (`Espacio`, `Enter`, `←`, `→`) y acceso directo a Flashcards/Juegos al finalizar.
-  - **5 clases precargadas** (`assets/data/school_lessons.json`), una para cada temática inicial.
+  - **19 clases precargadas** (`assets/data/school_lessons.json`), una por cada temario existente en las 5 temáticas.
+- **2 nuevos minijuegos educativos conectados a los JSON locales**:
+  - **Quiz Contrarreloj**: test de 4 opciones con reloj de 20s, bonificación por rapidez, rachas, cambio de dirección (Concepto ↔ Definición) y repaso de fallos.
+  - **Verdadero o Falso Express**: ráfaga rápida con 3 vidas (corazones), rachas y corrección educativa mostrando la definición real.
 - **Creador de Clases de Escuela**:
-  - Editor visual para añadir/reordenar diálogos eligiendo la animación de Flame y el texto de la pizarra en cada paso, con prueba inmediata en el aula.
+  - Editor visual para añadir/reordenar diálogos eligiendo cualquiera de las 20 animaciones de Flame y el texto de la pizarra en cada paso, con prueba inmediata en el aula.
   - Modo JSON de Escuela (importar `.json`, plantilla, formateo y validación en tiempo real).
+- **Documentación Dartdoc completa** y comentarios explicativos en español en todos los archivos Dart del proyecto.
 
 ### Mejorado
 - **Editor visual por defecto**: al entrar en *Crear*, ahora abre directamente en el **Creador Visual (sin JSON)** tanto para Tarjetas como para Clases de Escuela, manteniendo el **Modo JSON** como segunda pestaña.

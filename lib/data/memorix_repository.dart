@@ -8,26 +8,46 @@ import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../models/user_profile.dart';
 
+/// Resultado estructurado de analizar y validar un JSON de temario de tarjetas.
 class TopicParseResult {
+  /// Crea un resultado con [topic] si fue válido o con [error] explicativo.
   const TopicParseResult({this.topic, this.error});
 
+  /// Temario listo para usar cuando la validación es exitosa.
   final StudyTopic? topic;
+
+  /// Mensaje descriptivo en español si ocurrió un error de formato o esquema.
   final String? error;
 
+  /// Indica si el JSON superó todas las validaciones.
   bool get isValid => topic != null && error == null;
 }
 
+/// Resultado estructurado de analizar y validar un JSON de clase de Escuela.
 class SchoolLessonParseResult {
+  /// Crea un resultado con [lesson] si fue válido o con [error] explicativo.
   const SchoolLessonParseResult({this.lesson, this.error});
 
+  /// Lección escolar lista para usar en el aula Flame.
   final SchoolLesson? lesson;
+
+  /// Mensaje de error en español si el JSON no cumple el esquema esperado.
   final String? error;
 
+  /// Indica si el JSON de la lección es válido.
   bool get isValid => lesson != null && error == null;
 }
 
+/// Capa de acceso a datos local de **Memorix**.
+///
+/// Combina los archivos JSON precargados en `assets/data/` con los datos
+/// personalizados creados por el usuario y persistidos en `SharedPreferences`
+/// (compatible con Android, iOS, Web, Windows, macOS y Linux).
 class MemorixRepository {
+  /// Ruta al índice maestro de temáticas y temarios precargados.
   static const String catalogAssetPath = 'assets/data/catalog.json';
+
+  /// Ruta al archivo JSON con las clases iniciales del profesor.
   static const String schoolLessonsAssetPath = 'assets/data/school_lessons.json';
   static const String _customCategoriesKey = 'memorix_custom_categories_v1';
   static const String _customTopicsKey = 'memorix_custom_topics_v1';
@@ -349,6 +369,7 @@ class MemorixRepository {
     return trimmed.isEmpty ? 'temario' : trimmed;
   }
 
+  /// Devuelve una plantilla JSON de ejemplo válida para crear temarios de tarjetas.
   static String sampleJsonTemplate() {
     const sample = {
       'metadata': {
@@ -382,6 +403,7 @@ class MemorixRepository {
     return encoder.convert(sample);
   }
 
+  /// Devuelve una plantilla JSON de ejemplo válida para crear clases de Escuela.
   static String sampleSchoolLessonJsonTemplate() {
     const sample = {
       'metadata': {

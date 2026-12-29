@@ -7,7 +7,13 @@ import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import 'category_detail_screen.dart';
 
+/// Pantalla principal del catálogo de **Temáticas** y temarios de estudio.
+///
+/// Muestra el resumen global del progreso, un buscador en vivo por temática o
+/// tema, una cuadrícula animada de temáticas y un diálogo para crear nuevas
+/// temáticas personalizadas con icono y color propios.
 class CategoriesScreen extends StatefulWidget {
+  /// Crea la pantalla de temáticas con accesos directos al Editor y a Juegos.
   const CategoriesScreen({
     super.key,
     required this.store,
@@ -15,8 +21,13 @@ class CategoriesScreen extends StatefulWidget {
     required this.onOpenGames,
   });
 
+  /// Almacén global de temáticas y progreso del usuario.
   final MemorixStore store;
+
+  /// Callback para abrir el Editor con un temario existente o uno nuevo.
   final void Function(StudyTopic? topic) onOpenEditor;
+
+  /// Callback para saltar a la pestaña de Juegos.
   final VoidCallback onOpenGames;
 
   @override

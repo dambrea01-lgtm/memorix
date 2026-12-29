@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/school_lesson.dart';
 
+/// Partícula de confeti/chispa gestionada en el bucle de actualización de Flame.
 class _ConfettiParticle {
   _ConfettiParticle({
     required this.x,
@@ -27,6 +28,7 @@ class _ConfettiParticle {
   double size;
 }
 
+/// Punto luminoso ambiental que flota suavemente en el fondo del aula.
 class _AmbientSparkle {
   _AmbientSparkle({
     required this.rx,
@@ -43,9 +45,18 @@ class _AmbientSparkle {
   final double phase;
 }
 
-/// Interactive Flutter Flame classroom stage starring Prof. Memo.
-/// Renders modern vector animations, a dynamic smartboard, props, and particle FX.
+/// Escenario interactivo de aula desarrollado con **Flutter Flame**.
+///
+/// Dibuja de forma vectorial (sin pérdida de nitidez a cualquier resolución):
+/// - Un fondo atmosférico con foco de luz que cambia según el estado actual.
+/// - Una pizarra inteligente dinámica con el concepto clave (`_boardTitle`)
+///   y barras de ecualizador sincronizadas mientras el profesor habla.
+/// - Al personaje **Prof. Memo** con parpadeo natural, boca sincronizada con
+///   el texto y **20 animaciones únicas** definidas en [ProfessorAnimation].
+/// - Efectos de partículas y accesorios (lupa, portátil, varita, cohete,
+///   trofeo, capa heroica, matraz químico, auriculares, cronómetro, libro, etc.).
 class ProfessorClassroomGame extends FlameGame with TapCallbacks {
+  /// Inicializa el aula con un estado de animación, título de pizarra y color.
   ProfessorClassroomGame({
     ProfessorAnimation initialMood = ProfessorAnimation.greeting,
     String initialBoardTitle = 'MEMORIX ESCUELA',
@@ -59,6 +70,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
   Color _accentColor;
   bool _isTalking = true;
 
+  // Relojes internos de animación (segundos acumulados).
   double _time = 0;
   double _moodTime = 0;
   double _blinkTimer = 0;
@@ -75,22 +87,22 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    // Generamos destellos ambientales deterministas distribuidos por el fondo.
     _sparkles = List.generate(
-      14,
+      16,
       (i) => _AmbientSparkle(
-        rx: (i * 0.073 + 0.05) % 0.94,
-        ry: (i * 0.137 + 0.08) % 0.72,
-        radius: 2.2 + (i % 4) * 1.1,
+        rx: (i * 0.071 + 0.04) % 0.94,
+        ry: (i * 0.133 + 0.08) % 0.72,
+        radius: 2.0 + (i % 4) * 1.1,
         speed: 0.7 + (i % 3) * 0.45,
         phase: i * 1.1,
       ),
     );
-    if (_mood == ProfessorAnimation.celebrating ||
-        _mood == ProfessorAnimation.greeting) {
-      _spawnBurst(count: 24);
-    }
+    _triggerMoodBurst(_mood);
   }
 
+  /// Actualiza la animación activa del profesor, el texto en la pizarra y
+  /// si la boca debe moverse al ritmo del efecto máquina de escribir.
   void updateState({
     required ProfessorAnimation mood,
     required String boardTitle,
@@ -99,7 +111,8 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
   }) {
     final moodChanged = mood != _mood;
     _mood = mood;
-    _boardTitle = boardTitle.trim().isEmpty ? 'MEMORIX ESCUELA' : boardTitle.trim();
+    _boardTitle =
+        boardTitle.trim().isEmpty ? 'MEMORIX ESCUELA' : boardTitle.trim();
     _isTalking = isTalking;
     if (accentColor != null) {
       _accentColor = accentColor;
@@ -107,48 +120,65 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     if (moodChanged) {
       _moodTime = 0;
       _tapBounce = 1.0;
-      if (mood == ProfessorAnimation.celebrating) {
-        _spawnBurst(count: 42);
-      } else if (mood == ProfessorAnimation.eureka ||
-          mood == ProfessorAnimation.greeting) {
-        _spawnBurst(count: 18);
-      }
+      _triggerMoodBurst(mood);
     }
   }
 
+  /// Activa o detiene la animación de habla (boca y ecualizador de la pizarra).
   void setTalking(bool talking) {
     _isTalking = talking;
   }
 
+  /// Lanza partículas iniciales al entrar en estados especialmente festivos.
+  void _triggerMoodBurst(ProfessorAnimation mood) {
+    if (mood == ProfessorAnimation.celebrating ||
+        mood == ProfessorAnimation.trophy) {
+      _spawnBurst(count: 40);
+    } else if (mood == ProfessorAnimation.eureka ||
+        mood == ProfessorAnimation.greeting ||
+        mood == ProfessorAnimation.magic ||
+        mood == ProfessorAnimation.mindBlown ||
+        mood == ProfessorAnimation.rocket) {
+      _spawnBurst(count: 20);
+    }
+  }
+
+  /// Al tocar el lienzo, el profesor da un salto gracioso y lanza chispas.
   @override
   void onTapDown(TapDownEvent event) {
     super.onTapDown(event);
     _tapBounce = 1.0;
-    _spawnBurst(count: 14, originX: event.localPosition.x, originY: event.localPosition.y);
+    _spawnBurst(
+      count: 14,
+      originX: event.localPosition.x,
+      originY: event.localPosition.y,
+    );
   }
 
+  /// Genera una ráfaga de partículas coloridas con física básica de gravedad.
   void _spawnBurst({int count = 20, double? originX, double? originY}) {
     final w = size.x > 0 ? size.x : 600.0;
     final h = size.y > 0 ? size.y : 300.0;
-    final ox = originX ?? w * 0.28;
-    final oy = originY ?? h * 0.45;
+    final ox = originX ?? w * 0.27;
+    final oy = originY ?? h * 0.44;
     const palette = [
       Color(0xFF6C63FF),
       Color(0xFF34D399),
       Color(0xFFFBBF24),
       Color(0xFF38BDF8),
       Color(0xFFF472B6),
+      Color(0xFFA855F7),
       Color(0xFFFFFFFF),
     ];
     for (var i = 0; i < count; i++) {
       final angle = -math.pi * _rng.nextDouble();
-      final speed = 70 + _rng.nextDouble() * 170;
+      final speed = 75 + _rng.nextDouble() * 175;
       _confetti.add(
         _ConfettiParticle(
-          x: ox + (_rng.nextDouble() - 0.5) * 30,
+          x: ox + (_rng.nextDouble() - 0.5) * 32,
           y: oy + (_rng.nextDouble() - 0.5) * 20,
           vx: math.cos(angle) * speed,
-          vy: math.sin(angle) * speed - 40,
+          vy: math.sin(angle) * speed - 45,
           rotation: _rng.nextDouble() * math.pi * 2,
           vRot: (_rng.nextDouble() - 0.5) * 8,
           color: palette[_rng.nextInt(palette.length)],
@@ -161,14 +191,16 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
   @override
   void update(double dt) {
     super.update(dt);
+    // Limitamos dt para evitar saltos bruscos si la pestaña pierde foco.
     final clampedDt = dt.clamp(0.0, 0.05);
     _time += clampedDt;
     _moodTime += clampedDt;
+
     if (_tapBounce > 0) {
       _tapBounce = (_tapBounce - clampedDt * 3.2).clamp(0.0, 1.0);
     }
 
-    // Natural eye blinking
+    // Parpadeo natural cada ~3.1 segundos.
     _blinkTimer += clampedDt;
     if (!_isBlinking && _blinkTimer > 3.1) {
       _isBlinking = true;
@@ -178,15 +210,20 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       _blinkTimer = 0;
     }
 
-    // Continuous celebration confetti
-    if (_mood == ProfessorAnimation.celebrating &&
-        _confetti.length < 36 &&
+    // Lluvia continua de confeti en celebraciones y trofeo.
+    if ((_mood == ProfessorAnimation.celebrating ||
+            _mood == ProfessorAnimation.trophy) &&
+        _confetti.length < 38 &&
         _rng.nextDouble() < 0.25) {
       final w = size.x > 0 ? size.x : 600.0;
-      _spawnBurst(count: 3, originX: w * (0.15 + _rng.nextDouble() * 0.7), originY: 16);
+      _spawnBurst(
+        count: 3,
+        originX: w * (0.14 + _rng.nextDouble() * 0.72),
+        originY: 16,
+      );
     }
 
-    // Update particles
+    // Actualización cinemática de partículas.
     for (final p in _confetti) {
       p.x += p.vx * clampedDt;
       p.y += p.vy * clampedDt;
@@ -213,6 +250,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     _drawConfetti(canvas);
   }
 
+  /// Dibuja el degradado nocturno moderno del aula y el foco de luz del estado.
   void _drawBackdrop(Canvas canvas, double w, double h) {
     final bgRect = Rect.fromLTWH(0, 0, w, h);
     final bgPaint = Paint()
@@ -221,32 +259,47 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         end: Alignment.bottomRight,
         colors: [
           const Color(0xFF0F172A),
-          Color.lerp(const Color(0xFF1E1B4B), _mood.color, 0.22)!,
+          Color.lerp(const Color(0xFF1E1B4B), _mood.color, 0.24)!,
           const Color(0xFF111827),
         ],
       ).createShader(bgRect);
     canvas.drawRect(bgRect, bgPaint);
 
-    // Subtle radial spotlight behind professor
+    // Foco radial detrás del profesor.
     final spotlightCenter = Offset(w * 0.27, h * 0.56);
     final spotlightPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          _mood.color.withValues(alpha: 0.28),
+          _mood.color.withValues(alpha: 0.3),
           Colors.transparent,
         ],
       ).createShader(Rect.fromCircle(center: spotlightCenter, radius: h * 0.72));
     canvas.drawCircle(spotlightCenter, h * 0.72, spotlightPaint);
 
-    // Floating ambient sparkles
+    // Líneas de velocidad dinámicas en modo contrarreloj o superhéroe.
+    if (_mood == ProfessorAnimation.stopwatch ||
+        _mood == ProfessorAnimation.superhero) {
+      final linePaint = Paint()
+        ..color = _mood.color.withValues(alpha: 0.16)
+        ..strokeWidth = 2;
+      for (var i = 0; i < 6; i++) {
+        final y = h * (0.14 + i * 0.11);
+        final xStart = ((_time * 320 + i * 110) % (w + 160)) - 160;
+        canvas.drawLine(Offset(xStart, y), Offset(xStart + 90, y), linePaint);
+      }
+    }
+
+    // Destellos flotantes ambientales.
     for (final s in _sparkles) {
       final yOffset = math.sin(_time * s.speed + s.phase) * 8;
-      final alpha = 0.16 + 0.18 * (0.5 + 0.5 * math.sin(_time * s.speed * 1.4 + s.phase));
+      final alpha = 0.14 +
+          0.2 * (0.5 + 0.5 * math.sin(_time * s.speed * 1.4 + s.phase));
       final p = Paint()..color = Colors.white.withValues(alpha: alpha);
       canvas.drawCircle(Offset(w * s.rx, h * s.ry + yOffset), s.radius, p);
     }
   }
 
+  /// Dibuja la pizarra inteligente derecha con el título activo y ondas de voz.
   void _drawSmartboard(Canvas canvas, double w, double h) {
     final isCompact = w < 460;
     final boardLeft = isCompact ? w * 0.44 : w * 0.46;
@@ -260,41 +313,55 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       const Radius.circular(18),
     );
 
-    // Glow border
-    final glowPaint = Paint()
-      ..color = _mood.color.withValues(alpha: 0.24)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-    canvas.drawRRect(boardRect, glowPaint);
+    // Resplandor exterior reactivo al color de la animación.
+    canvas.drawRRect(
+      boardRect,
+      Paint()
+        ..color = _mood.color.withValues(alpha: 0.24)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
 
-    // Board surface
-    final surfacePaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF17253B), Color(0xFF0E1729)],
-      ).createShader(boardRect.outerRect);
-    canvas.drawRRect(boardRect, surfacePaint);
+    // Fondo oscuro estilo pantalla inteligente.
+    canvas.drawRRect(
+      boardRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF17253B), Color(0xFF0E1729)],
+        ).createShader(boardRect.outerRect),
+    );
 
-    // Subtle grid lines
+    // Cuadrícula sutil de pizarra.
     final gridPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.045)
       ..strokeWidth = 1;
     const step = 22.0;
     for (var x = boardLeft + step; x < boardRight; x += step) {
-      canvas.drawLine(Offset(x, boardTop + 8), Offset(x, boardBottom - 8), gridPaint);
+      canvas.drawLine(
+        Offset(x, boardTop + 8),
+        Offset(x, boardBottom - 8),
+        gridPaint,
+      );
     }
     for (var y = boardTop + step; y < boardBottom; y += step) {
-      canvas.drawLine(Offset(boardLeft + 8, y), Offset(boardRight - 8, y), gridPaint);
+      canvas.drawLine(
+        Offset(boardLeft + 8, y),
+        Offset(boardRight - 8, y),
+        gridPaint,
+      );
     }
 
-    // Frame stroke
-    final framePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..color = _mood.color.withValues(alpha: 0.65);
-    canvas.drawRRect(boardRect, framePaint);
+    // Marco luminoso.
+    canvas.drawRRect(
+      boardRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..color = _mood.color.withValues(alpha: 0.65),
+    );
 
-    // Top window dots
+    // Tres puntos decorativos estilo ventana moderna.
     const dotColors = [Color(0xFFEF4444), Color(0xFFF59E0B), Color(0xFF10B981)];
     for (var i = 0; i < 3; i++) {
       canvas.drawCircle(
@@ -304,11 +371,12 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       );
     }
 
-    // Live audio/teaching waveform bars on smartboard bottom
+    // Ecualizador de audio en la parte inferior de la pizarra.
     final barCount = ((boardRight - boardLeft - 40) / 14).floor().clamp(6, 18);
     final barBaseY = boardBottom - 16;
     for (var i = 0; i < barCount; i++) {
-      final amp = _isTalking
+      final isMusicOrTalking = _isTalking || _mood == ProfessorAnimation.music;
+      final amp = isMusicOrTalking
           ? (0.35 + 0.65 * (0.5 + 0.5 * math.sin(_time * 9 + i * 0.7)))
           : (0.18 + 0.14 * (0.5 + 0.5 * math.sin(_time * 2 + i * 0.5)));
       final barH = 6 + amp * 16;
@@ -322,7 +390,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       );
     }
 
-    // Board title text
+    // Texto principal proyectado en la pizarra.
     final tp = TextPainter(
       text: TextSpan(
         text: _boardTitle,
@@ -341,16 +409,19 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     );
     final maxTextW = (boardRight - boardLeft - 28).clamp(60.0, 480.0);
     tp.layout(maxWidth: maxTextW);
-    final textOffset = Offset(
-      boardLeft + (boardRight - boardLeft - tp.width) / 2,
-      boardTop + (boardBottom - boardTop - tp.height) / 2 - 6,
+    tp.paint(
+      canvas,
+      Offset(
+        boardLeft + (boardRight - boardLeft - tp.width) / 2,
+        boardTop + (boardBottom - boardTop - tp.height) / 2 - 6,
+      ),
     );
-    tp.paint(canvas, textOffset);
 
-    // Laser pointer dot when explaining
+    // Puntero láser animado en modo explicando.
     if (_mood == ProfessorAnimation.explaining) {
       final lx = boardLeft +
-          (boardRight - boardLeft) * (0.28 + 0.44 * (0.5 + 0.5 * math.sin(_time * 2.4)));
+          (boardRight - boardLeft) *
+              (0.28 + 0.44 * (0.5 + 0.5 * math.sin(_time * 2.4)));
       final ly = boardTop +
           (boardBottom - boardTop) * (0.38 + 0.22 * math.cos(_time * 3.1));
       canvas.drawCircle(
@@ -360,28 +431,49 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
           ..color = const Color(0xFF38BDF8).withValues(alpha: 0.35)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       );
-      canvas.drawCircle(Offset(lx, ly), 3.8, Paint()..color = const Color(0xFF7DD3FC));
+      canvas.drawCircle(
+        Offset(lx, ly),
+        3.8,
+        Paint()..color = const Color(0xFF7DD3FC),
+      );
+    }
+
+    // Estela de estrellas mágicas sobre la pizarra en modo magia.
+    if (_mood == ProfessorAnimation.magic) {
+      for (var i = 0; i < 4; i++) {
+        final phase = (_time * 1.6 + i * 0.25) % 1.0;
+        final mx = boardLeft + (boardRight - boardLeft) * phase;
+        final my = boardTop +
+            (boardBottom - boardTop) * (0.5 + 0.22 * math.sin(phase * 8));
+        canvas.drawCircle(
+          Offset(mx, my),
+          4.5 * (1 - phase * 0.3),
+          Paint()..color = const Color(0xFFE879F9).withValues(alpha: 1 - phase),
+        );
+      }
     }
   }
 
+  /// Dibuja el escritorio del profesor en primer plano y una pila de libros.
   void _drawDesk(Canvas canvas, double w, double h) {
     final deskY = h * 0.80;
     final deskRect = Rect.fromLTWH(0, deskY, w, h - deskY);
-    final deskPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
-      ).createShader(deskRect);
-    canvas.drawRect(deskRect, deskPaint);
+    canvas.drawRect(
+      deskRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+        ).createShader(deskRect),
+    );
 
-    // Desk accent top trim
     canvas.drawRect(
       Rect.fromLTWH(0, deskY, w, 3),
       Paint()..color = _accentColor.withValues(alpha: 0.45),
     );
 
-    // Decorative mini book stack on right side of desk
+    // Mini pila decorativa de libros en el borde derecho.
     final bx = w - 82;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -399,12 +491,13 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     );
   }
 
+  /// Dibuja el cuerpo, accesorios y cabeza animada del Prof. Memo según [_mood].
   void _drawProfessor(Canvas canvas, double w, double h) {
     final scale = (h / 270).clamp(0.68, 1.25);
     final baseX = w < 460 ? w * 0.24 : w * 0.26;
     final deskY = h * 0.80;
 
-    // Motion calculations based on mood
+    // Cinemática corporal adaptada a cada una de las 20 animaciones.
     double bounceY = math.sin(_time * 3.0) * 3.5;
     double headTilt = math.sin(_time * 1.8) * 0.035;
     double jitterX = 0;
@@ -415,47 +508,93 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         headTilt = math.sin(_time * 4.0) * 0.08;
         break;
       case ProfessorAnimation.explaining:
+      case ProfessorAnimation.magic:
         bounceY = math.sin(_time * 4.0) * 3.0;
         headTilt = 0.05 + math.sin(_time * 2.5) * 0.04;
         break;
       case ProfessorAnimation.eureka:
-        bounceY = -math.sin(_moodTime * 6.5).abs() * 14 * math.exp(-_moodTime * 0.35) +
-            math.sin(_time * 4.0) * 3;
+        bounceY =
+            -math.sin(_moodTime * 6.5).abs() * 14 * math.exp(-_moodTime * 0.35) +
+                math.sin(_time * 4.0) * 3;
         headTilt = -0.05;
         break;
       case ProfessorAnimation.thinking:
+      case ProfessorAnimation.detective:
         bounceY = math.sin(_time * 2.0) * 2.0;
         headTilt = -0.14 + math.sin(_time * 1.6) * 0.05;
         break;
       case ProfessorAnimation.warning:
-        jitterX = math.sin(_time * 36) * 2.4;
+      case ProfessorAnimation.mindBlown:
+      case ProfessorAnimation.stopwatch:
+        jitterX = math.sin(_time * 34) * 2.5;
         bounceY = -math.sin(_time * 8.0).abs() * 5;
         headTilt = math.sin(_time * 12) * 0.07;
         break;
       case ProfessorAnimation.coffee:
+      case ProfessorAnimation.reading:
         bounceY = math.sin(_time * 1.8) * 2.5;
-        headTilt = math.sin(_time * 1.2) * 0.05;
+        headTilt = math.sin(_time * 1.2) * 0.04;
         break;
       case ProfessorAnimation.celebrating:
+      case ProfessorAnimation.trophy:
+      case ProfessorAnimation.rocket:
         bounceY = -math.sin(_time * 7.2).abs() * 16;
         headTilt = math.sin(_time * 5.0) * 0.1;
         break;
+      case ProfessorAnimation.coding:
+        bounceY = math.sin(_time * 14) * 1.8;
+        headTilt = 0.08;
+        break;
+      case ProfessorAnimation.laughing:
+        bounceY = -math.sin(_time * 12).abs() * 8;
+        headTilt = -0.1 + math.sin(_time * 10) * 0.09;
+        break;
+      case ProfessorAnimation.sleepy:
+        bounceY = math.sin(_time * 1.2) * 3;
+        headTilt = 0.16 + math.sin(_time * 1.2) * 0.08;
+        break;
+      case ProfessorAnimation.superhero:
+        bounceY = -12 + math.sin(_time * 3.5) * 6; // Flotación heroica.
+        headTilt = -0.04;
+        break;
+      case ProfessorAnimation.scientist:
+        bounceY = math.sin(_time * 3.6) * 3;
+        headTilt = 0.06;
+        break;
+      case ProfessorAnimation.music:
+        bounceY = -math.sin(_time * 7.5).abs() * 6;
+        headTilt = math.sin(_time * 7.5) * 0.14; // Cabeceo rítmico.
+        break;
     }
 
-    // Extra playful hop when tapped or switching moods
     final tapLift = math.sin(_tapBounce * math.pi) * 16;
 
     canvas.save();
     canvas.translate(baseX + jitterX, deskY + bounceY - tapLift);
     canvas.scale(scale, scale);
 
-    // Shadow on desk
+    // Sombra proyectada sobre el escritorio.
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(0, -bounceY + tapLift + 4), width: 112, height: 14),
+      Rect.fromCenter(
+        center: Offset(0, -bounceY + tapLift + 4),
+        width: 112,
+        height: 14,
+      ),
       Paint()..color = Colors.black.withValues(alpha: 0.32),
     );
 
-    // Torso (modern indigo cardigan + white shirt + coral bowtie)
+    // Capa ondeante detrás del torso en modo Superhéroe.
+    if (_mood == ProfessorAnimation.superhero) {
+      final capeWave = math.sin(_time * 9) * 12;
+      final cape = Path()
+        ..moveTo(-26, -70)
+        ..quadraticBezierTo(-74, -44 + capeWave, -86, 4 + capeWave * 0.6)
+        ..lineTo(-24, 0)
+        ..close();
+      canvas.drawPath(cape, Paint()..color = const Color(0xFFE11D48));
+    }
+
+    // Torso (cárdigan índigo moderno + camisa blanca + pajarita coral).
     final bodyPath = RRect.fromRectAndCorners(
       const Rect.fromLTRB(-44, -76, 44, 6),
       topLeft: const Radius.circular(34),
@@ -466,14 +605,16 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     canvas.drawRRect(
       bodyPath,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF4F46E5), Color(0xFF312E81)],
+          colors: _mood == ProfessorAnimation.scientist
+              ? const [Color(0xFFF8FAFC), Color(0xFFCBD5E1)] // Bata de laboratorio.
+              : const [Color(0xFF4F46E5), Color(0xFF312E81)],
         ).createShader(bodyPath.outerRect),
     );
 
-    // Crisp white shirt V-collar
+    // Cuello de camisa blanca.
     final collar = Path()
       ..moveTo(-16, -74)
       ..lineTo(0, -40)
@@ -481,7 +622,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..close();
     canvas.drawPath(collar, Paint()..color = const Color(0xFFF8FAFC));
 
-    // Coral bowtie
+    // Pajarita coral característica del Prof. Memo.
     final bowtiePaint = Paint()..color = const Color(0xFFF43F5E);
     final leftBow = Path()
       ..moveTo(0, -60)
@@ -495,9 +636,13 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..close();
     canvas.drawPath(leftBow, bowtiePaint);
     canvas.drawPath(rightBow, bowtiePaint);
-    canvas.drawCircle(const Offset(0, -60), 4, Paint()..color = const Color(0xFFFB7185));
+    canvas.drawCircle(
+      const Offset(0, -60),
+      4,
+      Paint()..color = const Color(0xFFFB7185),
+    );
 
-    // Pocket badge
+    // Insignia de bolsillo.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(16, -44, 18, 12),
@@ -506,10 +651,10 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       Paint()..color = const Color(0xFF818CF8).withValues(alpha: 0.55),
     );
 
-    // Arms (animated per mood)
-    _drawArms(canvas);
+    // Brazos y accesorios específicos de cada animación.
+    _drawArmsAndProps(canvas);
 
-    // Neck
+    // Cuello.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(-11, -86, 22, 18),
@@ -518,7 +663,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       Paint()..color = const Color(0xFFF3C6A5),
     );
 
-    // Head group (rotates with headTilt)
+    // Grupo de la cabeza (gira con headTilt).
     canvas.save();
     canvas.translate(0, -118);
     canvas.rotate(headTilt);
@@ -528,9 +673,13 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     canvas.restore();
   }
 
-  void _drawArms(Canvas canvas) {
+  /// Dibuja ambos brazos y los objetos/accesorios de las 20 animaciones.
+  void _drawArmsAndProps(Canvas canvas) {
+    final sleeveColor = _mood == ProfessorAnimation.scientist
+        ? const Color(0xFFE2E8F0)
+        : const Color(0xFF4338CA);
     final sleevePaint = Paint()
-      ..color = const Color(0xFF4338CA)
+      ..color = sleeveColor
       ..strokeWidth = 17
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
@@ -538,7 +687,6 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
 
     switch (_mood) {
       case ProfessorAnimation.greeting:
-        // Left resting, right waving high!
         canvas.drawLine(const Offset(-38, -56), const Offset(-52, -24), sleevePaint);
         canvas.drawCircle(const Offset(-52, -22), 9, handPaint);
 
@@ -549,14 +697,12 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         break;
 
       case ProfessorAnimation.explaining:
-        // Left resting, right holding pointer toward smartboard
         canvas.drawLine(const Offset(-38, -56), const Offset(-48, -24), sleevePaint);
         canvas.drawCircle(const Offset(-48, -22), 9, handPaint);
 
         final pointY = -72 + math.sin(_time * 4.5) * 8;
         final handPos = Offset(62, pointY);
         canvas.drawLine(const Offset(36, -56), handPos, sleevePaint);
-        // Sleek pointer stick
         canvas.drawLine(
           handPos,
           Offset(102, pointY - 22),
@@ -569,7 +715,6 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         break;
 
       case ProfessorAnimation.thinking:
-        // Left resting, right hand up to chin
         canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
         canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
 
@@ -581,7 +726,6 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
 
       case ProfessorAnimation.celebrating:
       case ProfessorAnimation.eureka:
-        // Both arms raised high!
         final lift = math.sin(_time * 9) * 8;
         final lHand = Offset(-56, -104 + lift);
         final rHand = Offset(56, -104 - lift);
@@ -592,10 +736,11 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         break;
 
       case ProfessorAnimation.warning:
-        // Hands raised in comedic panic beside cheeks
-        final shake = math.sin(_time * 28) * 3;
-        final lHand = Offset(-46 + shake, -78);
-        final rHand = Offset(46 - shake, -78);
+      case ProfessorAnimation.mindBlown:
+        final shake = math.sin(_time * 26) * 3;
+        final yTarget = _mood == ProfessorAnimation.mindBlown ? -112.0 : -78.0;
+        final lHand = Offset(-46 + shake, yTarget);
+        final rHand = Offset(46 - shake, yTarget);
         canvas.drawLine(const Offset(-36, -56), lHand, sleevePaint);
         canvas.drawLine(const Offset(36, -56), rHand, sleevePaint);
         canvas.drawCircle(lHand, 9, handPaint);
@@ -603,14 +748,12 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         break;
 
       case ProfessorAnimation.coffee:
-        // Left resting, right holding steaming coffee mug
         canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
         canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
 
         final mugY = -48 + math.sin(_time * 2.2) * 3;
         final handPos = Offset(48, mugY);
         canvas.drawLine(const Offset(36, -56), handPos, sleevePaint);
-        // Mug body
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(44, mugY - 14, 24, 24),
@@ -618,7 +761,6 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
           ),
           Paint()..color = const Color(0xFF10B981),
         );
-        // Mug handle
         canvas.drawArc(
           Rect.fromLTWH(64, mugY - 9, 10, 14),
           -math.pi / 2,
@@ -629,7 +771,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3,
         );
-        // Rising steam waves
+        // Vapor ascendente animado.
         for (var i = 0; i < 2; i++) {
           final steamPhase = (_time * 1.8 + i * 0.9) % 1.0;
           final sx = 52.0 + i * 8 + math.sin(_time * 5 + i) * 3;
@@ -642,16 +784,266 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         }
         canvas.drawCircle(handPos, 8.5, handPaint);
         break;
+
+      case ProfessorAnimation.coding:
+        // Portátil holográfico + manos tecleando rápido.
+        final lType = math.sin(_time * 22) * 4;
+        final rType = math.cos(_time * 22) * 4;
+        canvas.drawLine(const Offset(-36, -56), Offset(-24, -18 + lType), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), Offset(24, -18 + rType), sleevePaint);
+        canvas.drawCircle(Offset(-24, -18 + lType), 8, handPaint);
+        canvas.drawCircle(Offset(24, -18 + rType), 8, handPaint);
+        // Pantalla del portátil.
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-34, -36, 68, 36),
+            const Radius.circular(8),
+          ),
+          Paint()..color = const Color(0xFF0F172A),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-34, -36, 68, 36),
+            const Radius.circular(8),
+          ),
+          Paint()
+            ..color = const Color(0xFF06B6D4)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2,
+        );
+        canvas.drawCircle(
+          const Offset(0, -18),
+          6,
+          Paint()..color = const Color(0xFF22D3EE).withValues(alpha: 0.75),
+        );
+        break;
+
+      case ProfessorAnimation.detective:
+        // Lupa gigante inspeccionando al frente.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+
+        final glassOffset = Offset(34 + math.sin(_time * 2.5) * 6, -96);
+        canvas.drawLine(const Offset(36, -56), glassOffset + const Offset(10, 24), sleevePaint);
+        // Mango de la lupa.
+        canvas.drawLine(
+          glassOffset + const Offset(10, 14),
+          glassOffset + const Offset(20, 34),
+          Paint()
+            ..color = const Color(0xFF92400E)
+            ..strokeWidth = 6
+            ..strokeCap = StrokeCap.round,
+        );
+        // Lente brillante.
+        canvas.drawCircle(
+          glassOffset,
+          18,
+          Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.25),
+        );
+        canvas.drawCircle(
+          glassOffset,
+          18,
+          Paint()
+            ..color = const Color(0xFFF59E0B)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4,
+        );
+        canvas.drawCircle(glassOffset + const Offset(14, 24), 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.laughing:
+        // Brazos sujetándose la barriga riendo.
+        final laughBounce = math.sin(_time * 16) * 3;
+        canvas.drawLine(const Offset(-36, -56), Offset(-18, -26 + laughBounce), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), Offset(18, -26 - laughBounce), sleevePaint);
+        canvas.drawCircle(Offset(-18, -26 + laughBounce), 9, handPaint);
+        canvas.drawCircle(Offset(18, -26 - laughBounce), 9, handPaint);
+        break;
+
+      case ProfessorAnimation.sleepy:
+        // Brazos caídos descansando.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-46, -14), sleevePaint);
+        canvas.drawLine(const Offset(38, -56), const Offset(46, -14), sleevePaint);
+        canvas.drawCircle(const Offset(-46, -12), 9, handPaint);
+        canvas.drawCircle(const Offset(46, -12), 9, handPaint);
+        break;
+
+      case ProfessorAnimation.superhero:
+        // Manos en la cintura en pose heroica.
+        canvas.drawLine(const Offset(-36, -56), const Offset(-56, -34), sleevePaint);
+        canvas.drawLine(const Offset(-56, -34), const Offset(-38, -18), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), const Offset(56, -34), sleevePaint);
+        canvas.drawLine(const Offset(56, -34), const Offset(38, -18), sleevePaint);
+        canvas.drawCircle(const Offset(-38, -18), 8.5, handPaint);
+        canvas.drawCircle(const Offset(38, -18), 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.magic:
+        // Varita mágica brillante apuntando a la derecha.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+
+        final wandY = -78 + math.sin(_time * 8) * 10;
+        final handPos = Offset(56, wandY);
+        canvas.drawLine(const Offset(36, -56), handPos, sleevePaint);
+        final tip = Offset(94, wandY - 26);
+        canvas.drawLine(
+          handPos,
+          tip,
+          Paint()
+            ..color = const Color(0xFF7C3AED)
+            ..strokeWidth = 4.5
+            ..strokeCap = StrokeCap.round,
+        );
+        canvas.drawCircle(
+          tip,
+          7,
+          Paint()
+            ..color = const Color(0xFFFDE047)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        );
+        canvas.drawCircle(tip, 4, Paint()..color = Colors.white);
+        canvas.drawCircle(handPos, 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.scientist:
+        // Sostiene matraz Erlenmeyer con líquido verde neón burbujeando.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+
+        final flaskCenter = Offset(58, -52 + math.sin(_time * 4) * 4);
+        canvas.drawLine(const Offset(36, -56), flaskCenter + const Offset(-8, 4), sleevePaint);
+        final flask = Path()
+          ..moveTo(flaskCenter.dx - 5, flaskCenter.dy - 18)
+          ..lineTo(flaskCenter.dx + 5, flaskCenter.dy - 18)
+          ..lineTo(flaskCenter.dx + 16, flaskCenter.dy + 12)
+          ..lineTo(flaskCenter.dx - 16, flaskCenter.dy + 12)
+          ..close();
+        canvas.drawPath(flask, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.85));
+        canvas.drawPath(
+          flask,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.8)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2,
+        );
+        // Burbujas químicas subiendo.
+        for (var i = 0; i < 3; i++) {
+          final bp = (_time * 1.6 + i * 0.35) % 1.0;
+          canvas.drawCircle(
+            Offset(flaskCenter.dx + (i - 1) * 5, flaskCenter.dy - 20 - bp * 26),
+            3.2 * (1 - bp * 0.3),
+            Paint()..color = const Color(0xFF86EFAC).withValues(alpha: 1 - bp),
+          );
+        }
+        canvas.drawCircle(flaskCenter + const Offset(-8, 4), 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.music:
+        // Brazos siguiendo el ritmo musical.
+        final beat = math.sin(_time * 7.5) * 10;
+        canvas.drawLine(const Offset(-36, -56), Offset(-54, -46 + beat), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), Offset(54, -46 - beat), sleevePaint);
+        canvas.drawCircle(Offset(-54, -46 + beat), 9, handPaint);
+        canvas.drawCircle(Offset(54, -46 - beat), 9, handPaint);
+        break;
+
+      case ProfessorAnimation.stopwatch:
+        // Sostiene cronómetro vibrante.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+
+        final watchCenter = Offset(58 + math.sin(_time * 40) * 2, -62);
+        canvas.drawLine(const Offset(36, -56), watchCenter + const Offset(-10, 12), sleevePaint);
+        canvas.drawCircle(watchCenter, 16, Paint()..color = const Color(0xFFF8FAFC));
+        canvas.drawCircle(
+          watchCenter,
+          16,
+          Paint()
+            ..color = const Color(0xFFF43F5E)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3.5,
+        );
+        // Manecilla girando rápido.
+        final handAngle = _time * 12;
+        canvas.drawLine(
+          watchCenter,
+          watchCenter + Offset(math.cos(handAngle) * 11, math.sin(handAngle) * 11),
+          Paint()
+            ..color = const Color(0xFF0F172A)
+            ..strokeWidth = 2.4
+            ..strokeCap = StrokeCap.round,
+        );
+        canvas.drawCircle(watchCenter + const Offset(-10, 12), 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.trophy:
+        // Levanta trofeo dorado brillante.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-52, -88), sleevePaint);
+        canvas.drawCircle(const Offset(-52, -88), 9, handPaint);
+
+        final cupY = -98 + math.sin(_time * 6) * 5;
+        final handPos = Offset(52, cupY + 12);
+        canvas.drawLine(const Offset(36, -56), handPos, sleevePaint);
+        final gold = Paint()..color = const Color(0xFFFACC15);
+        canvas.drawRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromCenter(center: Offset(52, cupY - 8), width: 26, height: 22),
+            bottomLeft: const Radius.circular(12),
+            bottomRight: const Radius.circular(12),
+          ),
+          gold,
+        );
+        canvas.drawRect(Rect.fromLTWH(49, cupY + 3, 6, 9), gold);
+        canvas.drawRect(Rect.fromLTWH(42, cupY + 11, 20, 5), gold);
+        canvas.drawCircle(handPos, 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.reading:
+        // Sostiene libro abierto frente al pecho.
+        canvas.drawLine(const Offset(-36, -56), const Offset(-26, -26), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), const Offset(26, -26), sleevePaint);
+        // Páginas izquierda y derecha.
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-32, -46, 31, 34),
+            const Radius.circular(4),
+          ),
+          Paint()..color = const Color(0xFFF8FAFC),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(1, -46, 31, 34),
+            const Radius.circular(4),
+          ),
+          Paint()..color = const Color(0xFFE2E8F0),
+        );
+        // Lomo verde azulado.
+        canvas.drawRect(
+          const Rect.fromLTWH(-2, -46, 4, 34),
+          Paint()..color = const Color(0xFF14B8A6),
+        );
+        canvas.drawCircle(const Offset(-28, -24), 8, handPaint);
+        canvas.drawCircle(const Offset(28, -24), 8, handPaint);
+        break;
+
+      case ProfessorAnimation.rocket:
+        // Señala hacia el cielo mientras despega el cohete.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+        canvas.drawLine(const Offset(36, -56), const Offset(62, -102), sleevePaint);
+        canvas.drawCircle(const Offset(62, -102), 9, handPaint);
+        break;
     }
   }
 
+  /// Dibuja la cabeza, cabello, auriculares (si aplica), ojos, gafas y boca.
   void _drawHead(Canvas canvas) {
-    // Ears
     final skinPaint = Paint()..color = const Color(0xFFFBD3B6);
     canvas.drawCircle(const Offset(-36, 4), 9, skinPaint);
     canvas.drawCircle(const Offset(36, 4), 9, skinPaint);
 
-    // Head oval
+    // Óvalo facial.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(center: Offset.zero, width: 72, height: 76),
@@ -660,12 +1052,13 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       skinPaint,
     );
 
-    // Rosy cheeks
-    final cheekPaint = Paint()..color = const Color(0xFFF472B6).withValues(alpha: 0.25);
+    // Mejillas sonrosadas.
+    final cheekPaint =
+        Paint()..color = const Color(0xFFF472B6).withValues(alpha: 0.25);
     canvas.drawOval(const Rect.fromLTWH(-28, 10, 13, 8), cheekPaint);
     canvas.drawOval(const Rect.fromLTWH(15, 10, 13, 8), cheekPaint);
 
-    // Stylish dark hair + bouncy goofy tuft on top
+    // Cabello moderno + mechón superior rebotón.
     final hairPaint = Paint()..color = const Color(0xFF1E293B);
     final hairPath = Path()
       ..moveTo(-36, -6)
@@ -676,7 +1069,6 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..close();
     canvas.drawPath(hairPath, hairPaint);
 
-    // Bouncy hair tuft
     final tuftSway = math.sin(_time * 6) * 4;
     final tuft = Path()
       ..moveTo(-4, -40)
@@ -685,15 +1077,45 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..close();
     canvas.drawPath(tuft, hairPaint);
 
-    // Eyes
+    // Auriculares modernos en modo música.
+    if (_mood == ProfessorAnimation.music) {
+      canvas.drawArc(
+        Rect.fromCenter(center: const Offset(0, -2), width: 82, height: 84),
+        math.pi,
+        math.pi,
+        false,
+        Paint()
+          ..color = const Color(0xFF3B82F6)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-46, -10, 14, 28),
+          const Radius.circular(7),
+        ),
+        Paint()..color = const Color(0xFF1D4ED8),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(32, -10, 14, 28),
+          const Radius.circular(7),
+        ),
+        Paint()..color = const Color(0xFF1D4ED8),
+      );
+    }
+
+    // Ojos expresivos.
     _drawEyes(canvas);
 
-    // Modern round glasses (tilted comically in warning mood!)
+    // Gafas redondas modernas.
     canvas.save();
-    if (_mood == ProfessorAnimation.warning) {
+    if (_mood == ProfessorAnimation.warning ||
+        _mood == ProfessorAnimation.mindBlown) {
       canvas.rotate(-0.08);
     }
-    final glassFill = Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.14);
+    final glassFill =
+        Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.14);
     final glassFrame = Paint()
       ..color = const Color(0xFF0F172A)
       ..style = PaintingStyle.stroke
@@ -705,8 +1127,10 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     canvas.drawCircle(const Offset(15, 0), 13, glassFrame);
     canvas.drawLine(const Offset(-2, 0), const Offset(2, 0), glassFrame);
 
-    // Anime lens glare on eureka!
-    if (_mood == ProfessorAnimation.eureka) {
+    // Brillo anime en gafas para Eureka, Superhéroe y Coding.
+    if (_mood == ProfessorAnimation.eureka ||
+        _mood == ProfessorAnimation.superhero ||
+        _mood == ProfessorAnimation.coding) {
       final shine = Paint()
         ..color = Colors.white.withValues(alpha: 0.78)
         ..strokeWidth = 3.2
@@ -716,15 +1140,17 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     }
     canvas.restore();
 
-    // Eyebrows
+    // Cejas expresivas.
     final browPaint = Paint()
       ..color = const Color(0xFF1E293B)
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
-    if (_mood == ProfessorAnimation.warning) {
-      canvas.drawLine(const Offset(-23, -16), const Offset(-9, -21), browPaint);
-      canvas.drawLine(const Offset(9, -21), const Offset(23, -16), browPaint);
-    } else if (_mood == ProfessorAnimation.thinking) {
+    if (_mood == ProfessorAnimation.warning ||
+        _mood == ProfessorAnimation.mindBlown) {
+      canvas.drawLine(const Offset(-23, -16), const Offset(-9, -22), browPaint);
+      canvas.drawLine(const Offset(9, -22), const Offset(23, -16), browPaint);
+    } else if (_mood == ProfessorAnimation.thinking ||
+        _mood == ProfessorAnimation.detective) {
       canvas.drawLine(const Offset(-23, -17), const Offset(-9, -17), browPaint);
       canvas.drawLine(const Offset(9, -21), const Offset(23, -18), browPaint);
     } else {
@@ -732,11 +1158,12 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       canvas.drawLine(const Offset(9, -19), const Offset(23, -17), browPaint);
     }
 
-    // Animated talking mouth
+    // Boca sincronizada con el texto.
     _drawMouth(canvas);
 
-    // Comedic sweat-drop in warning mood
-    if (_mood == ProfessorAnimation.warning) {
+    // Gota cómica de sudor en alerta o contrarreloj.
+    if (_mood == ProfessorAnimation.warning ||
+        _mood == ProfessorAnimation.stopwatch) {
       final dropY = -16 + ((_time * 24) % 24);
       final dropPath = Path()
         ..moveTo(29, dropY)
@@ -747,6 +1174,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     }
   }
 
+  /// Dibuja los ojos con parpadeo, lectura horizontal o gestos cómicos.
   void _drawEyes(Canvas canvas) {
     final eyePaint = Paint()..color = const Color(0xFF0F172A);
     final arcPaint = Paint()
@@ -756,17 +1184,18 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..strokeCap = StrokeCap.round;
 
     if (_mood == ProfessorAnimation.celebrating ||
-        _mood == ProfessorAnimation.coffee) {
-      // Happy crescent eyes ^ ^
+        _mood == ProfessorAnimation.coffee ||
+        _mood == ProfessorAnimation.laughing ||
+        _mood == ProfessorAnimation.trophy) {
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(-15, 2), width: 12, height: 10),
+        Rect.fromCenter(center: const Offset(-15, 2), width: 12, height: 10),
         math.pi,
         math.pi,
         false,
         arcPaint,
       );
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(15, 2), width: 12, height: 10),
+        Rect.fromCenter(center: const Offset(15, 2), width: 12, height: 10),
         math.pi,
         math.pi,
         false,
@@ -775,26 +1204,59 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       return;
     }
 
-    final winkLeft = _mood == ProfessorAnimation.greeting &&
-        math.sin(_time * 2.5) > 0.7;
+    if (_mood == ProfessorAnimation.sleepy) {
+      // Ojos semicerrados hacia abajo.
+      canvas.drawArc(
+        Rect.fromCenter(center: const Offset(-15, 0), width: 12, height: 8),
+        0,
+        math.pi,
+        false,
+        arcPaint,
+      );
+      canvas.drawArc(
+        Rect.fromCenter(center: const Offset(15, 0), width: 12, height: 8),
+        0,
+        math.pi,
+        false,
+        arcPaint,
+      );
+      return;
+    }
+
+    final winkLeft =
+        _mood == ProfessorAnimation.greeting && math.sin(_time * 2.5) > 0.7;
+    final readingShift = _mood == ProfessorAnimation.reading
+        ? math.sin(_time * 3.5) * 3.0
+        : 0.0;
+    final pupilR = (_mood == ProfessorAnimation.warning ||
+            _mood == ProfessorAnimation.mindBlown)
+        ? 5.6
+        : 4.2;
 
     if (_isBlinking || winkLeft) {
       canvas.drawLine(const Offset(-20, 0), const Offset(-10, 0), arcPaint);
     } else {
-      final pupilR = _mood == ProfessorAnimation.warning ? 5.2 : 4.2;
-      canvas.drawCircle(const Offset(-15, 0), pupilR, eyePaint);
-      canvas.drawCircle(const Offset(-13.5, -1.5), 1.5, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(-15 + readingShift, 0), pupilR, eyePaint);
+      canvas.drawCircle(
+        Offset(-13.5 + readingShift, -1.5),
+        1.5,
+        Paint()..color = Colors.white,
+      );
     }
 
     if (_isBlinking) {
       canvas.drawLine(const Offset(10, 0), const Offset(20, 0), arcPaint);
     } else {
-      final pupilR = _mood == ProfessorAnimation.warning ? 5.2 : 4.2;
-      canvas.drawCircle(const Offset(15, 0), pupilR, eyePaint);
-      canvas.drawCircle(const Offset(16.5, -1.5), 1.5, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(15 + readingShift, 0), pupilR, eyePaint);
+      canvas.drawCircle(
+        Offset(16.5 + readingShift, -1.5),
+        1.5,
+        Paint()..color = Colors.white,
+      );
     }
   }
 
+  /// Dibuja la boca animada al hablar o la expresión fija en reposo.
   void _drawMouth(Canvas canvas) {
     final mouthStroke = Paint()
       ..color = const Color(0xFF0F172A)
@@ -802,12 +1264,23 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..strokeWidth = 2.8
       ..strokeCap = StrokeCap.round;
 
-    if (_mood == ProfessorAnimation.warning) {
-      // Surprised 'O' mouth
-      final r = _isTalking ? 5.5 + math.sin(_time * 18).abs() * 2.5 : 6.0;
+    if (_mood == ProfessorAnimation.warning ||
+        _mood == ProfessorAnimation.mindBlown) {
+      final r = _isTalking ? 5.5 + math.sin(_time * 18).abs() * 2.8 : 6.4;
       canvas.drawCircle(
         const Offset(0, 20),
         r,
+        Paint()..color = const Color(0xFF991B1B),
+      );
+      return;
+    }
+
+    if (_mood == ProfessorAnimation.laughing) {
+      canvas.drawArc(
+        Rect.fromCenter(center: const Offset(0, 17), width: 22, height: 18),
+        0,
+        math.pi,
+        true,
         Paint()..color = const Color(0xFF991B1B),
       );
       return;
@@ -825,9 +1298,8 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       return;
     }
 
-    // Idle smile
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(0, 16), width: 20, height: 14),
+      Rect.fromCenter(center: const Offset(0, 16), width: 20, height: 14),
       0.15,
       math.pi - 0.3,
       false,
@@ -835,82 +1307,169 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     );
   }
 
+  /// Dibuja efectos flotantes sobre el profesor (bombilla, `Zzz`, `</>`, cohete, etc.).
   void _drawMoodEffects(Canvas canvas, double w, double h) {
     final baseX = w < 460 ? w * 0.24 : w * 0.26;
     final topY = h * 0.16;
 
-    if (_mood == ProfessorAnimation.eureka) {
-      // Glowing lightbulb with rotating sun rays above head
-      final bulbCenter = Offset(baseX, topY + math.sin(_time * 5) * 4);
-      canvas.drawCircle(
-        bulbCenter,
-        24,
-        Paint()
-          ..color = const Color(0xFFFBBF24).withValues(alpha: 0.32)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
-      );
-      // Rays
-      final rayPaint = Paint()
-        ..color = const Color(0xFFFDE047)
-        ..strokeWidth = 2.6
-        ..strokeCap = StrokeCap.round;
-      for (var i = 0; i < 8; i++) {
-        final a = _time * 1.6 + i * (math.pi / 4);
-        canvas.drawLine(
-          bulbCenter + Offset(math.cos(a) * 16, math.sin(a) * 16),
-          bulbCenter + Offset(math.cos(a) * 24, math.sin(a) * 24),
-          rayPaint,
+    switch (_mood) {
+      case ProfessorAnimation.eureka:
+        final bulbCenter = Offset(baseX, topY + math.sin(_time * 5) * 4);
+        canvas.drawCircle(
+          bulbCenter,
+          24,
+          Paint()
+            ..color = const Color(0xFFFBBF24).withValues(alpha: 0.32)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
         );
-      }
-      canvas.drawCircle(bulbCenter, 12, Paint()..color = const Color(0xFFFDE047));
-      canvas.drawRect(
-        Rect.fromCenter(center: bulbCenter + const Offset(0, 13), width: 10, height: 6),
-        Paint()..color = const Color(0xFF94A3B8),
-      );
-    } else if (_mood == ProfessorAnimation.thinking) {
-      // Floating question marks
-      for (var i = 0; i < 3; i++) {
-        final phase = _time * 2.2 + i * 1.4;
-        final qx = baseX - 28 + i * 28.0 + math.sin(phase) * 5;
-        final qy = topY + 6 + math.cos(phase) * 6;
+        final rayPaint = Paint()
+          ..color = const Color(0xFFFDE047)
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round;
+        for (var i = 0; i < 8; i++) {
+          final a = _time * 1.6 + i * (math.pi / 4);
+          canvas.drawLine(
+            bulbCenter + Offset(math.cos(a) * 16, math.sin(a) * 16),
+            bulbCenter + Offset(math.cos(a) * 24, math.sin(a) * 24),
+            rayPaint,
+          );
+        }
+        canvas.drawCircle(
+          bulbCenter,
+          12,
+          Paint()..color = const Color(0xFFFDE047),
+        );
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: bulbCenter + const Offset(0, 13),
+            width: 10,
+            height: 6,
+          ),
+          Paint()..color = const Color(0xFF94A3B8),
+        );
+        break;
+
+      case ProfessorAnimation.thinking:
+        _drawFloatingSymbols(canvas, baseX, topY, const ['?', '?', '?'],
+            const Color(0xFFC4B5FD));
+        break;
+
+      case ProfessorAnimation.coding:
+        _drawFloatingSymbols(canvas, baseX, topY, const ['</>', '{ }', '01'],
+            const Color(0xFF22D3EE));
+        break;
+
+      case ProfessorAnimation.laughing:
+        _drawFloatingSymbols(canvas, baseX, topY, const ['JA', 'JA', '!'],
+            const Color(0xFFFDBA74));
+        break;
+
+      case ProfessorAnimation.sleepy:
+        _drawFloatingSymbols(canvas, baseX, topY, const ['Z', 'z', 'z'],
+            const Color(0xFFA5B4FC));
+        break;
+
+      case ProfessorAnimation.music:
+        _drawFloatingSymbols(canvas, baseX, topY, const ['♪', '♫', '♪'],
+            const Color(0xFF60A5FA));
+        break;
+
+      case ProfessorAnimation.mindBlown:
+        // Ondas expansivas concéntricas saliendo de la cabeza.
+        for (var i = 0; i < 3; i++) {
+          final p = (_time * 1.4 + i * 0.33) % 1.0;
+          canvas.drawCircle(
+            Offset(baseX, topY + 26),
+            14 + p * 54,
+            Paint()
+              ..color = const Color(0xFFF472B6).withValues(alpha: (1 - p) * 0.7)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3,
+          );
+        }
+        break;
+
+      case ProfessorAnimation.warning:
+        final wx = baseX + 54;
+        final wy = topY + 14 + math.sin(_time * 10).abs() * -8;
+        final tri = Path()
+          ..moveTo(wx, wy - 16)
+          ..lineTo(wx + 16, wy + 12)
+          ..lineTo(wx - 16, wy + 12)
+          ..close();
+        canvas.drawPath(tri, Paint()..color = const Color(0xFFEF4444));
         final tp = TextPainter(
-          text: TextSpan(
-            text: '?',
+          text: const TextSpan(
+            text: '!',
             style: TextStyle(
-              color: const Color(0xFFC4B5FD).withValues(alpha: 0.85),
-              fontSize: 18 + (i == 1 ? 6 : 0),
+              color: Colors.white,
+              fontSize: 16,
               fontWeight: FontWeight.w900,
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        tp.paint(canvas, Offset(qx, qy));
-      }
-    } else if (_mood == ProfessorAnimation.warning) {
-      // Bouncing warning badge
-      final wx = baseX + 54;
-      final wy = topY + 14 + math.sin(_time * 10).abs() * -8;
-      final tri = Path()
-        ..moveTo(wx, wy - 16)
-        ..lineTo(wx + 16, wy + 12)
-        ..lineTo(wx - 16, wy + 12)
-        ..close();
-      canvas.drawPath(tri, Paint()..color = const Color(0xFFEF4444));
+        tp.paint(canvas, Offset(wx - tp.width / 2, wy - 9));
+        break;
+
+      case ProfessorAnimation.rocket:
+        // Mini cohete espacial despegando en bucle continuo.
+        final phase = (_time * 0.7) % 1.0;
+        final rx = baseX + 68;
+        final ry = h * 0.65 - phase * (h * 0.56);
+        final flame = Path()
+          ..moveTo(rx - 6, ry + 14)
+          ..lineTo(rx, ry + 28 + math.sin(_time * 30).abs() * 8)
+          ..lineTo(rx + 6, ry + 14)
+          ..close();
+        canvas.drawPath(flame, Paint()..color = const Color(0xFFF97316));
+        final body = Path()
+          ..moveTo(rx, ry - 18)
+          ..quadraticBezierTo(rx + 12, ry - 2, rx + 9, ry + 14)
+          ..lineTo(rx - 9, ry + 14)
+          ..quadraticBezierTo(rx - 12, ry - 2, rx, ry - 18)
+          ..close();
+        canvas.drawPath(body, Paint()..color = const Color(0xFFF8FAFC));
+        canvas.drawCircle(
+          Offset(rx, ry - 1),
+          4.5,
+          Paint()..color = const Color(0xFF38BDF8),
+        );
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  /// Helper reutilizable para dibujar símbolos flotantes animados sobre el profesor.
+  void _drawFloatingSymbols(
+    Canvas canvas,
+    double baseX,
+    double topY,
+    List<String> symbols,
+    Color color,
+  ) {
+    for (var i = 0; i < symbols.length; i++) {
+      final phase = _time * 2.4 + i * 1.3;
+      final sx = baseX - 34 + i * 32.0 + math.sin(phase) * 5;
+      final sy = topY + 4 + math.cos(phase) * 7;
       final tp = TextPainter(
-        text: const TextSpan(
-          text: '!',
+        text: TextSpan(
+          text: symbols[i],
           style: TextStyle(
-            color: Colors.white,
-            fontSize: 16,
+            color: color.withValues(alpha: 0.9),
+            fontSize: 16 + (i == 1 ? 5 : 0),
             fontWeight: FontWeight.w900,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, Offset(wx - tp.width / 2, wy - 9));
+      tp.paint(canvas, Offset(sx, sy));
     }
   }
 
+  /// Renderiza todas las partículas activas de confeti y destellos.
   void _drawConfetti(Canvas canvas) {
     for (final p in _confetti) {
       canvas.save();
@@ -918,7 +1477,11 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       canvas.rotate(p.rotation);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.6),
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: p.size,
+            height: p.size * 0.6,
+          ),
           const Radius.circular(1.5),
         ),
         Paint()..color = p.color,

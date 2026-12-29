@@ -1,10 +1,19 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:memorix/data/memorix_repository.dart';
 import 'package:memorix/main.dart';
+import 'package:memorix/models/school_lesson.dart';
 import 'package:memorix/state/memorix_store.dart';
 
+/// Suite de pruebas unitarias y de widgets de **Memorix v0.2.0**.
+///
+/// Verifica:
+/// - Validación de JSON de tarjetas y de clases de Escuela.
+/// - Catálogo completo de 20 animaciones del Prof. Memo.
+/// - Carga íntegra de las 5 temáticas, 19 temarios (>900 tarjetas) y 19 clases.
+/// - Navegación entre Tarjetas, Escuela, 4 Juegos, Creador Visual por defecto y Perfil.
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -64,7 +73,16 @@ void main() {
     });
   });
 
-  group('MemorixRepository School Lesson JSON parser', () {
+  group('ProfessorAnimation & School Lesson JSON parser', () {
+    test('exposes exactly 20 distinct professor animations', () {
+      expect(ProfessorAnimation.values.length, 20);
+      for (final anim in ProfessorAnimation.values) {
+        expect(ProfessorAnimation.fromKey(anim.key), anim);
+        expect(anim.label.isNotEmpty, isTrue);
+        expect(anim.shortHint.isNotEmpty, isTrue);
+      }
+    });
+
     test('parses valid sample school lesson JSON correctly', () {
       final result = MemorixRepository.parsePortableSchoolLessonJson(
         MemorixRepository.sampleSchoolLessonJsonTemplate(),
@@ -88,55 +106,69 @@ void main() {
     });
   });
 
-  group('MemorixApp v0.2.0 Navigation, School & Visual-first Editor', () {
-    testWidgets('loads 5 categories, 5 school lessons, and navigates all tabs', (
-      WidgetTester tester,
-    ) async {
-      final store = MemorixStore();
-      await store.initialize();
+  group('MemorixApp v0.2.0 Navigation, 19 School Lessons & 4 Games', () {
+    testWidgets(
+      'loads 5 categories, 19 topics, 19 school lessons, and renders all tabs',
+      (WidgetTester tester) async {
+        final store = MemorixStore();
+        await store.initialize();
 
-      expect(store.categories.length, 5);
-      expect(store.totalTopicsCount, 19);
-      expect(store.totalCardsCount, greaterThan(900));
-      expect(store.schoolLessons.length, 5);
+        expect(store.categories.length, 5);
+        expect(store.totalTopicsCount, 19);
+        expect(store.totalCardsCount, greaterThan(900));
+        expect(store.schoolLessons.length, 19);
 
-      await tester.pumpWidget(MemorixApp(store: store));
-      await tester.pumpAndSettle();
+        // Verificar que las 20 animaciones están representadas entre las 19 clases.
+        final usedAnimations = store.schoolLessons
+            .expand((l) => l.dialogues.map((d) => d.animation))
+            .toSet();
+        expect(usedAnimations.length, 20);
 
-      // Home (Tarjetas)
-      expect(find.text('English in Use'), findsOneWidget);
-      expect(find.text('Flutter & Dart'), findsOneWidget);
+        await tester.pumpWidget(MemorixApp(store: store));
+        await tester.pumpAndSettle();
 
-      // Navigate to Escuela tab
-      await tester.tap(find.text('Escuela'));
-      await tester.pumpAndSettle();
-      expect(find.text('Aprende con el Prof. Memo'), findsOneWidget);
-      expect(find.text('Crear clase de Escuela'), findsOneWidget);
+        // Inicio (Tarjetas)
+        expect(find.text('English in Use'), findsOneWidget);
+        expect(find.text('Flutter & Dart'), findsOneWidget);
 
-      // Navigate to Juegos tab
-      await tester.tap(find.text('Juegos'));
-      await tester.pumpAndSettle();
-      expect(find.text('Conectar Conceptos'), findsOneWidget);
-      expect(find.text('Cartas Boca Abajo'), findsOneWidget);
+        // Pestaña Escuela
+        await tester.tap(find.text('Escuela'));
+        await tester.pumpAndSettle();
+        expect(find.text('Aprende con el Prof. Memo'), findsOneWidget);
+        expect(find.text('19 clases disponibles'), findsOneWidget);
 
-      // Navigate to Crear tab -> defaults to Visual Cards (NOT JSON)
-      await tester.tap(find.text('Crear'));
-      await tester.pumpAndSettle();
-      expect(find.text('Creador Visual (Sin JSON)'), findsOneWidget);
-      expect(find.text('Información del temario'), findsOneWidget);
+        // Pestaña Juegos -> 4 minijuegos visibles
+        await tester.tap(find.text('Juegos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Conectar Conceptos'), findsOneWidget);
+        expect(find.text('Cartas Boca Abajo'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Quiz Contrarreloj'),
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Quiz Contrarreloj'), findsOneWidget);
+        expect(find.text('Verdadero o Falso Express'), findsOneWidget);
 
-      // Switch Crear domain to Escuela (Diálogos del Profesor)
-      await tester.tap(find.text('Escuela (Diálogos del Profesor)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Creador Visual de Diálogos'), findsOneWidget);
-      expect(find.text('Datos de la clase del Profesor'), findsOneWidget);
+        // Pestaña Crear -> abre por defecto en Creador Visual (sin JSON)
+        await tester.tap(find.text('Crear'));
+        await tester.pumpAndSettle();
+        expect(find.text('Creador Visual (Sin JSON)'), findsOneWidget);
+        expect(find.text('Información del temario'), findsOneWidget);
 
-      // Navigate to Perfil tab
-      await tester.tap(find.text('Perfil'));
-      await tester.pumpAndSettle();
-      expect(find.text('Estudiante Memorix'), findsOneWidget);
+        // Cambio a Escuela en Crear -> abre en Creador Visual de Diálogos
+        await tester.tap(find.text('Escuela (Diálogos del Profesor)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Creador Visual de Diálogos'), findsOneWidget);
+        expect(find.text('Datos de la clase del Profesor'), findsOneWidget);
 
-      store.dispose();
-    });
+        // Pestaña Perfil
+        await tester.tap(find.text('Perfil'));
+        await tester.pumpAndSettle();
+        expect(find.text('Estudiante Memorix'), findsOneWidget);
+
+        store.dispose();
+      },
+    );
   });
 }

@@ -7,10 +7,22 @@ import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
+import 'games/quiz_speed_game_screen.dart';
+import 'games/true_false_game_screen.dart';
 
+/// Pantalla central de la **Zona de Juegos** de Memorix.
+///
+/// Permite elegir cualquier temática y temario JSON local y lanzar cualquiera
+/// de los **4 minijuegos educativos** disponibles en `v0.2.0`:
+/// 1. [MatchConnectGameScreen] (Conectar Conceptos)
+/// 2. [MemoryFlipGameScreen] (Cartas Boca Abajo)
+/// 3. [QuizSpeedGameScreen] (Quiz Contrarreloj)
+/// 4. [TrueFalseGameScreen] (Verdadero o Falso Express)
 class GamesHubScreen extends StatefulWidget {
+  /// Crea la pantalla del catálogo de minijuegos vinculada a [store].
   const GamesHubScreen({super.key, required this.store});
 
+  /// Estado reactivo que proporciona la temática y temario JSON activos.
   final MemorixStore store;
 
   @override
@@ -18,12 +30,15 @@ class GamesHubScreen extends StatefulWidget {
 }
 
 class _GamesHubScreenState extends State<GamesHubScreen> {
+  /// Valida que exista un temario con tarjetas antes de abrir el juego elegido.
   void _launchGame(Widget Function(StudyTopic topic) builder) {
     final topic = widget.store.selectedTopic;
     if (topic == null || topic.cards.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Selecciona una temática y un tema con tarjetas para jugar.'),
+          content: Text(
+            'Selecciona una temática y un tema con tarjetas para jugar.',
+          ),
         ),
       );
       return;
@@ -67,7 +82,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Elige un temario JSON y repasa sus conceptos con nuestro set de minijuegos interactivos.',
+                'Elige un temario JSON y repasa sus conceptos con nuestros 4 minijuegos educativos interactivos.',
                 style: TextStyle(
                   color: AppTheme.textMuted,
                   fontSize: 14,
@@ -75,7 +90,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Active deck selector
+              // Selector de temática y tema JSON activo.
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
@@ -84,7 +99,11 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.tune_rounded, color: AppTheme.primary, size: 20),
+                          Icon(
+                            Icons.tune_rounded,
+                            color: AppTheme.primary,
+                            size: 20,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             'Temario activo para jugar',
@@ -210,7 +229,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
               const SizedBox(height: 22),
 
               const Text(
-                'Juegos disponibles · v0.1.0',
+                '4 Minijuegos disponibles · v0.2.0',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -219,15 +238,16 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
               ),
               const SizedBox(height: 12),
 
+              // Cuadrícula responsiva con los 4 minijuegos educativos.
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final isWide = constraints.maxWidth >= 680;
-                  final cards = [
+                  final columns = constraints.maxWidth >= 680 ? 2 : 1;
+                  final games = [
                     _PlayableGameCard(
                       title: 'Conectar Conceptos',
                       badge: 'CLÁSICO · RONDAS',
                       description:
-                          'Relaciona cada término de la columna izquierda con su definición correcta. Completa todas las parejas para avanzar de ronda y sumar puntos.',
+                          'Relaciona cada término con su definición correcta por rondas y suma puntos al completar el temario.',
                       icon: Icons.hub_rounded,
                       color: AppTheme.primary,
                       onPlay: () => _launchGame(
@@ -241,7 +261,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                       title: 'Cartas Boca Abajo',
                       badge: 'MEMORIA · CONEXIÓN',
                       description:
-                          'Tablero de cartas boca abajo. Voltea dos cartas para descubrir conceptos y definiciones, memoriza su posición y conéctalas todas.',
+                          'Tablero de cartas ocultas. Voltea parejas de Concepto y Definición y memoriza dónde está cada una.',
                       icon: Icons.grid_view_rounded,
                       color: AppTheme.accentMint,
                       onPlay: () => _launchGame(
@@ -251,31 +271,54 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                         ),
                       ),
                     ),
+                    _PlayableGameCard(
+                      title: 'Quiz Contrarreloj',
+                      badge: 'NUEVO · 4 OPCIONES',
+                      description:
+                          'Responde preguntas tipo test contra el reloj (20s), acumula multiplicadores de racha y repasa tus fallos.',
+                      icon: Icons.timer_rounded,
+                      color: const Color(0xFFF59E0B),
+                      onPlay: () => _launchGame(
+                        (topic) => QuizSpeedGameScreen(
+                          store: store,
+                          topic: topic,
+                        ),
+                      ),
+                    ),
+                    _PlayableGameCard(
+                      title: 'Verdadero o Falso Express',
+                      badge: 'NUEVO · 3 VIDAS',
+                      description:
+                          'Ráfaga rápida: decide si la definición corresponde al concepto real antes de perder tus 3 corazones.',
+                      icon: Icons.rule_rounded,
+                      color: const Color(0xFFE11D48),
+                      onPlay: () => _launchGame(
+                        (topic) => TrueFalseGameScreen(
+                          store: store,
+                          topic: topic,
+                        ),
+                      ),
+                    ),
                   ];
 
-                  if (isWide) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: cards[0]),
-                        const SizedBox(width: 16),
-                        Expanded(child: cards[1]),
-                      ],
-                    );
-                  }
-                  return Column(
-                    children: [
-                      cards[0],
-                      const SizedBox(height: 14),
-                      cards[1],
-                    ],
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: games.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      mainAxisExtent: 252,
+                    ),
+                    itemBuilder: (_, index) => games[index],
                   );
                 },
               ),
               const SizedBox(height: 26),
 
               const Text(
-                'Próximos juegos (Hoja de ruta)',
+                'Próximos modos (Hoja de ruta v0.3.0)',
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
@@ -288,22 +331,18 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                 runSpacing: 12,
                 children: [
                   _UpcomingGameTile(
-                    title: 'Quiz Contrarreloj',
-                    version: 'v0.2.0',
-                    subtitle: 'Elige la definición correcta entre 4 opciones antes de que acabe el tiempo.',
-                    icon: Icons.timer_outlined,
-                  ),
-                  _UpcomingGameTile(
-                    title: 'Verdadero o Falso',
-                    version: 'v0.2.0',
-                    subtitle: 'Ráfaga rápida: decide si el concepto coincide con la definición mostrada.',
-                    icon: Icons.rule_rounded,
-                  ),
-                  _UpcomingGameTile(
-                    title: 'Mix de Temáticas',
+                    title: 'Mix Multitemática',
                     version: 'v0.3.0',
-                    subtitle: 'Combina tarjetas de varios temarios y desbloquea retos por puntuación.',
+                    subtitle:
+                        'Mezcla tarjetas de distintos temarios en un reto final con desbloqueo por puntuación.',
                     icon: Icons.auto_fix_high_rounded,
+                  ),
+                  _UpcomingGameTile(
+                    title: 'Repaso Espaciado (SRS)',
+                    version: 'v0.3.0',
+                    subtitle:
+                        'Algoritmo inteligente que repite con mayor frecuencia los conceptos que más fallas.',
+                    icon: Icons.psychology_alt_rounded,
                   ),
                 ],
               ),
@@ -315,6 +354,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
   }
 }
 
+/// Tarjeta interactiva para cada minijuego jugable.
 class _PlayableGameCard extends StatelessWidget {
   const _PlayableGameCard({
     required this.title,
@@ -343,55 +383,64 @@ class _PlayableGameCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(icon, color: color, size: 28),
+                  child: Icon(icon, color: color, size: 26),
                 ),
                 const SizedBox(width: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    badge,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      badge,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
               title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              description,
-              style: const TextStyle(
-                color: AppTheme.textMuted,
-                fontSize: 14,
-                height: 1.45,
+            const SizedBox(height: 6),
+            Expanded(
+              child: Text(
+                description,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppTheme.textMuted,
+                  fontSize: 13.5,
+                  height: 1.4,
+                ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -408,6 +457,7 @@ class _PlayableGameCard extends StatelessWidget {
   }
 }
 
+/// Tarjeta informativa para próximos modos planificados en futuras versiones.
 class _UpcomingGameTile extends StatelessWidget {
   const _UpcomingGameTile({
     required this.title,
@@ -424,9 +474,9 @@ class _UpcomingGameTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 310,
+      width: 320,
       child: Card(
-        color: AppTheme.surface.withValues(alpha: 0.75),
+        color: AppTheme.surface.withValues(alpha: 0.78),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

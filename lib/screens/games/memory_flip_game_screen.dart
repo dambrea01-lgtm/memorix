@@ -22,14 +22,23 @@ class _MemoryTile {
   final String text;
 }
 
+/// Minijuego educativo **Cartas Boca Abajo (Memoria)**.
+///
+/// Genera un tablero de cartas ocultas diferenciando por color los conceptos
+/// (morado) y las definiciones (azul). El jugador voltea dos cartas por turno
+/// para emparejar cada concepto con su definición usando memoria espacial.
 class MemoryFlipGameScreen extends StatefulWidget {
+  /// Inicia una partida de Cartas Boca Abajo usando las tarjetas de [topic].
   const MemoryFlipGameScreen({
     super.key,
     required this.store,
     required this.topic,
   });
 
+  /// Estado global para persistir los puntos ganados al finalizar cada ronda.
   final MemorixStore store;
+
+  /// Temario JSON utilizado para construir las parejas ocultas.
   final StudyTopic topic;
 
   @override

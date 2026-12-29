@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'flashcard.dart';
 
+/// Metadatos descriptivos de un archivo JSON de temario.
 class TopicMetadata {
+  /// Crea los metadatos de un temario (`course`, `section`, `title`, `description`).
   const TopicMetadata({
     required this.course,
     required this.section,
@@ -9,11 +11,19 @@ class TopicMetadata {
     required this.description,
   });
 
+  /// Nombre del curso o asignatura padre.
   final String course;
+
+  /// Identificador corto o slug de la sección.
   final String section;
+
+  /// Título completo del temario.
   final String title;
+
+  /// Descripción resumida del contenido de estudio.
   final String description;
 
+  /// Construye [TopicMetadata] desde JSON aplicando valores por defecto seguros.
   factory TopicMetadata.fromJson(Map<String, dynamic>? json, {String fallbackTitle = 'Sin título'}) {
     if (json == null) {
       return TopicMetadata(
@@ -31,6 +41,7 @@ class TopicMetadata {
     );
   }
 
+  /// Convierte los metadatos a mapa JSON.
   Map<String, dynamic> toJson() => {
         'course': course,
         'section': section,
@@ -39,7 +50,12 @@ class TopicMetadata {
       };
 }
 
+/// Representa un temario de estudio completo con sus metadatos y lista de [Flashcard].
+///
+/// Puede provenir de los assets locales precargados (`assets/data/...`) o haber
+/// sido creado/importado por el usuario desde el Editor de Memorix.
 class StudyTopic {
+  /// Crea una instancia inmutable de [StudyTopic].
   const StudyTopic({
     required this.id,
     required this.categoryId,
@@ -50,25 +66,40 @@ class StudyTopic {
     this.isCustom = false,
   });
 
+  /// Identificador único del temario.
   final String id;
+
+  /// Identificador de la temática (`StudyCategory`) a la que pertenece.
   final String categoryId;
+
+  /// Título visible del temario en listados y selectores.
   final String title;
+
+  /// Metadatos extraídos del bloque `"metadata"` del JSON.
   final TopicMetadata metadata;
+
+  /// Conjunto ordenado de tarjetas de estudio.
   final List<Flashcard> cards;
+
+  /// Ruta del asset local si procede del paquete inicial de Memorix.
   final String? assetPath;
+
+  /// Indica si el temario fue guardado localmente por el usuario.
   final bool isCustom;
 
-  /// Generates the clean portable JSON format compatible with Memorix desktop/web prototypes.
+  /// Genera el formato JSON portable compatible con los prototipos web/escritorio.
   Map<String, dynamic> toPortableJson() => {
         'metadata': metadata.toJson(),
         'cards': cards.map((c) => c.toJson()).toList(),
       };
 
+  /// Devuelve el JSON portable formateado con sangría legible.
   String toPrettyPortableJson() {
     const encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(toPortableJson());
   }
 
+  /// Serializa el temario incluyendo claves de persistencia local (`SharedPreferences`).
   Map<String, dynamic> toStorageJson() => {
         'id': id,
         'categoryId': categoryId,

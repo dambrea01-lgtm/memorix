@@ -7,9 +7,11 @@
 ## Características principales (v0.2.0)
 
 - **Sección Escuela con Flutter Flame**:
-  - Clases interactivas explicadas por el **Prof. Memo** con **7 animaciones modernas y graciosas** (`greeting`, `explaining`, `eureka`, `thinking`, `warning`, `coffee`, `celebrating`), pizarra inteligente dinámica y confeti/partículas.
+  - Clases interactivas explicadas por el **Prof. Memo** con **20 animaciones modernas y graciosas** (`greeting`, `explaining`, `eureka`, `thinking`, `warning`, `coffee`, `celebrating`, `mindBlown`, `coding`, `detective`, `laughing`, `sleepy`, `superhero`, `magic`, `scientist`, `music`, `stopwatch`, `trophy`, `reading`, `rocket`), pizarra inteligente dinámica y efectos de partículas.
   - **Cuadrante de diálogos moderno estilo RPG** debajo de la animación con efecto máquina de escribir y flecha animada para continuar.
-  - 5 clases precargadas en `assets/data/school_lessons.json` + soporte para crear tus propias clases visuales o en JSON.
+  - **19 clases precargadas** en `assets/data/school_lessons.json` (una para cada temario) + soporte para crear tus propias clases visuales o en JSON.
+- **4 Minijuegos Educativos conectados a tus JSON**:
+  - *Conectar Conceptos*, *Cartas Boca Abajo (Memoria)*, *Quiz Contrarreloj (4 opciones + reloj)* y *Verdadero o Falso Express (3 vidas)*.
 - **Editor Visual por defecto (Tarjetas y Escuela) + Modo JSON**:
   - Abre por defecto en el **Creador Visual (sin JSON)** tanto para Tarjetas de Estudio como para Clases de Escuela (diálogos + selector de animación).
   - Mantiene el **Modo JSON** como segunda pestaña para importar archivos `.json`, pegar código, validar o exportar.

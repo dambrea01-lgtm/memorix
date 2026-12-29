@@ -11,7 +11,13 @@ import '../state/memorix_store.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 
+/// Pantalla de estudio interactivo con **Flashcards 3D**.
+///
+/// Permite cambiar de temario dentro de la categoría, voltear tarjetas con
+/// animación tridimensional (`CONCEPTO` ↔ `DEFINICIÓN`), mezclar, reiniciar,
+/// navegar con teclado (`Espacio`, `←`, `→`) y saltar a los minijuegos.
 class FlashcardsScreen extends StatefulWidget {
+  /// Crea la sesión de estudio para [initialTopic] dentro de [category].
   const FlashcardsScreen({
     super.key,
     required this.store,
@@ -19,8 +25,13 @@ class FlashcardsScreen extends StatefulWidget {
     required this.initialTopic,
   });
 
+  /// Almacén global donde se contabiliza cada tarjeta repasada (+1 punto).
   final MemorixStore store;
+
+  /// Temática a la que pertenece el temario en curso.
   final StudyCategory category;
+
+  /// Temario inicial que se cargará al abrir la pantalla.
   final StudyTopic initialTopic;
 
   @override

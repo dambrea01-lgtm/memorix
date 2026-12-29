@@ -8,9 +8,17 @@ import '../state/memorix_store.dart';
 import 'flashcards_screen.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
+import 'games/quiz_speed_game_screen.dart';
+import 'games/true_false_game_screen.dart';
 import 'professor_classroom_screen.dart';
 
+/// Pantalla de detalle de una **Temática** concreta.
+///
+/// Presenta el acceso rápido a la clase del profesor en la Escuela (si existe),
+/// el listado completo de temarios JSON pertenecientes a la temática y acciones
+/// directas para estudiar flashcards, elegir entre los 4 minijuegos o ver/editar JSON.
 class CategoryDetailScreen extends StatelessWidget {
+  /// Crea el detalle de la temática identificada por [categoryId].
   const CategoryDetailScreen({
     super.key,
     required this.store,
@@ -18,8 +26,13 @@ class CategoryDetailScreen extends StatelessWidget {
     required this.onEditTopic,
   });
 
+  /// Estado global de la aplicación.
   final MemorixStore store;
+
+  /// Identificador de la temática seleccionada.
   final String categoryId;
+
+  /// Callback invocado al pulsar "Editar" sobre un temario.
   final void Function(StudyTopic? topic) onEditTopic;
 
   void _showJsonPreview(BuildContext context, StudyTopic topic) {
@@ -158,6 +171,82 @@ class CategoryDetailScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => MemoryFlipGameScreen(
+                        store: store,
+                        topic: topic,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppTheme.border),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.timer_rounded,
+                    color: Color(0xFFF59E0B),
+                  ),
+                ),
+                title: const Text(
+                  'Quiz Contrarreloj',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'Test de 4 opciones con reloj de 20 segundos y rachas.',
+                ),
+                trailing: const Icon(Icons.play_arrow_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  store.selectTopic(topic.categoryId, topic.id);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => QuizSpeedGameScreen(
+                        store: store,
+                        topic: topic,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppTheme.border),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE11D48).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.rule_rounded,
+                    color: Color(0xFFE11D48),
+                  ),
+                ),
+                title: const Text(
+                  'Verdadero o Falso Express',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'Ráfaga con 3 vidas: decide si la definición es correcta.',
+                ),
+                trailing: const Icon(Icons.play_arrow_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  store.selectTopic(topic.categoryId, topic.id);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => TrueFalseGameScreen(
                         store: store,
                         topic: topic,
                       ),

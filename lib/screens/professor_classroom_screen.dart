@@ -12,14 +12,25 @@ import '../state/memorix_store.dart';
 import 'flashcards_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 
+/// Pantalla interactiva del **Aula del Profesor** (Flutter Flame + Diálogos RPG).
+///
+/// Divide la experiencia en dos zonas complementarias:
+/// - **Superior**: escenario 60 FPS en [ProfessorClassroomGame] con las 20
+///   animaciones expresivas del *Prof. Memo* y su pizarra inteligente.
+/// - **Inferior**: cuadrante de diálogo moderno estilo RPG con efecto máquina
+///   de escribir, placa de personaje, flecha pulsante para avanzar y soporte de teclado.
 class ProfessorClassroomScreen extends StatefulWidget {
+  /// Abre el aula interactiva para reproducir la lección [lesson].
   const ProfessorClassroomScreen({
     super.key,
     required this.store,
     required this.lesson,
   });
 
+  /// Estado global donde se registra la recompensa (+15 pts) al acabar la clase.
   final MemorixStore store;
+
+  /// Lección escolar con la secuencia de diálogos y animaciones del profesor.
   final SchoolLesson lesson;
 
   @override

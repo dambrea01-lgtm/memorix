@@ -6,14 +6,23 @@ import '../../models/flashcard.dart';
 import '../../models/study_topic.dart';
 import '../../state/memorix_store.dart';
 
+/// Minijuego educativo **Conectar Conceptos**.
+///
+/// Divide el temario JSON en rondas de hasta 8 parejas y enfrenta al jugador
+/// a relacionar cada término de la columna de conceptos con su definición
+/// correspondiente, contabilizando aciertos, fallos y puntuación neta.
 class MatchConnectGameScreen extends StatefulWidget {
+  /// Inicia una partida de Conectar Conceptos con las tarjetas de [topic].
   const MatchConnectGameScreen({
     super.key,
     required this.store,
     required this.topic,
   });
 
+  /// Estado global donde se guarda la puntuación al completar la partida.
   final MemorixStore store;
+
+  /// Temario JSON origen de los pares concepto-definición.
   final StudyTopic topic;
 
   @override

@@ -7,14 +7,23 @@ import '../models/school_lesson.dart';
 import '../state/memorix_store.dart';
 import 'professor_classroom_screen.dart';
 
+/// Pantalla principal de la sección **Escuela** de Memorix.
+///
+/// Muestra las clases narradas por el *Prof. Memo* (tanto las 19 precargadas
+/// de ejemplo como las creadas por el usuario), permite filtrarlas por temática,
+/// inspeccionar su JSON, editarlas o entrar al aula animada con Flutter Flame.
 class SchoolHubScreen extends StatefulWidget {
+  /// Crea el catálogo de clases de la Escuela conectado a [store].
   const SchoolHubScreen({
     super.key,
     required this.store,
     required this.onCreateOrEditLesson,
   });
 
+  /// Estado global con las clases escolares y temáticas disponibles.
   final MemorixStore store;
+
+  /// Callback para abrir el Editor en modo Escuela (nueva clase o edición).
   final void Function(SchoolLesson? lesson) onCreateOrEditLesson;
 
   @override

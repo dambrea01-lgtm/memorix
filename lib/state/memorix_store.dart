@@ -6,7 +6,13 @@ import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../models/user_profile.dart';
 
+/// Gestor de estado reactivo global de **Memorix** basado en [ChangeNotifier].
+///
+/// Centraliza la carga de temáticas, temarios JSON, clases animadas de Escuela
+/// y el perfil del usuario, notificando automáticamente a la interfaz ante
+/// cualquier creación, edición, borrado o puntuación obtenida.
 class MemorixStore extends ChangeNotifier {
+  /// Crea el store inyectando un [repository] personalizado o el predeterminado.
   MemorixStore({MemorixRepository? repository})
       : _repository = repository ?? MemorixRepository();
 
@@ -72,6 +78,7 @@ class MemorixStore extends ChangeNotifier {
     return null;
   }
 
+  /// Inicializa el estado cargando assets locales y datos guardados del usuario.
   Future<void> initialize() async {
     _isLoading = true;
     _errorMessage = null;
@@ -113,6 +120,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Crea y persiste localmente una nueva temática personalizada.
   Future<StudyCategory> createCategory({
     required String title,
     required String description,
@@ -148,6 +156,7 @@ class MemorixStore extends ChangeNotifier {
     return newCategory;
   }
 
+  /// Guarda o actualiza un temario JSON personalizado en almacenamiento local.
   Future<void> saveCustomTopic(StudyTopic topic) async {
     final customTopic = topic.copyWith(isCustom: true);
     final updated = List<StudyTopic>.from(_customTopics);
@@ -178,6 +187,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Guarda o actualiza una clase personalizada de la sección Escuela.
   Future<void> saveCustomSchoolLesson(SchoolLesson lesson) async {
     final customLesson = lesson.copyWith(isCustom: true);
     final updated = List<SchoolLesson>.from(_customSchoolLessons);
@@ -233,6 +243,7 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Registra la finalización de una partida de minijuego y suma puntos al perfil.
   Future<void> recordGameSession({
     required String topicId,
     required int earnedPoints,

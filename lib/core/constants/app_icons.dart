@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
+/// Utilidades para mapear claves de texto JSON a iconos Material y colores HEX.
+///
+/// Permite guardar la apariencia de cada temática en JSON de forma portable
+/// sin acoplar los archivos de datos a identificadores internos de Flutter.
 class AppIcons {
+  /// Diccionario de claves de icono soportadas para las temáticas.
   static const Map<String, IconData> iconMap = {
     'language': Icons.translate_rounded,
     'devices': Icons.devices_rounded,
@@ -14,6 +19,7 @@ class AppIcons {
     'star': Icons.auto_awesome_rounded,
   };
 
+  /// Paleta predefinida de colores HEX seleccionables al crear una temática.
   static const List<String> colorPaletteHex = [
     '#6C63FF',
     '#0284C7',
@@ -25,10 +31,13 @@ class AppIcons {
     '#0F766E',
   ];
 
+  /// Resuelve un [IconData] a partir de su [key] en JSON.
   static IconData fromKey(String key) {
     return iconMap[key] ?? Icons.folder_special_rounded;
   }
 
+  /// Convierte una cadena hexadecimal `#RRGGBB` en [Color].
+  /// Devuelve índigo por defecto si la cadena no es válida.
   static Color colorFromHex(String hex) {
     final cleaned = hex.replaceAll('#', '').trim();
     if (cleaned.length == 6) {

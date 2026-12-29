@@ -11,7 +11,14 @@ import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import 'professor_classroom_screen.dart';
 
-enum EditorDomain { cards, school }
+/// Dominio activo dentro del Estudio de Creación: tarjetas o clases de Escuela.
+enum EditorDomain {
+  /// Creación y edición de temarios de tarjetas de estudio (`StudyTopic`).
+  cards,
+
+  /// Creación y edición de clases animadas del profesor (`SchoolLesson`).
+  school,
+}
 
 class _EditableCardRow {
   _EditableCardRow({String concept = '', String definition = ''})
@@ -45,7 +52,16 @@ class _EditableDialogueRow {
   }
 }
 
+/// Pantalla del **Estudio de Creación** (Editor Visual por defecto + Modo JSON).
+///
+/// Soporta dos dominios conmutables en la cabecera:
+/// 1. **Tarjetas de Estudio**: abre por defecto en el creador visual sin JSON
+///    y ofrece como segunda pestaña la importación/edición directa en JSON.
+/// 2. **Escuela (Diálogos del Profesor)**: abre por defecto en el creador
+///    visual de diálogos con selector de las 20 animaciones de Flame, más una
+///    segunda pestaña para crear o importar clases mediante JSON.
 class JsonEditorScreen extends StatefulWidget {
+  /// Crea la pantalla del editor con dominio y entidad inicial opcionales.
   const JsonEditorScreen({
     super.key,
     required this.store,
@@ -55,10 +71,19 @@ class JsonEditorScreen extends StatefulWidget {
     this.onConsumeInitialData,
   });
 
+  /// Almacén global donde se persisten los temarios y clases creadas.
   final MemorixStore store;
+
+  /// Dominio mostrado inicialmente (`cards` o `school`).
   final EditorDomain initialDomain;
+
+  /// Temario opcional precargado para editar.
   final StudyTopic? initialTopic;
+
+  /// Lección de escuela opcional precargada para editar.
   final SchoolLesson? initialLesson;
+
+  /// Callback notificado tras consumir [initialTopic] o [initialLesson].
   final VoidCallback? onConsumeInitialData;
 
   @override
@@ -1405,9 +1430,9 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             color: AppTheme.primary.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
-            'Animaciones válidas en "animation": greeting, explaining, eureka, thinking, warning, coffee, celebrating.',
-            style: TextStyle(
+          child: Text(
+            '20 animaciones válidas en "animation": ${ProfessorAnimation.values.map((a) => a.key).join(', ')}.',
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppTheme.primaryDark,
