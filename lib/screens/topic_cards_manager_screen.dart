@@ -1,4 +1,5 @@
-/// Gestor visual de tarjetas de un temario (revisar, añadir, editar y eliminar).
+/// Gestor visual de tarjetas de un temario y **Baúl de revisión** en cuarentena
+/// (revisar, editar, sacar del baúl, añadir y eliminar tarjetas sueltas).
 library;
 
 import 'package:flutter/material.dart';
@@ -10,17 +11,18 @@ import '../state/memorix_store.dart';
 import '../widgets/confirm_dialogs.dart';
 import '../widgets/memi_mascot.dart';
 
-/// Pantalla dedicada a **revisar y administrar las tarjetas** de un temario.
-///
-/// Permite buscar entre las tarjetas creadas, editar el concepto y definición
-/// de cualquier tarjeta individual, añadir tarjetas nuevas rápidamente, eliminar
-/// tarjetas concretas o borrar el temario completo con doble confirmación.
+/// Pantalla dedicada a **revisar y administrar las tarjetas** de un temario,
+/// incluyendo una pestaña específica para el **Baúl de revisión** (tarjetas
+/// enviadas a cuarentena desde el modo de estudio para editarlas o borrarlas).
 class TopicCardsManagerScreen extends StatefulWidget {
   /// Abre el gestor de tarjetas para el temario identificado por [topicId].
+  ///
+  /// Si [initialVaultOnly] es `true`, abre directamente en la vista del **Baúl**.
   const TopicCardsManagerScreen({
     super.key,
     required this.store,
     required this.topicId,
+    this.initialVaultOnly = false,
   });
 
   /// Almacén global donde se persisten los cambios en las tarjetas.
@@ -29,66 +31,101 @@ class TopicCardsManagerScreen extends StatefulWidget {
   /// Identificador del temario cuyas tarjetas se van a gestionar.
   final String topicId;
 
+  /// Si es `true`, muestra inicialmente solo las tarjetas en el Baúl de revisión.
+  final bool initialVaultOnly;
+
   @override
   State<TopicCardsManagerScreen> createState() =>
       _TopicCardsManagerScreenState();
 }
 
-/// Estado interno de [TopicCardsManagerScreen] para búsqueda y diálogos CRUD.
+/// Estado interno de [TopicCardsManagerScreen] para búsqueda, filtro de Baúl y CRUD.
 class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
   String _search = '';
+  late bool _vaultOnly;
+
+  @override
+  void initState() {
+    super.initState();
+    _vaultOnly = widget.initialVaultOnly;
+  }
 
   /// Muestra un diálogo para crear o editar una tarjeta individual del temario.
+  ///
+  /// Si la tarjeta estaba en el Baúl, ofrece sacarla de cuarentena al guardar.
   Future<void> _showCardEditorDialog(
     StudyTopic topic, {
     Flashcard? existing,
   }) async {
     final conceptCtrl = TextEditingController(text: existing?.concept ?? '');
     final defCtrl = TextEditingController(text: existing?.definition ?? '');
+    var releaseFromVault = existing?.isInVault ?? false;
 
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(existing == null ? 'Nueva tarjeta' : 'Editar tarjeta'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: conceptCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Concepto *',
-                  hintText: 'Término o pregunta clave',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Text(existing == null ? 'Nueva tarjeta' : 'Editar tarjeta'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: conceptCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Concepto *',
+                    hintText: 'Término o pregunta clave',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: defCtrl,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Definición *',
-                  hintText: 'Explicación o ejemplo',
+                const SizedBox(height: 12),
+                TextField(
+                  controller: defCtrl,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Definición *',
+                    hintText: 'Explicación o ejemplo',
+                  ),
                 ),
-              ),
-            ],
+                if (existing?.isInVault == true) ...[
+                  const SizedBox(height: 12),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: releaseFromVault,
+                    onChanged: (v) =>
+                        setDlgState(() => releaseFromVault = v ?? true),
+                    title: const Text(
+                      'Sacar del Baúl al guardar',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'La tarjeta volverá a estar lista para estudiar normalmente.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (conceptCtrl.text.trim().isEmpty ||
+                    defCtrl.text.trim().isEmpty) {
+                  return;
+                }
+                Navigator.pop(ctx, true);
+              },
+              child: Text(existing == null ? 'Añadir' : 'Guardar cambios'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (conceptCtrl.text.trim().isEmpty ||
-                  defCtrl.text.trim().isEmpty) {
-                return;
-              }
-              Navigator.pop(ctx, true);
-            },
-            child: Text(existing == null ? 'Añadir' : 'Guardar cambios'),
-          ),
-        ],
       ),
     );
 
@@ -108,6 +145,7 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
           updated[idx] = existing.copyWith(
             concept: conceptCtrl.text.trim(),
             definition: defCtrl.text.trim(),
+            clearTag: releaseFromVault,
           );
         }
       }
@@ -116,6 +154,22 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
 
     conceptCtrl.dispose();
     defCtrl.dispose();
+  }
+
+  /// Saca una tarjeta del Baúl de revisión sin modificar su texto.
+  Future<void> _releaseCardFromVault(StudyTopic topic, Flashcard card) async {
+    await widget.store.setFlashcardTag(
+      topicId: topic.id,
+      cardId: card.id,
+      tag: null,
+    );
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Tarjeta "${card.concept}" sacada del Baúl.'),
+        ),
+      );
+    }
   }
 
   /// Elimina una tarjeta concreta tras confirmar con el usuario.
@@ -179,8 +233,10 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
           );
         }
 
+        final vaultCards = topic.cards.where((c) => c.isInVault).toList();
+        final baseList = _vaultOnly ? vaultCards : topic.cards;
         final q = _search.trim().toLowerCase();
-        final visibleCards = topic.cards.where((c) {
+        final visibleCards = baseList.where((c) {
           if (q.isEmpty) return true;
           return c.concept.toLowerCase().contains(q) ||
               c.definition.toLowerCase().contains(q);
@@ -189,7 +245,7 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              topic.title,
+              _vaultOnly ? 'Baúl · ${topic.title}' : topic.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -221,15 +277,131 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
+                  // Selector rápido en una fila entre Todas las tarjetas y el Baúl de revisión.
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => setState(() => _vaultOnly = false),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: !_vaultOnly
+                                    ? AppTheme.primary.withValues(alpha: 0.14)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.style_rounded,
+                                      size: 16,
+                                      color: !_vaultOnly
+                                          ? AppTheme.primary
+                                          : AppTheme.textMuted,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Todas (${topic.cards.length})',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13,
+                                        color: !_vaultOnly
+                                            ? AppTheme.primary
+                                            : AppTheme.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => setState(() => _vaultOnly = true),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _vaultOnly
+                                    ? const Color(0xFFD97706)
+                                        .withValues(alpha: 0.16)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.inventory_2_rounded,
+                                      size: 16,
+                                      color: _vaultOnly
+                                          ? const Color(0xFFB45309)
+                                          : AppTheme.textMuted,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Baúl (${vaultCards.length})',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13,
+                                        color: _vaultOnly
+                                            ? const Color(0xFFB45309)
+                                            : AppTheme.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
                   MemiCompanionBar(
-                    mood: topic.cards.isEmpty
-                        ? MemiMood.emptyAlert
-                        : MemiMood.studying,
-                    message: topic.cards.isEmpty
-                        ? 'Este temario se ha quedado sin tarjetas. Añade al menos una para poder estudiar o jugar.'
-                        : 'Tienes ${topic.cards.length} tarjetas en este temario. Puedes revisarlas, editarlas o eliminar las que ya no necesites.',
+                    mood: _vaultOnly
+                        ? (vaultCards.isEmpty
+                            ? MemiMood.proud
+                            : MemiMood.creating)
+                        : (topic.cards.isEmpty
+                            ? MemiMood.emptyAlert
+                            : MemiMood.studying),
+                    message: _vaultOnly
+                        ? (vaultCards.isEmpty
+                            ? '¡Tu Baúl está limpio! Cuando marques una tarjeta con "Baúl" al estudiar, aparecerá aquí en cuarentena.'
+                            : 'Aquí están tus ${vaultCards.length} tarjetas en cuarentena. Edítalas para corregirlas, sácalas del baúl o elimínalas.')
+                        : (topic.cards.isEmpty
+                            ? 'Este temario se ha quedado sin tarjetas. Añade al menos una para poder estudiar o jugar.'
+                            : 'Tienes ${topic.cards.length} tarjetas en este temario. Puedes revisarlas, editarlas o eliminar las que ya no necesites.'),
                   ),
                   const SizedBox(height: 14),
+
                   TextField(
                     onChanged: (v) => setState(() => _search = v),
                     decoration: const InputDecoration(
@@ -238,15 +410,40 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
+
                   if (visibleCards.isEmpty)
-                    const Card(
+                    Card(
                       child: Padding(
-                        padding: EdgeInsets.all(28),
-                        child: Center(
-                          child: Text(
-                            'No hay tarjetas que mostrar.',
-                            style: TextStyle(color: AppTheme.textMuted),
-                          ),
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          children: [
+                            Icon(
+                              _vaultOnly
+                                  ? Icons.inventory_2_outlined
+                                  : Icons.style_outlined,
+                              size: 42,
+                              color: AppTheme.textMuted,
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              _vaultOnly
+                                  ? 'No hay tarjetas en el Baúl de revisión.'
+                                  : 'No hay tarjetas que mostrar.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: AppTheme.textMuted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (_vaultOnly && topic.cards.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              OutlinedButton(
+                                onPressed: () =>
+                                    setState(() => _vaultOnly = false),
+                                child: const Text('Ver todas las tarjetas'),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     )
@@ -257,6 +454,9 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Card(
+                          color: card.isInVault
+                              ? const Color(0xFFFFFBEB)
+                              : AppTheme.surface,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                             side: BorderSide(
@@ -320,6 +520,11 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                                     ),
                                     IconButton(
                                       tooltip: 'Editar tarjeta',
+                                      visualDensity: VisualDensity.compact,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 34,
+                                        minHeight: 34,
+                                      ),
                                       onPressed: () => _showCardEditorDialog(
                                         topic,
                                         existing: card,
@@ -331,6 +536,11 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                                     ),
                                     IconButton(
                                       tooltip: 'Eliminar tarjeta',
+                                      visualDensity: VisualDensity.compact,
+                                      constraints: const BoxConstraints(
+                                        minWidth: 34,
+                                        minHeight: 34,
+                                      ),
                                       onPressed: () =>
                                           _deleteSingleCard(topic, card),
                                       icon: const Icon(
@@ -350,6 +560,35 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                                     height: 1.4,
                                   ),
                                 ),
+                                if (card.isInVault) ...[
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: [
+                                      FilledButton.tonalIcon(
+                                        onPressed: () => _showCardEditorDialog(
+                                          topic,
+                                          existing: card,
+                                        ),
+                                        icon: const Icon(
+                                          Icons.edit_rounded,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Corregir y sacar'),
+                                      ),
+                                      OutlinedButton.icon(
+                                        onPressed: () =>
+                                            _releaseCardFromVault(topic, card),
+                                        icon: const Icon(
+                                          Icons.outbox_rounded,
+                                          size: 16,
+                                        ),
+                                        label: const Text('Sacar del baúl'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ],
                             ),
                           ),

@@ -62,14 +62,18 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final store = widget.store;
-    final hasAnyPlayable = store.hasPlayableTopics;
-    final selectedCategory = store.selectedCategory;
-    final selectedTopic = store.selectedTopic;
-    final canPlaySelected =
-        hasAnyPlayable && selectedTopic != null && selectedTopic.cards.isNotEmpty;
+    // ListenableBuilder asegura reactividad instantánea dentro del Navigator anidado.
+    return ListenableBuilder(
+      listenable: widget.store,
+      builder: (context, _) {
+        final store = widget.store;
+        final hasAnyPlayable = store.hasPlayableTopics;
+        final selectedCategory = store.selectedCategory;
+        final selectedTopic = store.selectedTopic;
+        final canPlaySelected =
+            hasAnyPlayable && selectedTopic != null && selectedTopic.cards.isNotEmpty;
 
-    return SafeArea(
+        return SafeArea(
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1040),
@@ -419,6 +423,8 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }

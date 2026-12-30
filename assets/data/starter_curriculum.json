@@ -6,7 +6,7 @@
       "title": "Tutorial de Bienvenida",
       "description": "Guía rápida para estrenar tu cuenta en Memorix. Puedes editarla o eliminarla cuando quieras.",
       "icon": "star",
-      "colorHex": "#6C63FF",
+      "colorHex": "#DB2777",
       "isCustom": true,
       "topics": [
         {
@@ -764,7 +764,7 @@
       "title": "Informática",
       "description": "Arquitectura de computadores, algoritmos, programación, redes y ciberseguridad.",
       "icon": "laptop",
-      "colorHex": "#0284C7",
+      "colorHex": "#0891B2",
       "isCustom": true,
       "topics": [
         {

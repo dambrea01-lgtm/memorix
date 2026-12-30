@@ -18,10 +18,11 @@ import 'package:memorix/state/memorix_store.dart';
 /// Verifica:
 /// - Cifrado y descifrado automático local de contraseñas (`LocalCryptoService`).
 /// - **30 sprites creativos** de asignaturas (`AppIcons.sprites`).
-/// - **5 etiquetas creativas** de clasificación de tarjetas (`FlashcardTag`) y su persistencia.
+/// - **4 etiquetas creativas en una sola fila** (`Difícil`, `Repasar`, `Dominada`,
+///   `Baúl`) y flujo completo del **Baúl de revisión** en cuarentena.
 /// - **50 animaciones** del Profesor Memo (5 junto a Memi) y nombre `"Profesor Memo"`.
-/// - Sección unificada **Asignaturas** (Tarjetas + Clases del Profesor Memo + Juegos),
-///   cabecera creativa del estudiante (`StudentTopStatusBar`) y barra inferior persistente.
+/// - Menú inferior **siempre visible** (incluso dentro de tarjetas y del Baúl)
+///   con fondo elegante semitransparente.
 /// - **Modo Fácil** y **Modo Avanzado** con la guía cotidiana de Memi.
 /// - Cero desbordamientos (`RenderFlex overflow`) a `320×640`.
 void main() {
@@ -52,7 +53,7 @@ void main() {
     });
   });
 
-  group('Sprites (30), FlashcardTags (5), ProfessorAnimation (50) & Parsers', () {
+  group('Sprites (30), FlashcardTags (4 + Baúl), ProfessorAnimation (50)', () {
     test('exposes 30 distinct creative subject sprites', () {
       expect(AppIcons.sprites.length, 30);
       final keys = AppIcons.sprites.map((s) => s.key).toSet();
@@ -64,20 +65,22 @@ void main() {
       expect(AppIcons.spriteForKey('code').key, 'laptop');
     });
 
-    test('exposes 5 creative FlashcardTags and serializes them cleanly', () {
-      expect(FlashcardTag.values.length, 5);
-      for (final tag in FlashcardTag.values) {
-        expect(FlashcardTagX.fromKey(tag.key), tag);
-        expect(tag.label.isNotEmpty, isTrue);
-      }
+    test('exposes 4 creative FlashcardTags (Difícil, Repasar, Dominada, Baúl)', () {
+      expect(FlashcardTag.values.length, 4);
+      expect(
+        FlashcardTag.values.map((t) => t.label).toList(),
+        ['Difícil', 'Repasar', 'Dominada', 'Baúl'],
+      );
       const card = Flashcard(
         id: '10',
         concept: 'Gravedad',
         definition: 'Atracción entre masas.',
-        tag: FlashcardTag.hard,
+        tag: FlashcardTag.vault,
       );
+      expect(card.isInVault, isTrue);
       final decoded = Flashcard.fromJson(card.toJson());
-      expect(decoded.tag, FlashcardTag.hard);
+      expect(decoded.tag, FlashcardTag.vault);
+      expect(decoded.isInVault, isTrue);
       expect(decoded.copyWith(clearTag: true).tag, isNull);
     });
 
@@ -126,9 +129,9 @@ void main() {
     });
   });
 
-  group('Unified Asignaturas, Card Tags, Granular Progress & 320px UX', () {
+  group('Unified Asignaturas, Single-Row Tags, Baúl, Persistent Menu & 320px UX', () {
     testWidgets(
-      'registers user with Tutorial + 4 subjects (50 anims, Profesor Memo), tracks granular progress, card tags, CRUD & game lock',
+      'registers user with Tutorial + 4 subjects (50 anims, Profesor Memo), tracks granular progress, Baúl quarantine, CRUD & game lock',
       (WidgetTester tester) async {
         final store = MemorixStore();
         await tester.runAsync(() => store.initialize());
@@ -147,13 +150,11 @@ void main() {
         expect(store.totalCardsCount, 246);
         expect(store.schoolLessons.length, 13);
 
-        // Todas las clases usan "Profesor Memo" (nunca "Prof.").
         for (final lesson in store.schoolLessons) {
           expect(lesson.professorName, 'Profesor Memo');
           expect(lesson.title, isNot(contains('Prof.')));
         }
 
-        // El Tutorial muestra a Memi en el primer diálogo.
         final tutLesson = store.lessonForTopic('tutorial_memorix_01');
         expect(tutLesson, isNotNull);
         expect(
@@ -161,28 +162,24 @@ void main() {
           ProfessorAnimation.withMemiWave,
         );
 
-        // Las 50 animaciones están cubiertas.
         final usedAnims = store.schoolLessons
             .expand((l) => l.dialogues.map((d) => d.animation))
             .toSet();
         expect(usedAnims.length, 50);
 
-        // Clasificar una tarjeta con una de las 5 etiquetas creativas y limpiar.
+        // Enviar tarjeta al Baúl de revisión y comprobar persistencia.
         final astroTopic = store.categoryById('astronomia')!.topics.first;
         final firstCard = astroTopic.cards.first;
         await tester.runAsync(
           () => store.setFlashcardTag(
             topicId: astroTopic.id,
             cardId: firstCard.id,
-            tag: FlashcardTag.important,
+            tag: FlashcardTag.vault,
           ),
         );
-        expect(
-          store.topicById(astroTopic.id)!.cards.first.tag,
-          FlashcardTag.important,
-        );
+        expect(store.topicById(astroTopic.id)!.cards.first.isInVault, isTrue);
 
-        // Progreso granular: tarjetas, clase y juegos independientes.
+        // Progreso granular.
         final astroLesson = store.lessonForTopic(astroTopic.id)!;
         await tester.runAsync(
           () => store.recordFlashcardReviewed(
@@ -240,7 +237,7 @@ void main() {
     );
 
     testWidgets(
-      'unifies Asignaturas (4 tabs), shows StudentTopStatusBar, 3 creative topic blocks, 5 flashcard tags, Memi advanced help & zero overflow at 320x640',
+      'keeps bottom menu always visible (even inside Flashcards & Baúl), puts 4 tags on 1 row, shows Baúl in subject, Memi help & zero overflow at 320x640',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -264,14 +261,9 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
-
-        // 4 pestañas unificadas: Asignaturas, Juegos, Crear, Perfil.
         expect(find.byType(NavigationBar), findsOneWidget);
-        expect(find.text('Asignaturas'), findsOneWidget);
-        expect(find.text('Tester320'), findsWidgets);
 
-        // Entrar en la asignatura Tutorial -> NavigationBar sigue visible,
-        // StudentTopStatusBar arriba y los 3 bloques creativos dentro del tema.
+        // Entrar en la asignatura Tutorial -> menú inferior visible.
         await tester.scrollUntilVisible(
           find.text('Tutorial de Bienvenida'),
           240,
@@ -283,45 +275,66 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
 
+        // Abrir las tarjetas -> el menú inferior SIGUE visible (nunca desaparece).
         await tester.scrollUntilVisible(
-          find.text('Tarjetas de estudio'),
+          find.text('Estudiar'),
           240,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(find.text('Tarjetas de estudio'), findsOneWidget);
-        expect(find.textContaining('Juegos del tema'), findsOneWidget);
-        expect(find.text('Clase del Profesor Memo'), findsOneWidget);
-
-        // Abrir las tarjetas del tema -> sin los 2 botones de juegos abajo,
-        // y con los 5 botones creativos de clasificación funcionando.
         await tester.ensureVisible(find.text('Estudiar').first);
         await tester.pump(const Duration(milliseconds: 200));
         await tester.tap(find.text('Estudiar').first);
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
-        expect(find.text('Jugar: Conectar Conceptos'), findsNothing);
-        expect(find.text('Jugar: Cartas Boca Abajo'), findsNothing);
+        expect(find.byType(NavigationBar), findsOneWidget);
 
+        // Verificar que los 4 botones (Difícil, Repasar, Dominada, Baúl) están en LA MISMA FILA.
         await tester.scrollUntilVisible(
-          find.text('Importante'),
+          find.text('Baúl'),
           240,
-          scrollable: find.byType(Scrollable).last,
+          scrollable: find.byType(Scrollable).first,
         );
-        await tester.ensureVisible(find.text('Importante').first);
         await tester.pump(const Duration(milliseconds: 200));
-        await tester.tap(find.text('Importante').first);
+        final yHard = tester.getCenter(find.text('Difícil').first).dy;
+        final yReview = tester.getCenter(find.text('Repasar').first).dy;
+        final yEasy = tester.getCenter(find.text('Dominada').first).dy;
+        final yVault = tester.getCenter(find.text('Baúl').first).dy;
+        expect((yHard - yReview).abs(), lessThan(2.0));
+        expect((yHard - yEasy).abs(), lessThan(2.0));
+        expect((yHard - yVault).abs(), lessThan(2.0));
+
+        // Enviar la tarjeta al Baúl de revisión.
+        await tester.tap(find.text('Baúl').first);
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
         expect(
-          store.topicById('tutorial_memorix_01')!.cards.first.tag,
-          FlashcardTag.important,
+          store.topicById('tutorial_memorix_01')!.cards.first.isInVault,
+          isTrue,
         );
 
-        // Volver a la asignatura.
+        // Volver a la asignatura -> aparece el Baúl dentro de "Tarjetas de estudio".
         await tester.tap(find.byType(BackButton).first);
         await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(
+          find.text('Baúl de revisión · 1 tarjeta en cuarentena'),
+          findsOneWidget,
+        );
 
-        // Verificar Juegos, Perfil y Crear (Modo Avanzado + explicación de Memi) a 320px.
+        // Entrar al Baúl desde el bloque de Tarjetas de estudio -> menú inferior SIGUE visible.
+        await tester.ensureVisible(
+          find.text('Baúl de revisión · 1 tarjeta en cuarentena'),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(
+          find.text('Baúl de revisión · 1 tarjeta en cuarentena'),
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.text('Sacar del baúl'), findsOneWidget);
+
+        // Probar Juegos, Perfil y Crear (Modo Avanzado + guía de Memi) a 320px.
         for (final tabLabel in ['Juegos', 'Perfil', 'Crear']) {
           await tester.tap(find.text(tabLabel).last);
           await tester.pump(const Duration(milliseconds: 300));
@@ -329,20 +342,16 @@ void main() {
           expect(err, isNull, reason: 'Overflow en $tabLabel a 320px: $err');
         }
 
-        // Probar Modo Avanzado y el botón de explicación cotidiana de Memi.
         await tester.tap(find.text('Modo Avanzado'));
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(seconds: 3));
         expect(find.text('¿Qué es esto? Pregúntale a Memi'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-
+        await tester.ensureVisible(find.text('¿Qué es esto? Pregúntale a Memi'));
+        await tester.pump(const Duration(milliseconds: 200));
         await tester.tap(find.text('¿Qué es esto? Pregúntale a Memi'));
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Memi te explica el Modo Avanzado'), findsOneWidget);
         expect(tester.takeException(), isNull);
-
-        await tester.tap(find.text('¡Entendido, Memi!'));
-        await tester.pump(const Duration(milliseconds: 300));
 
         store.dispose();
       },

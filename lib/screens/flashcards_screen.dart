@@ -1,5 +1,6 @@
 /// Pantalla de estudio de tarjetas (flashcards) con diseño visual 3D mejorado,
-/// barra superior del estudiante y 5 botones creativos de clasificación por color e icono.
+/// barra superior del estudiante y 4 botones creativos en una sola fila
+/// (`Difícil`, `Repasar`, `Dominada` y `Baúl` de revisión).
 library;
 
 import 'dart:math' as math;
@@ -22,9 +23,10 @@ import '../widgets/student_top_status_bar.dart';
 ///   nick del estudiante, barra de progreso y medalla de nivel.
 /// - Mazo con ilusión de profundidad 3D, borde degradado y volteo suave
 ///   (`CONCEPTO` ↔ `DEFINICIÓN`).
-/// - **5 botones creativos de clasificación** (`Importante`, `Difícil`, `Repasar`,
-///   `Dominada`, `Clave`): al pulsar uno, la tarjeta adopta su color e icono
-///   de forma persistente y permite filtrar por etiqueta al repasar.
+/// - **4 botones creativos de clasificación en una sola fila** (`Difícil`,
+///   `Repasar`, `Dominada` y `Baúl` de cuarentena): al pulsar uno, la tarjeta
+///   adopta su color e icono de forma persistente y permite filtrar en una
+///   única fila superior.
 class FlashcardsScreen extends StatefulWidget {
   /// Crea la sesión de estudio para [initialTopic] dentro de [category].
   const FlashcardsScreen({
@@ -190,7 +192,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
     _flipController.value = 0;
   }
 
-  /// Asigna o quita una de las 5 etiquetas creativas sobre [card].
+  /// Asigna o quita una de las 4 etiquetas creativas sobre [card].
   Future<void> _toggleCardTag(Flashcard card, FlashcardTag tag) async {
     final nextTag = card.tag == tag ? null : tag;
     await widget.store.setFlashcardTag(
@@ -198,6 +200,19 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
       cardId: card.id,
       tag: nextTag,
     );
+    if (mounted && tag == FlashcardTag.vault) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            nextTag == FlashcardTag.vault
+                ? 'Tarjeta enviada al Baúl de revisión para editarla o eliminarla después.'
+                : 'Tarjeta sacada del Baúl de revisión.',
+          ),
+        ),
+      );
+    }
     // Si estamos filtrando por una etiqueta y la quitamos, evitamos índices fuera de rango.
     if (mounted && _activeFilterTag != null && nextTag != _activeFilterTag) {
       final remaining = _visibleCards(_currentTopic);
@@ -359,63 +374,26 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                               ),
                             ),
 
-                            // Filtro rápido por clasificación si el usuario marcó tarjetas.
+                            // Filtro rápido en UNA sola fila horizontal si hay tarjetas clasificadas.
                             if (taggedCount > 0) ...[
                               const SizedBox(height: 10),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 6),
-                                      child: ChoiceChip(
-                                        label: Text(
-                                          'Todas (${topic.cards.length})',
-                                        ),
-                                        selected: _activeFilterTag == null,
-                                        onSelected: (_) {
-                                          setState(() {
-                                            _activeFilterTag = null;
-                                            _currentIndex = 0;
-                                            _isFlipped = false;
-                                          });
-                                          _flipController.value = 0;
-                                        },
-                                      ),
-                                    ),
-                                    ...FlashcardTag.values.map((tag) {
-                                      final count = topic.cards
-                                          .where((c) => c.tag == tag)
-                                          .length;
-                                      if (count == 0) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return Padding(
-                                        padding:
-                                            const EdgeInsets.only(right: 6),
-                                        child: ChoiceChip(
-                                          avatar: Icon(
-                                            tag.icon,
-                                            size: 16,
-                                            color: tag.color,
-                                          ),
-                                          label: Text('${tag.label} ($count)'),
-                                          selected: _activeFilterTag == tag,
-                                          selectedColor:
-                                              tag.color.withValues(alpha: 0.18),
-                                          onSelected: (_) {
-                                            setState(() {
-                                              _activeFilterTag = tag;
-                                              _currentIndex = 0;
-                                              _isFlipped = false;
-                                            });
-                                            _flipController.value = 0;
-                                          },
-                                        ),
-                                      );
-                                    }),
-                                  ],
-                                ),
+                              _SingleRowTagFilterBar(
+                                totalCards: topic.cards.length,
+                                countsByTag: {
+                                  for (final t in FlashcardTag.values)
+                                    t: topic.cards
+                                        .where((c) => c.tag == t)
+                                        .length,
+                                },
+                                activeFilter: _activeFilterTag,
+                                onSelectFilter: (tag) {
+                                  setState(() {
+                                    _activeFilterTag = tag;
+                                    _currentIndex = 0;
+                                    _isFlipped = false;
+                                  });
+                                  _flipController.value = 0;
+                                },
                               ),
                             ],
                           ],
@@ -594,7 +572,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                     const MemiCompanionBar(
                       mood: MemiMood.studying,
                       message:
-                          'Marca cada tarjeta con uno de los 5 iconos de color según cómo la lleves: así verás al instante las difíciles o importantes al repasar.',
+                          'Clasifica cada tarjeta en una sola pulsación (Difícil, Repasar o Dominada) o envíala al Baúl si quieres revisarla, editarla o eliminarla después.',
                     ),
                   ],
                 ),
@@ -686,7 +664,7 @@ class _FlashcardFace extends StatelessWidget {
             // Franja superior con degradado que ilumina la tarjeta con su color actual.
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [primaryColor, secondaryColor],
@@ -696,7 +674,7 @@ class _FlashcardFace extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: 9,
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
@@ -709,46 +687,49 @@ class _FlashcardFace extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 1.3,
+                        letterSpacing: 0.8,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   if (tag != null)
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(tag!.icon, size: 14, color: tag!.color),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                tag!.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: tag!.color,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(tag!.icon, size: 13.5, color: tag!.color),
+                                const SizedBox(width: 4),
+                                Text(
+                                  tag!.label,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: tag!.color,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     )
                   else
                     const Spacer(),
-                  if (tag != null) const Spacer(),
+                  const SizedBox(width: 6),
                   Text(
                     '#$cardNumber/$totalCards',
                     style: TextStyle(
@@ -838,8 +819,127 @@ class _FlashcardFace extends StatelessWidget {
   }
 }
 
-/// Panel interactivo con los **5 botones creativos** para clasificar la tarjeta
-/// activa (`Importante`, `Difícil`, `Repasar`, `Dominada`, `Clave`).
+/// Barra de filtro superior en **una única fila horizontal** sin saltos de línea.
+///
+/// Muestra `Todas` junto a las etiquetas con al menos 1 tarjeta marcada,
+/// adaptando su tamaño automáticamente con [Expanded] y [FittedBox] para caber
+/// siempre en una sola fila incluso en pantallas estrechas.
+class _SingleRowTagFilterBar extends StatelessWidget {
+  const _SingleRowTagFilterBar({
+    required this.totalCards,
+    required this.countsByTag,
+    required this.activeFilter,
+    required this.onSelectFilter,
+  });
+
+  final int totalCards;
+  final Map<FlashcardTag, int> countsByTag;
+  final FlashcardTag? activeFilter;
+  final ValueChanged<FlashcardTag?> onSelectFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    final presentTags = FlashcardTag.values
+        .where((t) => (countsByTag[t] ?? 0) > 0)
+        .toList();
+
+    return Row(
+      children: [
+        Expanded(
+          child: _CompactFilterPill(
+            icon: Icons.layers_rounded,
+            label: 'Todas',
+            count: totalCards,
+            color: AppTheme.primary,
+            selected: activeFilter == null,
+            onTap: () => onSelectFilter(null),
+          ),
+        ),
+        for (final tag in presentTags) ...[
+          const SizedBox(width: 6),
+          Expanded(
+            child: _CompactFilterPill(
+              icon: tag.icon,
+              label: tag.label,
+              count: countsByTag[tag] ?? 0,
+              color: tag.color,
+              selected: activeFilter == tag,
+              onTap: () => onSelectFilter(tag),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Píldora compacta adaptable usada dentro de [_SingleRowTagFilterBar].
+class _CompactFilterPill extends StatelessWidget {
+  const _CompactFilterPill({
+    required this.icon,
+    required this.label,
+    required this.count,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final int count;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: '$label ($count)',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+          decoration: BoxDecoration(
+            color: selected ? color : color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: selected ? color : color.withValues(alpha: 0.32),
+            ),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? Colors.white : color,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '$label $count',
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? Colors.white : color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Panel interactivo con los **4 botones creativos en una única fila horizontal**
+/// para clasificar la tarjeta (`Difícil`, `Repasar`, `Dominada`) o enviarla al
+/// **Baúl** de revisión en cuarentena.
 class _FlashcardTagSelectorCard extends StatelessWidget {
   const _FlashcardTagSelectorCard({
     required this.selectedTag,
@@ -853,7 +953,7 @@ class _FlashcardTagSelectorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -861,19 +961,21 @@ class _FlashcardTagSelectorCard extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.palette_rounded,
-                  size: 18,
+                  size: 17,
                   color: AppTheme.primary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 7),
                 Expanded(
                   child: Text(
                     selectedTag == null
-                        ? 'Clasifica esta tarjeta'
-                        : 'Marcada como ${selectedTag!.label} (toca de nuevo para quitar)',
-                    maxLines: 2,
+                        ? 'Clasifica esta tarjeta o envíala al Baúl'
+                        : selectedTag == FlashcardTag.vault
+                            ? 'En Baúl de revisión (toca de nuevo para sacar)'
+                            : 'Marcada: ${selectedTag!.label} (toca de nuevo para quitar)',
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textPrimary,
                     ),
@@ -881,74 +983,98 @@ class _FlashcardTagSelectorCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: FlashcardTag.values.map((tag) {
-                final isSelected = selectedTag == tag;
-                return Tooltip(
-                  message: tag.hint,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => onSelectTag(tag),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(
-                                colors: [tag.color, tag.secondaryColor],
-                              )
-                            : null,
-                        color: isSelected
-                            ? null
-                            : tag.color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: isSelected
-                              ? tag.color
-                              : tag.color.withValues(alpha: 0.35),
-                          width: isSelected ? 2 : 1,
-                        ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: tag.color.withValues(alpha: 0.34),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            tag.icon,
-                            size: 17,
-                            color: isSelected ? Colors.white : tag.color,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            tag.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: isSelected ? Colors.white : tag.color,
-                            ),
-                          ),
-                        ],
-                      ),
+            const SizedBox(height: 10),
+            // Los 4 botones siempre alineados en una única fila horizontal.
+            Row(
+              children: [
+                for (var i = 0; i < FlashcardTag.values.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: _SingleRowTagButton(
+                      tag: FlashcardTag.values[i],
+                      isSelected: selectedTag == FlashcardTag.values[i],
+                      onTap: () => onSelectTag(FlashcardTag.values[i]),
                     ),
                   ),
-                );
-              }).toList(),
+                ],
+              ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón creativo individual de la fila de 4 clasificaciones bajo la tarjeta.
+class _SingleRowTagButton extends StatelessWidget {
+  const _SingleRowTagButton({
+    required this.tag,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final FlashcardTag tag;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tag.hint,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+          decoration: BoxDecoration(
+            gradient: isSelected
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [tag.color, tag.secondaryColor],
+                  )
+                : null,
+            color: isSelected ? null : tag.color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected ? tag.color : tag.color.withValues(alpha: 0.36),
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: tag.color.withValues(alpha: 0.32),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                tag.icon,
+                size: 20,
+                color: isSelected ? Colors.white : tag.color,
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  tag.label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: isSelected ? Colors.white : tag.color,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

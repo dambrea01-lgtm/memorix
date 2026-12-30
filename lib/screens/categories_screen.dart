@@ -616,7 +616,8 @@ class _CreativeSubjectSearchBar extends StatelessWidget {
   }
 }
 
-/// Tarjeta visual de una asignatura con su sprite creativo e indicadores de avance.
+/// Tarjeta visual de una asignatura con su propia tonalidad suave de color
+/// pastel (diferente por asignatura), sprite creativo e indicadores de avance.
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.category,
@@ -635,11 +636,22 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = AppIcons.colorFromHex(category.colorHex);
+    final spriteSpec = AppIcons.spriteForKey(category.icon);
+    final secondaryAccent = AppIcons.colorFromHex(spriteSpec.secondaryColorHex);
+
+    // Tonalidad suave pastel única derivada de los colores propios de la asignatura.
+    final pastelStart = Color.lerp(Colors.white, accent, 0.16)!;
+    final pastelEnd = Color.lerp(Colors.white, secondaryAccent, 0.10)!;
+
     final reviewedTopicsCount = category.topics
         .where((t) => profile.isFlashcardsCompleted(t.id))
         .length;
     final playedGamesTopicsCount = category.topics
         .where((t) => profile.gamesCompletedCountForTopic(t.id) > 0)
+        .length;
+    final vaultCardsCount = category.topics
+        .expand((t) => t.cards)
+        .where((c) => c.isInVault)
         .length;
     final totalUnits = category.topics.length + lessonsCount;
     final doneUnits = reviewedTopicsCount + completedLessonsCount;
@@ -648,121 +660,196 @@ class _CategoryCard extends StatelessWidget {
     final allReviewed = category.topics.isNotEmpty &&
         reviewedTopicsCount == category.topics.length;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [pastelStart, pastelEnd],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: accent.withValues(alpha: 0.34),
+          width: 1.4,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  SubjectSpriteIcon(
-                    iconKey: category.icon,
-                    colorHex: category.colorHex,
-                    size: 48,
+              // Destello circular pastel decorativo en la esquina superior derecha.
+              Positioned(
+                top: -28,
+                right: -24,
+                child: Container(
+                  width: 98,
+                  height: 98,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accent.withValues(alpha: 0.10),
                   ),
-                  const Spacer(),
-                  if (allReviewed)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentMint.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.verified_rounded,
-                            size: 13,
-                            color: AppTheme.accentMint,
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            'Repasada',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: AppTheme.accentMint,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        SubjectSpriteIcon(
+                          iconKey: category.icon,
+                          colorHex: category.colorHex,
+                          size: 48,
+                        ),
+                        const Spacer(),
+                        if (vaultCardsCount > 0) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFEF3C7),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: const Color(0xFFF59E0B),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.inventory_2_rounded,
+                                  size: 12.5,
+                                  color: Color(0xFFB45309),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Baúl $vaultCardsCount',
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF78350F),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(width: 6),
+                        ] else if (allReviewed) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 13,
+                                  color: AppTheme.accentMint,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Repasada',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.accentMint,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
                         ],
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: accent.withValues(alpha: 0.8),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      category.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: AppTheme.textPrimary,
                       ),
                     ),
-                  const SizedBox(width: 6),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14,
-                    color: AppTheme.textMuted,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                category.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Expanded(
-                child: Text(
-                  category.description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AppTheme.textMuted,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  _MiniBadge(
-                    icon: Icons.style_outlined,
-                    label: '${category.totalCards} tarjetas',
-                    color: accent,
-                  ),
-                  _MiniBadge(
-                    icon: Icons.sports_esports_outlined,
-                    label:
-                        '$playedGamesTopicsCount/${category.topics.length} juegos',
-                    color: playedGamesTopicsCount > 0
-                        ? AppTheme.accentMint
-                        : AppTheme.textMuted,
-                  ),
-                  if (lessonsCount > 0)
-                    _MiniBadge(
-                      icon: Icons.school_outlined,
-                      label: '$completedLessonsCount/$lessonsCount clases',
-                      color: completedLessonsCount > 0
-                          ? const Color(0xFF7C3AED)
-                          : AppTheme.textMuted,
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: Text(
+                        category.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppTheme.textPrimary.withValues(alpha: 0.72),
+                          height: 1.35,
+                        ),
+                      ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  backgroundColor: AppTheme.background,
-                  color: allReviewed ? AppTheme.accentMint : accent,
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        _MiniBadge(
+                          icon: Icons.style_outlined,
+                          label: '${category.totalCards} tarjetas',
+                          color: accent,
+                        ),
+                        _MiniBadge(
+                          icon: Icons.sports_esports_outlined,
+                          label:
+                              '$playedGamesTopicsCount/${category.topics.length} juegos',
+                          color: playedGamesTopicsCount > 0
+                              ? AppTheme.accentMint
+                              : AppTheme.textPrimary.withValues(alpha: 0.62),
+                        ),
+                        if (lessonsCount > 0)
+                          _MiniBadge(
+                            icon: Icons.school_outlined,
+                            label: '$completedLessonsCount/$lessonsCount clases',
+                            color: completedLessonsCount > 0
+                                ? const Color(0xFF7C3AED)
+                                : AppTheme.textPrimary.withValues(alpha: 0.62),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 6,
+                        backgroundColor: Colors.white.withValues(alpha: 0.72),
+                        color: allReviewed ? AppTheme.accentMint : accent,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

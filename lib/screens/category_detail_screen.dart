@@ -164,7 +164,8 @@ class CategoryDetailScreen extends StatelessWidget {
         onTap: () {
           Navigator.pop(context);
           store.selectTopic(topic.categoryId, topic.id);
-          Navigator.of(context, rootNavigator: true).push(
+          // Navegamos en el Navigator anidado para que el menú inferior nunca desaparezca.
+          Navigator.of(context).push(
             MaterialPageRoute(builder: screenBuilder),
           );
         },
@@ -250,9 +251,9 @@ class CategoryDetailScreen extends StatelessWidget {
     );
   }
 
-  /// Abre el aula animada de Flutter Flame a pantalla completa para [lesson].
+  /// Abre el aula animada de Flutter Flame manteniendo visible el menú inferior.
   void _openClassroom(BuildContext context, SchoolLesson lesson) {
-    Navigator.of(context, rootNavigator: true).push(
+    Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ProfessorClassroomScreen(
           store: store,
@@ -392,6 +393,8 @@ class CategoryDetailScreen extends StatelessWidget {
                           store.profile.isLessonCompleted(linkedLesson.id);
                       final taggedCardsCount =
                           topic.cards.where((c) => c.tag != null).length;
+                      final vaultCardsCount =
+                          topic.cards.where((c) => c.isInVault).length;
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),
@@ -515,10 +518,11 @@ class CategoryDetailScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 14),
 
-                                // BLOQUE CREATIVO 1: TARJETAS DE ESTUDIO
+                                // BLOQUE CREATIVO 1: TARJETAS DE ESTUDIO (+ BAÚL DE REVISIÓN)
                                 _CreativeCardsStrip(
                                   cardCount: topic.cards.length,
                                   taggedCount: taggedCardsCount,
+                                  vaultCount: vaultCardsCount,
                                   completed: cardsDone,
                                   accent: accent,
                                   onStudy: topic.cards.isEmpty
@@ -528,10 +532,9 @@ class CategoryDetailScreen extends StatelessWidget {
                                             topic.categoryId,
                                             topic.id,
                                           );
-                                          Navigator.of(
-                                            context,
-                                            rootNavigator: true,
-                                          ).push(
+                                          // Navegamos dentro del Navigator anidado para mantener
+                                          // siempre visible el menú inferior.
+                                          Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (_) => FlashcardsScreen(
                                                 store: store,
@@ -547,6 +550,17 @@ class CategoryDetailScreen extends StatelessWidget {
                                         builder: (_) => TopicCardsManagerScreen(
                                           store: store,
                                           topicId: topic.id,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  onOpenVault: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => TopicCardsManagerScreen(
+                                          store: store,
+                                          topicId: topic.id,
+                                          initialVaultOnly: true,
                                         ),
                                       ),
                                     );
@@ -619,23 +633,28 @@ class CategoryDetailScreen extends StatelessWidget {
   }
 }
 
-/// Bloque creativo de **Tarjetas de estudio** dentro de cada tema.
+/// Bloque creativo de **Tarjetas de estudio** dentro de cada tema, con acceso
+/// directo al **Baúl de revisión** cuando haya tarjetas enviadas a cuarentena.
 class _CreativeCardsStrip extends StatelessWidget {
   const _CreativeCardsStrip({
     required this.cardCount,
     required this.taggedCount,
+    required this.vaultCount,
     required this.completed,
     required this.accent,
     required this.onStudy,
     required this.onManage,
+    required this.onOpenVault,
   });
 
   final int cardCount;
   final int taggedCount;
+  final int vaultCount;
   final bool completed;
   final Color accent;
   final VoidCallback? onStudy;
   final VoidCallback onManage;
+  final VoidCallback onOpenVault;
 
   @override
   Widget build(BuildContext context) {
@@ -654,99 +673,166 @@ class _CreativeCardsStrip extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(15),
       ),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  completed ? Icons.verified_rounded : Icons.style_rounded,
-                  color: const Color(0xFFFDE047),
-                  size: 20,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      completed ? Icons.verified_rounded : Icons.style_rounded,
+                      color: const Color(0xFFFDE047),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          completed
+                              ? 'Tarjetas de estudio · Repasadas ✔'
+                              : 'Tarjetas de estudio',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFFDE047),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          taggedCount > 0
+                              ? '$cardCount tarjetas · $taggedCount clasificadas'
+                              : '$cardCount tarjetas 3D interactivas',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      completed
-                          ? 'Tarjetas de estudio · Repasadas ✔'
-                          : 'Tarjetas de estudio',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Gestionar tarjetas',
+                    onPressed: onManage,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.checklist_rounded, size: 18),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.icon(
+                    onPressed: onStudy,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: completed
+                          ? const Color(0xFF065F46)
+                          : const Color(0xFF0369A1),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      minimumSize: const Size(0, 36),
+                    ),
+                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: Text(
+                      completed ? 'Repasar' : 'Estudiar',
                       style: const TextStyle(
-                        color: Color(0xFFFDE047),
-                        fontSize: 11,
                         fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
                       ),
                     ),
-                    Text(
-                      taggedCount > 0
-                          ? '$cardCount tarjetas · $taggedCount clasificadas'
-                          : '$cardCount tarjetas 3D interactivas',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.94),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          // Baúl interactivo de cuarentena visible al instante cuando hay tarjetas por revisar.
+          if (vaultCount > 0) ...[
+            const SizedBox(height: 10),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onOpenVault,
+              child: Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFEF3C7), Color(0xFFFDE68A)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: const Color(0xFFF59E0B),
+                    width: 1.2,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.inventory_2_rounded,
+                      color: Color(0xFFB45309),
+                      size: 19,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        vaultCount == 1
+                            ? 'Baúl de revisión · 1 tarjeta en cuarentena'
+                            : 'Baúl de revisión · $vaultCount tarjetas en cuarentena',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF78350F),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
                       ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'Revisar',
+                      style: TextStyle(
+                        color: Color(0xFFB45309),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Color(0xFFB45309),
+                      size: 18,
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: 'Gestionar tarjetas',
-                onPressed: onManage,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.18),
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(Icons.checklist_rounded, size: 18),
-              ),
-              const SizedBox(width: 6),
-              FilledButton.icon(
-                onPressed: onStudy,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: completed
-                      ? const Color(0xFF065F46)
-                      : const Color(0xFF0369A1),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  minimumSize: const Size(0, 36),
-                ),
-                icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                label: Text(
-                  completed ? 'Repasar' : 'Estudiar',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );
