@@ -7,7 +7,7 @@
       "topicId": "01-can-could-able-to",
       "title": "01. Dominando Can, Could y Be Able To",
       "description": "Aprende cuándo usar can, could, be able to y managed to sin caer en la trampa del futuro.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -53,7 +53,7 @@
       "topicId": "02-could-could-have-done",
       "title": "02. Could y Could Have Done sin Confusiones",
       "description": "Sugerencias en presente/futuro, posibilidades hipotéticas y oportunidades pasadas con could have.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -93,7 +93,7 @@
       "topicId": "03-must-and-cant",
       "title": "03. Deducciones Lógicas con Must y Can't",
       "description": "Conviértete en detective del inglés: deduce hechos presentes y pasados usando must y can't.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -133,7 +133,7 @@
       "topicId": "04-may-might-could",
       "title": "04. Posibilidades con May, Might y Could",
       "description": "Aprende los matices de posibilidad, formas negativas y la expresión idiomática might as well.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -173,7 +173,7 @@
       "topicId": "01-introduccion-Flutter",
       "title": "01. Introducción a Flutter: Todo es un Widget",
       "description": "Descubre la UI declarativa, el motor gráfico multiplataforma y la magia del Hot Reload.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -207,7 +207,7 @@
       "topicId": "02-dart-essentials",
       "title": "02. Dart Essentials: Tipos, Null Safety y Funciones",
       "description": "Domina variables, tipos fuertes, colecciones y Null Safety para programar en Flutter sin errores.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -247,7 +247,7 @@
       "topicId": "03-flutter-building-the-movie-app",
       "title": "03. Arquitectura, CLI y Estado en una App Real",
       "description": "Flutter CLI, Stateless vs Stateful, setState, Clean Architecture y principios SOLID aplicados.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -287,7 +287,7 @@
       "topicId": "04-basic-widgets",
       "title": "04. Basic Widgets y Configuración de pubspec.yaml",
       "description": "Aprende el papel de pubspec.yaml, Widget Tree, Scaffold, Row, Column y controles interactivos.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -327,7 +327,7 @@
       "topicId": "01-proteccion-fuentes",
       "title": "01. Protección de Fuentes y Rastro Digital",
       "description": "OPSEC esencial para proteger fuentes confidenciales, whistleblowers y autenticar datasets.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -361,7 +361,7 @@
       "topicId": "02-adquisicion-segura-de-datos",
       "title": "02. Adquisición, Integridad y Cifrado Seguro",
       "description": "Cómo transferir, verificar hashes, limpiar metadatos y almacenar datasets sin comprometer su integridad.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -401,7 +401,7 @@
       "topicId": "03-The-Command-Line-Interface",
       "title": "03. Dominando la Línea de Comandos (CLI)",
       "description": "CLI vs GUI, Terminal, Shell (Bash/Zsh), rutas, permisos y automatización básica en Linux.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -441,7 +441,7 @@
       "topicId": "04-exploring-dataset-in-terminal",
       "title": "04. Explorando Datasets Gigantes en Terminal",
       "description": "Variables de entorno, tuberías (pipes), grep, head/tail y filtrado veloz sin colgar tu equipo.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -475,7 +475,7 @@
       "topicId": "01-java-api-collections-nio-exceptions-logging-datetime-lambdas-streams",
       "title": "01. Java API: Collections, NIO.2, Lambdas y Streams",
       "description": "Repaso maestro de colecciones, manejo de excepciones, Date-Time moderno y programación funcional.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -515,7 +515,7 @@
       "topicId": "02-java-modern-features",
       "title": "02. Java Moderno (17-21): Records, Sealed y Virtual Threads",
       "description": "Descubre cómo Java moderno elimina el código repetitivo y escala la concurrencia.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -555,7 +555,7 @@
       "topicId": "03-relational-databases",
       "title": "03. Bases de Datos Relacionales, JDBC y JPA",
       "description": "Claves primarias/foráneas, SQL, transacciones, JDBC frente a Jakarta Persistence e Hibernate.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -595,7 +595,7 @@
       "topicId": "04-preventing-unexpected-behaviors-with-tests",
       "title": "04. Testing Profesional: JUnit 5, Mockito y Testcontainers",
       "description": "Previene bugs antes de producción con el patrón AAA, mocks y bases de datos reales en Docker.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -635,7 +635,7 @@
       "topicId": "01-linux-systemd-boot-process-systemv-targets-services-dependencies",
       "title": "01. systemd, Proceso de Arranque, Targets y Dependencias",
       "description": "Cómo arranca Linux hasta PID 1, diferencias entre System V y systemd, units y targets.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -675,7 +675,7 @@
       "topicId": "02-linux-boot-and-startup",
       "title": "02. Arranque Profundo: BIOS/UEFI, MBR/GPT, GRUB2 e initramfs",
       "description": "Del POST y Secure Boot al entorno gráfico, TTYs, SSH, getty y gestión de sesiones con logind.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,
@@ -715,7 +715,7 @@
       "topicId": "03-systemd-linux-boot-and-service-control",
       "title": "03. Control de GRUB, systemctl y Registros con journalctl",
       "description": "Configura /etc/default/grub, administra servicios con systemctl y diagnostica fallos con journalctl.",
-      "professorName": "Prof. Memo",
+      "professorName": "Profesor Memo",
       "dialogues": [
         {
           "id": 1,

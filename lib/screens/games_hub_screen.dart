@@ -9,6 +9,7 @@ import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import '../widgets/memi_mascot.dart';
+import '../widgets/student_top_status_bar.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 import 'games/quiz_speed_game_screen.dart';
@@ -75,34 +76,13 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              const Text(
-                'MEMORIX · ZONA DE JUEGOS',
-                style: TextStyle(
-                  color: AppTheme.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
+              StudentTopStatusBar(
+                profile: store.profile,
+                category: selectedCategory,
+                fallbackTitle: 'Memorix · Zona de Juegos',
+                subtitle: selectedTopic?.title ?? '4 minijuegos educativos',
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Entrena tu memoria jugando',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: AppTheme.textPrimary,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Elige un temario JSON y repasa sus conceptos con nuestros 4 minijuegos educativos interactivos.',
-                style: TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               // Mascota Memi animada adaptada a la sección Juegos (o alerta si no hay tarjetas).
               MemiCompanionBar(

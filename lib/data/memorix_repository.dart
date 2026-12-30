@@ -237,7 +237,7 @@ class MemorixRepository {
         ),
         Flashcard(
           id: '5',
-          concept: 'Sección Escuela con el Prof. Memo',
+          concept: 'Sección Escuela con el Profesor Memo',
           definition:
               'Crea clases explicativas con diálogos paso a paso y elige entre 50 animaciones de Flutter Flame (incluidas 5 junto a Memi) para que el profesor te explique cada tema.',
         ),
@@ -267,8 +267,8 @@ class MemorixRepository {
       topicId: tutorialTopicId,
       title: '01. ¡Bienvenido a Memorix, $username!',
       description:
-          'El Prof. Memo y Memi te enseñan en 1 minuto cómo sacarle partido a tu cuenta.',
-      professorName: 'Prof. Memo',
+          'El Profesor Memo y Memi te enseñan en 1 minuto cómo sacarle partido a tu cuenta.',
+      professorName: 'Profesor Memo',
       isCustom: true,
       dialogues: [
         ProfessorDialogue(
@@ -678,7 +678,7 @@ class MemorixRepository {
 
     final description = (meta['description'] ?? '').toString().trim();
     final professorName =
-        (meta['professorName'] ?? 'Prof. Memo').toString().trim();
+        (meta['professorName'] ?? 'Profesor Memo').toString().trim();
     final topicId = meta['topicId']?.toString().trim();
 
     final slug = _slugify(customId ?? effectiveTitle);
@@ -692,7 +692,7 @@ class MemorixRepository {
         topicId: (topicId != null && topicId.isNotEmpty) ? topicId : null,
         title: effectiveTitle,
         description: description,
-        professorName: professorName.isEmpty ? 'Prof. Memo' : professorName,
+        professorName: professorName.isEmpty ? 'Profesor Memo' : professorName,
         dialogues: dialogues,
         isCustom: isCustom,
       ),
@@ -746,8 +746,8 @@ class MemorixRepository {
     const sample = {
       'metadata': {
         'title': 'Mi primera clase animada',
-        'description': 'Explicación paso a paso con el Prof. Memo.',
-        'professorName': 'Prof. Memo',
+        'description': 'Explicación paso a paso con el Profesor Memo.',
+        'professorName': 'Profesor Memo',
       },
       'dialogues': [
         {

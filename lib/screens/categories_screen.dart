@@ -1,38 +1,50 @@
-/// Pantalla de inicio con el catálogo de asignaturas, sprites creativos y progreso.
+/// Pantalla principal unificada de **Asignaturas** (Tarjetas + Clases del Profesor Memo).
 library;
 
 import 'package:flutter/material.dart';
 
 import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
+import '../models/school_lesson.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../models/user_profile.dart';
 import '../state/memorix_store.dart';
 import '../widgets/memi_mascot.dart';
-import '../widgets/memorix_logo.dart';
+import '../widgets/student_top_status_bar.dart';
 import '../widgets/subject_sprite_icon.dart';
 import 'category_detail_screen.dart';
 
-/// Pantalla principal del catálogo de **Asignaturas** y temarios de estudio.
+/// Portada unificada de **Asignaturas** de **Memorix**.
 ///
-/// Muestra el resumen global del progreso, un buscador en vivo por asignatura o
-/// tema, una cuadrícula animada con los sprites creativos de cada asignatura y
-/// un diálogo para crear nuevas asignaturas eligiendo entre 30 sprites de colores.
+/// Combina en un solo espacio el acceso a tus **Tarjetas de estudio**, las
+/// **Clases animadas del Profesor Memo** y el avance en los **Juegos**. Incluye:
+/// - Cabecera superior creativa ([StudentTopStatusBar]) con el nick del
+///   estudiante, barra de progreso y número de nivel.
+/// - Buscador creativo de asignaturas (muestra todas cuando está vacío).
+/// - Cuadrícula de asignaturas con los **30 sprites creativos de colores**.
 class CategoriesScreen extends StatefulWidget {
-  /// Crea la pantalla de asignaturas con accesos directos al Editor y a Juegos.
+  /// Crea la portada unificada de asignaturas con accesos al Editor y a Juegos.
   const CategoriesScreen({
     super.key,
     required this.store,
     required this.onOpenEditor,
+    required this.onOpenSchoolEditor,
     required this.onOpenGames,
   });
 
-  /// Almacén global de asignaturas y progreso del usuario.
+  /// Almacén global de asignaturas, clases y progreso del estudiante.
   final MemorixStore store;
 
-  /// Callback para abrir el Editor con un temario existente o uno nuevo.
+  /// Callback para abrir el Editor en modo Tarjetas.
   final void Function(StudyTopic? topic, {String? categoryId}) onOpenEditor;
+
+  /// Callback para abrir el Editor en modo Clases del Profesor Memo.
+  final void Function(
+    SchoolLesson? lesson, {
+    String? categoryId,
+    String? topicId,
+  }) onOpenSchoolEditor;
 
   /// Callback para saltar a la pestaña de Juegos.
   final VoidCallback onOpenGames;
@@ -41,10 +53,16 @@ class CategoriesScreen extends StatefulWidget {
   State<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
-/// Estado interno de [CategoriesScreen] encargado del filtro y creación de asignaturas.
+/// Estado interno de [CategoriesScreen] encargado del buscador y creación de asignaturas.
 class _CategoriesScreenState extends State<CategoriesScreen> {
-  /// Texto actual escrito en la barra de búsqueda.
+  final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   /// Muestra un diálogo modal para crear una asignatura personalizada eligiendo
   /// uno de los **30 sprites creativos de colores** de [AppIcons.sprites].
@@ -199,7 +217,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // ListenableBuilder asegura reactividad instantánea incluso dentro del Navigator anidado.
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
@@ -216,7 +233,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           child: CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                 sliver: SliverToBoxAdapter(
                   child: Center(
                     child: ConstrainedBox(
@@ -224,42 +241,73 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _HeroHeader(
-                            store: store,
-                            onCreateCategory: _showCreateCategoryDialog,
-                            onOpenEditor: () => widget.onOpenEditor(null),
+                          // Cabecera creativa con nick del estudiante, progreso y nivel.
+                          StudentTopStatusBar(
+                            profile: store.profile,
+                            fallbackTitle: 'Memorix · Tus Asignaturas',
+                            subtitle:
+                                '${store.categories.length} asignaturas · ${store.totalCardsCount} tarjetas',
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
+
+                          // Accesos rápidos compactos para crear contenido.
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: _showCreateCategoryDialog,
+                                icon: const Icon(
+                                  Icons.create_new_folder_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('Nueva asignatura'),
+                              ),
+                              FilledButton.tonalIcon(
+                                onPressed: () => widget.onOpenEditor(null),
+                                icon: const Icon(Icons.style_rounded, size: 18),
+                                label: const Text('Crear tarjetas'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    widget.onOpenSchoolEditor(null),
+                                icon:
+                                    const Icon(Icons.school_rounded, size: 18),
+                                label: const Text('Clase Profesor Memo'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
                           MemiCompanionBar(
                             mood: store.hasPlayableTopics
                                 ? MemiMood.studying
                                 : MemiMood.emptyAlert,
                             message: store.hasPlayableTopics
-                                ? '¡Hola, ${store.profile.username}! Toca cualquier asignatura para ver tus progresos en tarjetas, juegos y clases del Prof. Memo.'
+                                ? '¡Todo en un solo lugar! Entra en una asignatura para estudiar tarjetas, jugar y asistir a las clases del Profesor Memo.'
                                 : 'Aún no tienes tarjetas creadas. Crea tu primera asignatura o añade un temario para empezar.',
                           ),
-                          const SizedBox(height: 16),
-                          TextField(
+                          const SizedBox(height: 14),
+
+                          // Buscador creativo de asignaturas (muestra todas cuando está vacío).
+                          _CreativeSubjectSearchBar(
+                            controller: _searchCtrl,
+                            query: _searchQuery,
+                            matchCount: filtered.length,
+                            totalCount: store.categories.length,
                             onChanged: (v) => setState(() => _searchQuery = v),
-                            decoration: InputDecoration(
-                              hintText:
-                                  'Buscar asignatura o tema (ej: Astronomía, Cocina...)',
-                              prefixIcon: const Icon(Icons.search_rounded),
-                              suffixIcon: _searchQuery.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(Icons.close_rounded),
-                                      onPressed: () =>
-                                          setState(() => _searchQuery = ''),
-                                    )
-                                  : null,
-                            ),
+                            onClear: () {
+                              _searchCtrl.clear();
+                              setState(() => _searchQuery = '');
+                            },
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 18),
+
                           Row(
                             children: [
                               const Expanded(
                                 child: Text(
-                                  'Tus asignaturas de estudio',
+                                  'Elige una asignatura',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -287,18 +335,54 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 ),
               ),
               if (filtered.isEmpty)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: Text(
-                      'No se encontraron asignaturas que coincidan con tu búsqueda.',
-                      style: TextStyle(color: AppTheme.textMuted),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1080),
+                        child: Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(28),
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.search_off_rounded,
+                                  size: 44,
+                                  color: AppTheme.textMuted,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  query.isEmpty
+                                      ? 'Todavía no tienes asignaturas creadas.'
+                                      : 'No encontramos asignaturas para "$_searchQuery".',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (query.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  OutlinedButton.icon(
+                                    onPressed: () {
+                                      _searchCtrl.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                    icon: const Icon(Icons.refresh_rounded),
+                                    label: const Text('Ver todas'),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   sliver: SliverToBoxAdapter(
                     child: Center(
                       child: ConstrainedBox(
@@ -328,13 +412,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 return TweenAnimationBuilder<double>(
                                   tween: Tween(begin: 0.0, end: 1.0),
                                   duration:
-                                      Duration(milliseconds: 260 + index * 60),
+                                      Duration(milliseconds: 240 + index * 55),
                                   curve: Curves.easeOutCubic,
                                   builder: (context, value, child) {
                                     return Opacity(
                                       opacity: value,
                                       child: Transform.translate(
-                                        offset: Offset(0, (1 - value) * 16),
+                                        offset: Offset(0, (1 - value) * 14),
                                         child: child,
                                       ),
                                     );
@@ -351,8 +435,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                         .length,
                                     onTap: () {
                                       store.selectCategory(category.id);
-                                      // Navegamos en el Navigator anidado de Tarjetas para
-                                      // mantener la barra de navegación inferior siempre visible.
+                                      // Navegamos en el Navigator anidado para mantener
+                                      // siempre visible la barra de navegación inferior.
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
                                           builder: (_) => CategoryDetailScreen(
@@ -366,6 +450,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                                 topic,
                                                 categoryId:
                                                     categoryId ?? category.id,
+                                              );
+                                            },
+                                            onCreateOrEditLesson: (
+                                              lesson, {
+                                              String? categoryId,
+                                              String? topicId,
+                                            }) {
+                                              widget.onOpenSchoolEditor(
+                                                lesson,
+                                                categoryId:
+                                                    categoryId ?? category.id,
+                                                topicId: topicId,
                                               );
                                             },
                                           ),
@@ -390,163 +486,130 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 }
 
-/// Cabecera destacada con versión de la app, nivel del usuario y accesos rápidos.
-class _HeroHeader extends StatelessWidget {
-  const _HeroHeader({
-    required this.store,
-    required this.onCreateCategory,
-    required this.onOpenEditor,
+/// Buscador creativo de asignaturas con borde suave y contador de coincidencias.
+class _CreativeSubjectSearchBar extends StatelessWidget {
+  const _CreativeSubjectSearchBar({
+    required this.controller,
+    required this.query,
+    required this.matchCount,
+    required this.totalCount,
+    required this.onChanged,
+    required this.onClear,
   });
 
-  final MemorixStore store;
-  final VoidCallback onCreateCategory;
-  final VoidCallback onOpenEditor;
+  final TextEditingController controller;
+  final String query;
+  final int matchCount;
+  final int totalCount;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    final profile = store.profile;
+    final hasQuery = query.trim().isNotEmpty;
     return Container(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF6C63FF), Color(0xFF4F46E5)],
+        gradient: LinearGradient(
+          colors: hasQuery
+              ? [
+                  AppTheme.primary.withValues(alpha: 0.16),
+                  const Color(0xFF06B6D4).withValues(alpha: 0.14),
+                ]
+              : [
+                  AppTheme.primary.withValues(alpha: 0.08),
+                  const Color(0xFF7C3AED).withValues(alpha: 0.06),
+                ],
         ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.24),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: hasQuery
+              ? AppTheme.primary.withValues(alpha: 0.55)
+              : AppTheme.border,
+          width: hasQuery ? 1.6 : 1,
+        ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+          TextField(
+            controller: controller,
+            onChanged: onChanged,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: AppTheme.surface,
+              hintText: 'Buscar tu asignatura (Astronomía, Cocina...)',
+              prefixIcon: Container(
+                margin: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.primary, Color(0xFF7C3AED)],
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.search_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              suffixIcon: hasQuery
+                  ? IconButton(
+                      tooltip: 'Limpiar búsqueda',
+                      onPressed: onClear,
+                      icon: const Icon(Icons.close_rounded),
+                    )
+                  : const Padding(
+                      padding: EdgeInsets.only(right: 12),
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppTheme.primary,
+                        size: 18,
+                      ),
+                    ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+            ),
+          ),
+          if (hasQuery)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 2),
+              child: Row(
                 children: [
-                  const MemorixLogo(size: 26, showShadow: false),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Text(
-                        'MEMORIX · v0.2.0',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.7,
-                        ),
+                  const Icon(
+                    Icons.filter_alt_rounded,
+                    size: 14,
+                    color: AppTheme.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Mostrando $matchCount de $totalCount asignaturas',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.primaryDark,
                       ),
                     ),
                   ),
                 ],
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.bolt_rounded,
-                      color: Color(0xFFFDE047),
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Nivel ${profile.level} · ${profile.totalPoints} pts',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Aprende y memoriza a tu ritmo',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.4,
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${store.categories.length} asignaturas · ${store.totalTopicsCount} temarios · ${store.totalCardsCount} tarjetas locales listas para repasar y jugar.',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontSize: 14,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              ElevatedButton.icon(
-                onPressed: onCreateCategory,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: AppTheme.primaryDark,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                label: const Text(
-                  'Nueva asignatura',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              OutlinedButton.icon(
-                onPressed: onOpenEditor,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                icon: const Icon(Icons.edit_note_rounded, size: 18),
-                label: const Text(
-                  'Crear tarjetas',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -579,11 +642,11 @@ class _CategoryCard extends StatelessWidget {
         .where((t) => profile.gamesCompletedCountForTopic(t.id) > 0)
         .length;
     final totalUnits = category.topics.length + lessonsCount;
-    final doneUnits =
-        reviewedTopicsCount + completedLessonsCount;
-    final progress = totalUnits == 0 ? 0.0 : (doneUnits / totalUnits).clamp(0.0, 1.0);
-    final allReviewed =
-        category.topics.isNotEmpty && reviewedTopicsCount == category.topics.length;
+    final doneUnits = reviewedTopicsCount + completedLessonsCount;
+    final progress =
+        totalUnits == 0 ? 0.0 : (doneUnits / totalUnits).clamp(0.0, 1.0);
+    final allReviewed = category.topics.isNotEmpty &&
+        reviewedTopicsCount == category.topics.length;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -676,7 +739,8 @@ class _CategoryCard extends StatelessWidget {
                   ),
                   _MiniBadge(
                     icon: Icons.sports_esports_outlined,
-                    label: '$playedGamesTopicsCount/${category.topics.length} juegos',
+                    label:
+                        '$playedGamesTopicsCount/${category.topics.length} juegos',
                     color: playedGamesTopicsCount > 0
                         ? AppTheme.accentMint
                         : AppTheme.textMuted,

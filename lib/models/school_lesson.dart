@@ -4,7 +4,7 @@ library;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
-/// Catálogo de las **50 animaciones modernas y expresivas** del Prof. Memo
+/// Catálogo de las **50 animaciones modernas y expresivas** del Profesor Memo
 /// disponibles en el escenario de Flutter Flame de la sección Escuela
 /// (incluyendo 5 animaciones especiales con **Memi** como ayudante en vivo).
 ///
@@ -131,13 +131,13 @@ enum ProfessorAnimation {
   /// 40. Malabares cómicos lanzando 3 tarjetas/bolas luminosas en arco.
   juggling,
 
-  /// 41. Con Memi: la mascota cubo entra flotando y saluda junto al Prof. Memo.
+  /// 41. Con Memi: la mascota cubo entra flotando y saluda junto al Profesor Memo.
   withMemiWave,
 
   /// 42. Con Memi: Memi proyecta un haz holográfico a la pizarra mientras el profesor explica.
   withMemiExplain,
 
-  /// 43. Con Memi: el Prof. Memo y Memi celebran juntos con confeti y ojos felices.
+  /// 43. Con Memi: el Profesor Memo y Memi celebran juntos con confeti y ojos felices.
   withMemiCelebrate,
 
   /// 44. Con Memi: Memi se ilumina en rojo coral con signo ? alertando de un error.
@@ -354,11 +354,11 @@ enum ProfessorAnimation {
       case ProfessorAnimation.juggling:
         return 'Hace malabares con 3 bolas luminosas de colores';
       case ProfessorAnimation.withMemiWave:
-        return 'Memi aparece en el aula saludando junto al Prof. Memo';
+        return 'Memi aparece en el aula saludando junto al Profesor Memo';
       case ProfessorAnimation.withMemiExplain:
         return 'Memi proyecta un haz holográfico hacia la pizarra';
       case ProfessorAnimation.withMemiCelebrate:
-        return 'El Prof. Memo y Memi festejan juntos con confeti';
+        return 'El Profesor Memo y Memi festejan juntos con confeti';
       case ProfessorAnimation.withMemiAlert:
         return 'Memi avisa en rojo coral junto al profesor sorprendido';
       case ProfessorAnimation.withMemiMagic:
@@ -683,7 +683,7 @@ class SchoolLesson {
     required this.title,
     required this.description,
     required this.dialogues,
-    this.professorName = 'Prof. Memo',
+    this.professorName = 'Profesor Memo',
     this.topicId,
     this.isCustom = false,
   });
@@ -756,7 +756,7 @@ class SchoolLesson {
       categoryId: (json['categoryId'] ?? '').toString(),
       title: (json['title'] ?? 'Clase sin título').toString(),
       description: (json['description'] ?? '').toString(),
-      professorName: (json['professorName'] ?? 'Prof. Memo').toString(),
+      professorName: (json['professorName'] ?? 'Profesor Memo').toString(),
       topicId: json['topicId']?.toString(),
       isCustom: json['isCustom'] == true,
       dialogues: dialogues,

@@ -1,8 +1,8 @@
 /// Shell de navegación multiplataforma de **Memorix** (móvil, web y escritorio).
 ///
-/// Mantiene la barra de navegación inferior ([NavigationBar]) y el raíl lateral
-/// ([NavigationRail]) **siempre visibles** incluso al entrar dentro de una
-/// asignatura en *Tarjetas* o *Escuela*, mediante navegadores anidados por pestaña.
+/// Unifica **Tarjetas y Escuela** dentro de la pestaña principal **Asignaturas**
+/// (con navegador anidado para mantener siempre visible la barra inferior) junto
+/// a **Juegos**, **Crear** y **Perfil**.
 library;
 
 import 'package:flutter/material.dart';
@@ -17,17 +17,15 @@ import 'categories_screen.dart';
 import 'games_hub_screen.dart';
 import 'json_editor_screen.dart';
 import 'profile_screen.dart';
-import 'school_hub_screen.dart';
 
 /// Contenedor principal de navegación adaptativa de **Memorix**.
 ///
 /// Muestra un [NavigationRail] lateral en pantallas amplias (escritorio y web)
-/// y una [NavigationBar] inferior en dispositivos móviles, gestionando las 5
-/// secciones principales: Tarjetas, Escuela, Juegos, Crear y Perfil.
-///
-/// Las pestañas *Tarjetas* y *Escuela* poseen su propio [Navigator] anidado para
-/// que al entrar en cualquier asignatura los iconos de navegación permanezcan
-/// accesibles en el pie de la app.
+/// y una [NavigationBar] inferior en dispositivos móviles con **4 secciones**:
+/// 1. **Asignaturas** (Tarjetas + Clases del Profesor Memo + acceso a Juegos por tema)
+/// 2. **Juegos** (Zona arcade de 4 minijuegos)
+/// 3. **Crear** (Asignaturas, Tarjetas y Clases del Profesor Memo)
+/// 4. **Perfil** (Progreso, seguridad local y logros)
 class HomeShell extends StatefulWidget {
   /// Crea el shell de navegación conectado al [store] global.
   const HomeShell({super.key, required this.store});
@@ -39,7 +37,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-/// Estado interno del shell de navegación, navegadores anidados y enrutamiento al Editor.
+/// Estado interno del shell de navegación, navegador anidado y enrutamiento al Editor.
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   EditorDomain _editorDomain = EditorDomain.cards;
@@ -48,14 +46,10 @@ class _HomeShellState extends State<HomeShell> {
   String? _editorTargetCategoryId;
   String? _editorTargetTopicId;
 
-  /// Navegador anidado de la pestaña *Tarjetas* (índice 0).
-  final GlobalKey<NavigatorState> _cardsNavKey = GlobalKey<NavigatorState>();
+  /// Navegador anidado de la pestaña unificada *Asignaturas* (índice 0).
+  final GlobalKey<NavigatorState> _studyNavKey = GlobalKey<NavigatorState>();
 
-  /// Navegador anidado de la pestaña *Escuela* (índice 1).
-  final GlobalKey<NavigatorState> _schoolNavKey = GlobalKey<NavigatorState>();
-
-  /// Abre la pestaña *Crear* en modo Tarjetas, opcionalmente precargando [topic]
-  /// o apuntando a una asignatura [categoryId].
+  /// Abre la pestaña *Crear* (índice 2) en modo Tarjetas.
   void _openCardsEditor(StudyTopic? topic, {String? categoryId}) {
     setState(() {
       _editorDomain = EditorDomain.cards;
@@ -63,13 +57,11 @@ class _HomeShellState extends State<HomeShell> {
       _lessonToEdit = null;
       _editorTargetCategoryId = topic?.categoryId ?? categoryId;
       _editorTargetTopicId = null;
-      _selectedIndex = 3;
+      _selectedIndex = 2;
     });
   }
 
-  /// Abre la pestaña *Crear* en modo Escuela, opcionalmente precargando [lesson]
-  /// o preseleccionando una asignatura [categoryId] y tema [topicId] para crear
-  /// una clase nueva enlazada a ese temario.
+  /// Abre la pestaña *Crear* (índice 2) en modo Escuela (Profesor Memo).
   void _openSchoolEditor(
     SchoolLesson? lesson, {
     String? categoryId,
@@ -81,30 +73,28 @@ class _HomeShellState extends State<HomeShell> {
       _topicToEdit = null;
       _editorTargetCategoryId = lesson?.categoryId ?? categoryId;
       _editorTargetTopicId = lesson?.topicId ?? topicId;
-      _selectedIndex = 3;
-    });
-  }
-
-  /// Navega directamente a la pestaña de Zona de Juegos.
-  void _goToGamesTab() {
-    setState(() {
       _selectedIndex = 2;
     });
   }
 
-  /// Selecciona una pestaña; si el usuario toca la pestaña ya activa y ésta
-  /// tiene rutas anidadas abiertas, regresa a la raíz de esa sección.
+  /// Navega directamente a la pestaña de Zona de Juegos (índice 1).
+  void _goToGamesTab() {
+    setState(() {
+      _selectedIndex = 1;
+    });
+  }
+
+  /// Selecciona una pestaña; si el usuario toca la pestaña *Asignaturas* ya
+  /// activa y está dentro de una asignatura, regresa al listado principal.
   void _onDestinationSelected(int idx) {
     if (idx == _selectedIndex) {
       if (idx == 0) {
-        _cardsNavKey.currentState?.popUntil((route) => route.isFirst);
-      } else if (idx == 1) {
-        _schoolNavKey.currentState?.popUntil((route) => route.isFirst);
+        _studyNavKey.currentState?.popUntil((route) => route.isFirst);
       }
       return;
     }
     setState(() {
-      if (idx != 3) {
+      if (idx != 2) {
         _topicToEdit = null;
         _lessonToEdit = null;
         _editorTargetCategoryId = null;
@@ -114,16 +104,8 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
-  /// Devuelve el estado del navegador anidado activo (si la pestaña usa uno).
-  NavigatorState? get _activeNestedNavigator {
-    if (_selectedIndex == 0) return _cardsNavKey.currentState;
-    if (_selectedIndex == 1) return _schoolNavKey.currentState;
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
-    // Escuchamos los cambios de MemorixStore para refrescar autenticación y pestañas.
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
@@ -152,28 +134,17 @@ class _HomeShellState extends State<HomeShell> {
           return AuthScreen(store: widget.store);
         }
 
-        // Pestañas con navegadores anidados en Tarjetas y Escuela para mantener
-        // la barra de navegación inferior siempre visible al abrir una asignatura.
+        // 4 pestañas unificadas: Asignaturas (con Navigator anidado), Juegos, Crear y Perfil.
         final pages = [
           Navigator(
-            key: _cardsNavKey,
+            key: _studyNavKey,
             onGenerateRoute: (_) => MaterialPageRoute(
               builder: (_) => CategoriesScreen(
                 key: const ValueKey('tab_categories'),
                 store: widget.store,
                 onOpenEditor: (topic, {String? categoryId}) =>
                     _openCardsEditor(topic, categoryId: categoryId),
-                onOpenGames: _goToGamesTab,
-              ),
-            ),
-          ),
-          Navigator(
-            key: _schoolNavKey,
-            onGenerateRoute: (_) => MaterialPageRoute(
-              builder: (_) => SchoolHubScreen(
-                key: const ValueKey('tab_school'),
-                store: widget.store,
-                onCreateOrEditLesson: (
+                onOpenSchoolEditor: (
                   lesson, {
                   String? categoryId,
                   String? topicId,
@@ -183,6 +154,7 @@ class _HomeShellState extends State<HomeShell> {
                   categoryId: categoryId,
                   topicId: topicId,
                 ),
+                onOpenGames: _goToGamesTab,
               ),
             ),
           ),
@@ -223,14 +195,11 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ];
 
-        // IndexedStack mantiene las 5 pestañas montadas en memoria para que los
-        // iconos, buscadores y pilas de navegación carguen instantáneamente.
         final tabBody = IndexedStack(
           index: _selectedIndex,
           children: pages,
         );
 
-        // Usamos NavigationRail en escritorio/web (>= 860px) y NavigationBar en móvil.
         final isWide = MediaQuery.sizeOf(context).width >= 860;
 
         final scaffold = isWide
@@ -281,14 +250,9 @@ class _HomeShellState extends State<HomeShell> {
                       ),
                       destinations: const [
                         NavigationRailDestination(
-                          icon: Icon(Icons.layers_outlined),
-                          selectedIcon: Icon(Icons.layers_rounded),
-                          label: Text('Tarjetas'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.school_outlined),
-                          selectedIcon: Icon(Icons.school_rounded),
-                          label: Text('Escuela'),
+                          icon: Icon(Icons.auto_stories_outlined),
+                          selectedIcon: Icon(Icons.auto_stories_rounded),
+                          label: Text('Asignaturas'),
                         ),
                         NavigationRailDestination(
                           icon: Icon(Icons.sports_esports_outlined),
@@ -319,14 +283,9 @@ class _HomeShellState extends State<HomeShell> {
                   onDestinationSelected: _onDestinationSelected,
                   destinations: const [
                     NavigationDestination(
-                      icon: Icon(Icons.layers_outlined),
-                      selectedIcon: Icon(Icons.layers_rounded),
-                      label: 'Tarjetas',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.school_outlined),
-                      selectedIcon: Icon(Icons.school_rounded),
-                      label: 'Escuela',
+                      icon: Icon(Icons.auto_stories_outlined),
+                      selectedIcon: Icon(Icons.auto_stories_rounded),
+                      label: 'Asignaturas',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.sports_esports_outlined),
@@ -347,15 +306,13 @@ class _HomeShellState extends State<HomeShell> {
                 ),
               );
 
-        // Interceptamos el botón "Atrás" del sistema para retroceder dentro de
-        // la pestaña anidada antes de cerrar la aplicación.
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
-            final nav = _activeNestedNavigator;
-            if (nav != null && nav.canPop()) {
-              nav.pop();
+            if (_selectedIndex == 0 &&
+                (_studyNavKey.currentState?.canPop() ?? false)) {
+              _studyNavKey.currentState!.pop();
             }
           },
           child: scaffold,

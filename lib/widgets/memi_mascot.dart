@@ -59,7 +59,7 @@ enum MemiMood {
       case MemiMood.studying:
         return '¡Voltea una tarjeta y pon a trabajar esas neuronas!';
       case MemiMood.listening:
-        return '¡Shhh! El Prof. Memo va a soltar un truco bueno.';
+        return '¡Shhh! El Profesor Memo va a soltar un truco bueno.';
       case MemiMood.gaming:
         return '¡Modo arcade ON! ¿Superamos tu récord hoy?';
       case MemiMood.creating:

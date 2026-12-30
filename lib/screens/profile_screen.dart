@@ -635,7 +635,7 @@ class ProfileScreen extends StatelessWidget {
                         version: 'v0.2.0',
                         status: 'Actual',
                         description:
-                            'Sección Escuela con Flutter Flame y 50 animaciones del Prof. Memo (5 junto a Memi), 30 sprites de colores por asignatura, indicadores visuales de progreso, barra inferior persistente, 4 minijuegos y cuentas locales cifradas.',
+                            'Sección Escuela con Flutter Flame y 50 animaciones del Profesor Memo (5 junto a Memi), 30 sprites de colores por asignatura, indicadores visuales de progreso, barra inferior persistente, 4 minijuegos y cuentas locales cifradas.',
                         done: true,
                       ),
                       _RoadmapItem(

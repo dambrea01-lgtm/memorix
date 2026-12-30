@@ -2,11 +2,11 @@
 ///
 /// Organizado en 3 áreas claras:
 /// 1. **Asignaturas**: crear, editar (nombre, descripción, icono, color) o borrar.
-/// 2. **Tarjetas**: crear/editar temas visualmente (sin JSON por defecto), borrar
-///    tarjetas sueltas, vincular una clase del Prof. Memo o usar Modo JSON.
-/// 3. **Escuela**: crear/editar clases del Prof. Memo enlazadas a cada tema,
+/// 2. **Tarjetas**: crear/editar temas en Modo Fácil (por defecto), borrar
+///    tarjetas sueltas, vincular una clase del Profesor Memo o usar el Modo Avanzado.
+/// 3. **Clases**: crear/editar clases del Profesor Memo enlazadas a cada tema,
 ///    añadir/reordenar/borrar diálogos sueltos con selector de 50 animaciones
-///    en Flame (5 con Memi en vivo) o usar Modo JSON.
+///    en Flame (5 con Memi en vivo) o usar el Modo Avanzado.
 library;
 
 import 'dart:convert';
@@ -35,7 +35,7 @@ enum EditorDomain {
   /// Creación y edición de temas y tarjetas de estudio (`StudyTopic`).
   cards,
 
-  /// Creación y edición de clases animadas del Prof. Memo (`SchoolLesson`).
+  /// Creación y edición de clases animadas del Profesor Memo (`SchoolLesson`).
   school,
 }
 
@@ -102,7 +102,7 @@ class JsonEditorScreen extends StatefulWidget {
   /// Asignatura preseleccionada al saltar desde un tema o desde Escuela.
   final String? initialCategoryId;
 
-  /// Tema de tarjetas preseleccionado al crear una nueva clase del Prof. Memo.
+  /// Tema de tarjetas preseleccionado al crear una nueva clase del Profesor Memo.
   final String? initialLinkedTopicId;
 
   /// Callback notificado tras consumir los parámetros iniciales.
@@ -134,13 +134,13 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       TextEditingController();
   TopicParseResult? _liveCardParseResult;
 
-  // --- ESTADO DE ESCUELA (PROF. MEMO) ---
+  // --- ESTADO DE CLASES (PROFESOR MEMO) ---
   String? _editingLessonId;
   String? _linkedTopicId;
   final TextEditingController _schoolTitleCtrl = TextEditingController();
   final TextEditingController _schoolDescCtrl = TextEditingController();
   final TextEditingController _schoolProfNameCtrl =
-      TextEditingController(text: 'Prof. Memo');
+      TextEditingController(text: 'Profesor Memo');
   final List<_EditableDialogueRow> _visualDialogues = [];
 
   final TextEditingController _rawSchoolJsonCtrl = TextEditingController();
@@ -448,7 +448,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
           }).toList();
 
           return AlertDialog(
-            title: const Text('Elige animación del Prof. Memo (50)'),
+            title: const Text('Elige animación del Profesor Memo (50)'),
             content: SizedBox(
               width: 520,
               height: 430,
@@ -688,7 +688,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
-  /// Abre directamente la edición o creación de la clase del Prof. Memo para [topic].
+  /// Abre directamente la edición o creación de la clase del Profesor Memo para [topic].
   void _openProfessorClassForTopic(StudyTopic topic) {
     final existingLesson = widget.store.lessonForTopic(topic.id);
     setState(() {
@@ -701,7 +701,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         _linkedTopicId = topic.id;
         _schoolTitleCtrl.text = 'Clase: ${topic.title}';
         _schoolDescCtrl.text =
-            'Explicación del Prof. Memo sobre ${topic.title}.';
+            'Explicación del Profesor Memo sobre ${topic.title}.';
       }
     });
     _tabController.animateTo(0);
@@ -748,7 +748,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     _linkedTopicId = null;
     _schoolTitleCtrl.clear();
     _schoolDescCtrl.clear();
-    _schoolProfNameCtrl.text = 'Prof. Memo';
+    _schoolProfNameCtrl.text = 'Profesor Memo';
     for (final row in _visualDialogues) {
       row.dispose();
     }
@@ -809,7 +809,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         ? 'Nueva clase del profesor'
         : _schoolTitleCtrl.text.trim();
     final prof = _schoolProfNameCtrl.text.trim().isEmpty
-        ? 'Prof. Memo'
+        ? 'Profesor Memo'
         : _schoolProfNameCtrl.text.trim();
 
     return SchoolLesson(
@@ -952,7 +952,107 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
-  /// Da formato legible (sangría de 2 espacios) al contenido de un editor JSON.
+  /// Abre un diálogo cercano con **Memi** explicando en lenguaje cotidiano
+  /// qué es esta sección avanzada (archivo JSON) y cómo editarla sin romper nada.
+  void _showMemiAdvancedHelpDialog({required bool forSchool}) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            MemiMascot(size: 46, mood: MemiMood.creating),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Memi te explica el Modo Avanzado',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+              ),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    forSchool
+                        ? 'Esta zona es para personas con conocimientos técnicos que quieren escribir o cargar una clase entera del Profesor Memo de golpe usando un archivo de texto ordenado (llamado JSON).'
+                        : 'Esta zona es para personas con conocimientos técnicos que quieren escribir, copiar o cargar muchas tarjetas de golpe usando un archivo de texto ordenado (llamado JSON).',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.45,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  '¿Cómo editar aquí sin liarla? (En palabras normales):',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: AppTheme.primaryDark,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const _PlainTipRow(
+                  number: '1',
+                  text:
+                      'Cambia solo el texto que está dentro de las comillas " ". Por ejemplo, el título, tus preguntas o tus respuestas.',
+                ),
+                const SizedBox(height: 8),
+                const _PlainTipRow(
+                  number: '2',
+                  text:
+                      'No borres las llaves { }, los corchetes [ ], los dos puntos : ni las comas , que separan cada bloque. Son las "cajitas" que ordenan tus datos.',
+                ),
+                const SizedBox(height: 8),
+                const _PlainTipRow(
+                  number: '3',
+                  text:
+                      'Mira el aviso de color encima del texto: si sale VERDE todo está perfecto para guardar; si sale ROJO te avisa qué falta. Y si te pierdes, pulsa "Plantilla" para empezar limpio.',
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Consejo de Memi: si prefieres crear todo con botones sencillos sin tocar nada de esto, usa siempre la pestaña "Modo Fácil".',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontStyle: FontStyle.italic,
+                    color: AppTheme.textMuted,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          OutlinedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _tabController.animateTo(0);
+            },
+            child: const Text('Ir a Modo Fácil'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('¡Entendido, Memi!'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Da formato legible (sangría de 2 espacios) al contenido de un editor avanzado.
   void _formatJsonController(
     TextEditingController ctrl,
     VoidCallback revalidate,
@@ -1071,7 +1171,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       isSubjects
                           ? 'Gestiona tus asignaturas'
                           : isSchool
-                              ? 'Crea o edita clases del Prof. Memo'
+                              ? 'Crea o edita clases del Profesor Memo'
                               : 'Crea o edita temas y tarjetas',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1172,7 +1272,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       ),
                       const SizedBox(height: 10),
 
-                      // Pestaña 0: Visual (por defecto) | Pestaña 1: Modo JSON.
+                      // Pestaña 0: Modo Fácil (por defecto) | Pestaña 1: Modo Avanzado.
                       Container(
                         decoration: BoxDecoration(
                           color: AppTheme.surface,
@@ -1196,11 +1296,11 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           tabs: [
                             Tab(
                               text: isSchool
-                                  ? 'Visual (Diálogos)'
-                                  : 'Visual (Sin JSON)',
+                                  ? 'Modo Fácil (Diálogos)'
+                                  : 'Modo Fácil',
                             ),
-                            Tab(
-                              text: isSchool ? 'Modo JSON Escuela' : 'Modo JSON',
+                            const Tab(
+                              text: 'Modo Avanzado',
                             ),
                           ],
                         ),
@@ -1238,7 +1338,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         const MemiCompanionBar(
           mood: MemiMood.creating,
           message:
-              'Aquí creas nuevas asignaturas o editas su nombre, icono y color. Luego añade temas y clases del Prof. Memo a cada una.',
+              'Aquí creas nuevas asignaturas o editas su nombre, icono y color. Luego añade temas y clases del Profesor Memo a cada una.',
         ),
         const SizedBox(height: 14),
         SizedBox(
@@ -1353,7 +1453,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                               _tabController.animateTo(0);
                             },
                             icon: const Icon(Icons.school_outlined, size: 16),
-                            label: const Text('+ Clase Prof. Memo'),
+                            label: const Text('+ Clase Profesor Memo'),
                           ),
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
@@ -1405,7 +1505,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         const MemiCompanionBar(
           mood: MemiMood.creating,
           message:
-              'Elige un tema existente para editar o borrar tarjetas sueltas, o crea uno nuevo y enlázale una clase del Prof. Memo.',
+              'Elige un tema existente para editar o borrar tarjetas sueltas, o crea uno nuevo y enlázale una clase del Profesor Memo.',
         ),
         const SizedBox(height: 12),
 
@@ -1480,8 +1580,8 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                         label: Text(
                           widget.store.lessonForTopic(currentEditingTopic.id) !=
                                   null
-                              ? 'Editar clase del Prof. Memo'
-                              : 'Crear clase del Prof. Memo para este tema',
+                              ? 'Editar clase del Profesor Memo'
+                              : 'Crear clase del Profesor Memo para este tema',
                         ),
                       ),
                       OutlinedButton.icon(
@@ -1666,10 +1766,70 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
+        Card(
+          color: AppTheme.primary.withValues(alpha: 0.06),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.engineering_rounded,
+                      color: AppTheme.primary,
+                      size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Sección para usuarios con mayor conocimiento',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Aquí puedes importar o editar tarjetas de golpe mediante un archivo de texto estructurado.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textMuted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () =>
+                          _showMemiAdvancedHelpDialog(forSchool: false),
+                      icon: const Icon(Icons.help_outline_rounded, size: 18),
+                      label: const Text('¿Qué es esto? Pregúntale a Memi'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _tabController.animateTo(0),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                      label: const Text('Volver a Modo Fácil'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         const MemiCompanionBar(
           mood: MemiMood.creating,
           message:
-              '¡Ojo en Modo JSON! Para importar tus tarjetas respeta el formato: objeto raíz con "metadata" y lista "cards" (cada tarjeta con "id", "concept" y "definition").',
+              '¡Hola! Si no conoces este formato, pulsa el botón de arriba y te explico en 30 segundos y sin tecnicismos cómo editar aquí.',
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -1679,7 +1839,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             FilledButton.tonalIcon(
               onPressed: () => _pickJsonFile(forSchool: false),
               icon: const Icon(Icons.folder_open_rounded, size: 18),
-              label: const Text('Cargar .json'),
+              label: const Text('Cargar archivo'),
             ),
             OutlinedButton.icon(
               onPressed: () {
@@ -1758,7 +1918,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== DOMINIO 3: ESCUELA VISUAL (DEFAULT) ====================
 
-  /// Pestaña 0 (por defecto): Creador y editor visual de clases del Prof. Memo.
+  /// Pestaña 0 (por defecto): Creador y editor visual de clases del Profesor Memo.
   Widget _buildVisualSchoolTab() {
     final activeCategory = _selectedCategoryId != null
         ? widget.store.categoryById(_selectedCategoryId!)
@@ -1774,7 +1934,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         const MemiCompanionBar(
           mood: MemiMood.listening,
           message:
-              'Vincula tu clase a cualquier tema de la asignatura, añade o borra diálogos sueltos y elige entre las 40 animaciones del Prof. Memo.',
+              'Vincula tu clase a cualquier tema de la asignatura, añade o borra diálogos sueltos y elige entre las 50 animaciones del Profesor Memo.',
         ),
         const SizedBox(height: 12),
         Card(
@@ -1817,7 +1977,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   items: [
                     const DropdownMenuItem(
                       value: '__new__',
-                      child: Text('+ Crear clase nueva del Prof. Memo'),
+                      child: Text('+ Crear clase nueva del Profesor Memo'),
                     ),
                     ...categoryLessons.map(
                       (l) => DropdownMenuItem(
@@ -1903,7 +2063,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                         controller: _schoolProfNameCtrl,
                         decoration: const InputDecoration(
                           labelText: 'Profesor',
-                          hintText: 'Prof. Memo',
+                          hintText: 'Profesor Memo',
                         ),
                       ),
                     ),
@@ -2068,7 +2228,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       maxLines: 3,
                       decoration: const InputDecoration(
                         labelText: 'Mensaje del diálogo del profesor *',
-                        hintText: 'Escribe lo que dirá el Prof. Memo...',
+                        hintText: 'Escribe lo que dirá el Profesor Memo...',
                       ),
                     ),
                   ],
@@ -2151,18 +2311,78 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
-  // ==================== DOMINIO 3: MODO JSON ESCUELA ====================
+  // ==================== DOMINIO 3: MODO AVANZADO CLASES ====================
 
-  /// Pestaña 1: Importador y editor JSON de Escuela con **Memi** explicando el esquema.
+  /// Pestaña 1: Editor avanzado para clases del Profesor Memo con botón de ayuda de Memi.
   Widget _buildRawSchoolJsonTab() {
     final parse = _liveSchoolParseResult;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
+        Card(
+          color: AppTheme.primary.withValues(alpha: 0.06),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.engineering_rounded,
+                      color: AppTheme.primary,
+                      size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Sección para usuarios con mayor conocimiento',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Aquí puedes editar o importar diálogos completos del Profesor Memo usando un archivo de texto estructurado.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textMuted,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () =>
+                          _showMemiAdvancedHelpDialog(forSchool: true),
+                      icon: const Icon(Icons.help_outline_rounded, size: 18),
+                      label: const Text('¿Qué es esto? Pregúntale a Memi'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _tabController.animateTo(0),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 17),
+                      label: const Text('Volver a Modo Fácil'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
         const MemiCompanionBar(
           mood: MemiMood.creating,
           message:
-              '¡Recuerda respetar el formato JSON de Escuela! Objeto raíz con "metadata" y lista "dialogues" (cada diálogo con "id", "animation", "boardTitle" y "text").',
+              '¡Hola! Si entras aquí por curiosidad, pulsa el botón de arriba y te cuento de forma sencilla cómo funciona este formato.',
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -2172,7 +2392,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             FilledButton.tonalIcon(
               onPressed: () => _pickJsonFile(forSchool: true),
               icon: const Icon(Icons.folder_open_rounded, size: 18),
-              label: const Text('Cargar .json'),
+              label: const Text('Cargar archivo'),
             ),
             OutlinedButton.icon(
               onPressed: () {
@@ -2263,6 +2483,52 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             onPressed: _saveSchoolFromRawJson,
             icon: const Icon(Icons.save_rounded),
             label: const Text('Guardar clase JSON en Escuela'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Fila numerada con explicación en lenguaje cotidiano dentro del diálogo de Memi.
+class _PlainTipRow extends StatelessWidget {
+  const _PlainTipRow({required this.number, required this.text});
+
+  final String number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(
+            color: AppTheme.primary,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(
+              number,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: AppTheme.textPrimary,
+            ),
           ),
         ),
       ],

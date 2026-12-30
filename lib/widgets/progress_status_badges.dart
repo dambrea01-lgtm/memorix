@@ -10,7 +10,7 @@ import '../models/user_profile.dart';
 /// Conjunto compacto de 3 insignias visuales por tema:
 /// - **Tarjetas**: repasadas (azul/verde brillante) vs pendientes.
 /// - **Juegos**: contador de juegos distintos superados (`0/4` a `4/4`).
-/// - **Clase Prof. Memo**: leída, pendiente o sin clase.
+/// - **Clase Profesor Memo**: leída, pendiente o sin clase.
 class TopicProgressBadges extends StatelessWidget {
   /// Crea las insignias de progreso para el tema [topicId] y su clase opcional [lessonId].
   const TopicProgressBadges({
@@ -77,7 +77,7 @@ class TopicProgressBadges extends StatelessWidget {
 
 /// Insignia individual para indicar si una clase de Escuela está completada o pendiente.
 class LessonStatusBadge extends StatelessWidget {
-  /// Crea la insignia de estado de lectura de una clase del Prof. Memo.
+  /// Crea la insignia de estado de lectura de una clase del Profesor Memo.
   const LessonStatusBadge({
     super.key,
     required this.completed,

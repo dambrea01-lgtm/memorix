@@ -493,6 +493,31 @@ class MemorixStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Asigna o limpia (`null`) la etiqueta creativa [tag] de una tarjeta concreta
+  /// dentro de [topicId] y persiste el cambio al instante en la cuenta activa.
+  Future<void> setFlashcardTag({
+    required String topicId,
+    required String cardId,
+    required FlashcardTag? tag,
+  }) async {
+    _categories = _categories.map((cat) {
+      final updatedTopics = cat.topics.map((t) {
+        if (t.id != topicId) return t;
+        final updatedCards = t.cards.map((c) {
+          if (c.id != cardId) return c;
+          return tag == null
+              ? c.copyWith(clearTag: true)
+              : c.copyWith(tag: tag);
+        }).toList();
+        return t.copyWith(cards: updatedCards);
+      }).toList();
+      return cat.copyWith(topics: updatedTopics);
+    }).toList();
+
+    await _persistActiveWorkspace();
+    notifyListeners();
+  }
+
   /// Elimina un temario completo de la cuenta activa por su [topicId].
   Future<void> deleteCustomTopic(String topicId) async {
     _categories = _categories.map((cat) {

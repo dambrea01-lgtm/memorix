@@ -253,9 +253,19 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                   else
                     ...List.generate(visibleCards.length, (i) {
                       final card = visibleCards[i];
+                      final tag = card.tag;
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Card(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: BorderSide(
+                              color: tag != null
+                                  ? tag.color.withValues(alpha: 0.55)
+                                  : AppTheme.border,
+                              width: tag != null ? 1.6 : 1,
+                            ),
+                          ),
                           child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Column(
@@ -269,17 +279,33 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
                                         vertical: 3,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppTheme.primary
-                                            .withValues(alpha: 0.12),
+                                        color: (tag?.color ?? AppTheme.primary)
+                                            .withValues(alpha: 0.14),
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: Text(
-                                        '#${i + 1}',
-                                        style: const TextStyle(
-                                          color: AppTheme.primary,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 11.5,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (tag != null) ...[
+                                            Icon(
+                                              tag.icon,
+                                              size: 13,
+                                              color: tag.color,
+                                            ),
+                                            const SizedBox(width: 4),
+                                          ],
+                                          Text(
+                                            tag != null
+                                                ? tag.label
+                                                : '#${i + 1}',
+                                            style: TextStyle(
+                                              color: tag?.color ??
+                                                  AppTheme.primary,
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 11.5,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                     const SizedBox(width: 8),

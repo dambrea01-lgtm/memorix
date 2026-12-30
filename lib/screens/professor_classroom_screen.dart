@@ -19,7 +19,7 @@ import 'games/memory_flip_game_screen.dart';
 ///
 /// Divide la experiencia en dos zonas complementarias:
 /// - **Superior**: escenario 60 FPS en [ProfessorClassroomGame] con las 20
-///   animaciones expresivas del *Prof. Memo* y su pizarra inteligente.
+///   animaciones expresivas del *Profesor Memo* y su pizarra inteligente.
 /// - **Inferior**: cuadrante de diálogo moderno estilo RPG con efecto máquina
 ///   de escribir, placa de personaje, flecha pulsante para avanzar y soporte de teclado.
 class ProfessorClassroomScreen extends StatefulWidget {

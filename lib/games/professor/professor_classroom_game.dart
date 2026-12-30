@@ -1,4 +1,4 @@
-/// Motor gráfico de aula en **Flutter Flame** con las 50 animaciones del Prof. Memo
+/// Motor gráfico de aula en **Flutter Flame** con las 50 animaciones del Profesor Memo
 /// (incluyendo 5 animaciones especiales con la mascota **Memi** en el escenario).
 library;
 
@@ -55,7 +55,7 @@ class _AmbientSparkle {
 /// - Un fondo atmosférico con foco de luz que cambia según el estado actual.
 /// - Una pizarra inteligente dinámica con el concepto clave (`_boardTitle`)
 ///   y barras de ecualizador sincronizadas mientras el profesor habla.
-/// - Al personaje **Prof. Memo** con parpadeo natural, boca sincronizada con
+/// - Al personaje **Profesor Memo** con parpadeo natural, boca sincronizada con
 ///   el texto y **20 animaciones únicas** definidas en [ProfessorAnimation].
 /// - Efectos de partículas y accesorios (lupa, portátil, varita, cohete,
 ///   trofeo, capa heroica, matraz químico, auriculares, cronómetro, libro, etc.).
@@ -507,7 +507,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     );
   }
 
-  /// Dibuja el cuerpo, accesorios y cabeza animada del Prof. Memo según [_mood].
+  /// Dibuja el cuerpo, accesorios y cabeza animada del Profesor Memo según [_mood].
   void _drawProfessor(Canvas canvas, double w, double h) {
     final scale = (h / 270).clamp(0.68, 1.25);
     final baseX = w < 460 ? w * 0.24 : w * 0.26;
@@ -697,7 +697,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       ..close();
     canvas.drawPath(collar, Paint()..color = const Color(0xFFF8FAFC));
 
-    // Pajarita coral característica del Prof. Memo.
+    // Pajarita coral característica del Profesor Memo.
     final bowtiePaint = Paint()..color = const Color(0xFFF43F5E);
     final leftBow = Path()
       ..moveTo(0, -60)
@@ -2108,7 +2108,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       case ProfessorAnimation.withMemiCelebrate:
       case ProfessorAnimation.withMemiAlert:
       case ProfessorAnimation.withMemiMagic:
-        // Dibujamos en vivo a nuestra mascota holográfica Memi acompañando al Prof. Memo!
+        // Dibujamos en vivo a nuestra mascota holográfica Memi acompañando al Profesor Memo!
         _drawMemiAssistant(canvas, w, h);
         break;
 
@@ -2128,7 +2128,7 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
   }
 
   /// Dibuja en vivo a la mascota **Memi** (cubo holográfico LED) flotando
-  /// junto al Prof. Memo durante las 5 animaciones colaborativas `withMemi*`.
+  /// junto al Profesor Memo durante las 5 animaciones colaborativas `withMemi*`.
   void _drawMemiAssistant(Canvas canvas, double w, double h) {
     final scale = (h / 270).clamp(0.65, 1.15);
     final mx = (w < 460 ? w * 0.41 : w * 0.40) + math.sin(_time * 2.2) * 5;
