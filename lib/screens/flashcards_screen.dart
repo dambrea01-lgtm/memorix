@@ -485,8 +485,6 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                                           child: _FlashcardFace(
                                             label: 'DEFINICIÓN',
                                             text: currentCard.definition,
-                                            hint:
-                                                'Toca la tarjeta para volver al concepto',
                                             primaryColor: cardPrimaryColor,
                                             secondaryColor: cardSecondaryColor,
                                             tag: activeTag,
@@ -498,8 +496,6 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                                       : _FlashcardFace(
                                           label: 'CONCEPTO',
                                           text: currentCard.concept,
-                                          hint:
-                                              'Toca para girar y ver la definición (Espacio)',
                                           primaryColor: cardPrimaryColor,
                                           secondaryColor: cardSecondaryColor,
                                           tag: activeTag,
@@ -560,13 +556,38 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                     ),
                     const SizedBox(height: 16),
 
-                    // Panel creativo con los 5 botones de clasificación de la tarjeta.
+                    // Panel creativo con los 4 botones de clasificación en una fila.
                     if (currentCard != null)
                       _FlashcardTagSelectorCard(
                         selectedTag: activeTag,
                         onSelectTag: (tag) => _toggleCardTag(currentCard, tag),
                       ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
+
+                    // Botón directo para volver al menú de temarios de la asignatura.
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        icon: const Icon(Icons.menu_book_rounded, size: 19),
+                        label: Text(
+                          'Volver a temarios · ${category.title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
 
                     // Mascota Memi acompañando el estudio.
                     const MemiCompanionBar(
@@ -591,7 +612,6 @@ class _FlashcardFace extends StatelessWidget {
   const _FlashcardFace({
     required this.label,
     required this.text,
-    required this.hint,
     required this.primaryColor,
     required this.secondaryColor,
     required this.tag,
@@ -602,7 +622,6 @@ class _FlashcardFace extends StatelessWidget {
 
   final String label;
   final String text;
-  final String hint;
   final Color primaryColor;
   final Color secondaryColor;
   final FlashcardTag? tag;
@@ -775,40 +794,22 @@ class _FlashcardFace extends StatelessWidget {
                       letterSpacing: isBack ? 0 : -0.3,
                     ),
                   ),
-                  const SizedBox(height: 26),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+                  const SizedBox(height: 22),
+                  // Solo mostramos el icono discreto del dedo en el anverso (CONCEPTO),
+                  // sin texto repetitivo porque ya existe el botón Voltear debajo.
+                  if (!isBack)
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: primaryColor.withValues(alpha: 0.10),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.touch_app_rounded,
+                        size: 18,
+                        color: primaryColor,
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: primaryColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.touch_app_rounded,
-                          size: 14,
-                          color: primaryColor,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            hint,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: primaryColor,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -583,6 +583,8 @@ class CategoryDetailScreen extends StatelessWidget {
                                     completed: lessonDone,
                                     onOpenClass: () =>
                                         _openClassroom(context, linkedLesson),
+                                    onManageDialogues: () =>
+                                        onCreateOrEditLesson(linkedLesson),
                                   )
                                 else
                                   _CreateProfessorClassStrip(
@@ -619,6 +621,7 @@ class CategoryDetailScreen extends StatelessWidget {
                           lesson: lesson,
                           completed: done,
                           onOpenClass: () => _openClassroom(context, lesson),
+                          onManageDialogues: () => onCreateOrEditLesson(lesson),
                         ),
                       );
                     }),
@@ -627,6 +630,114 @@ class CategoryDetailScreen extends StatelessWidget {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Botón de icono creativo con insignia de lápiz dorada en la esquina inferior
+/// derecha para identificar al instante acciones de gestión/edición
+/// (tarjetas o diálogos del Profesor Memo).
+class _CreativeManageIconButton extends StatelessWidget {
+  const _CreativeManageIconButton({
+    required this.baseIcon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData baseIcon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onPressed,
+          child: Container(
+            width: 38,
+            height: 36,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.34),
+                width: 1,
+              ),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(baseIcon, color: Colors.white, size: 19),
+                Positioned(
+                  right: 3,
+                  bottom: 3,
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFFDE047),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.edit_rounded,
+                      size: 9.5,
+                      color: Color(0xFF451A03),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Distribución responsiva consistente para los 3 bloques creativos de cada tema:
+/// en pantallas amplias coloca la info a la izquierda y los botones a la derecha;
+/// en pantallas estrechas apila la info arriba y alinea siempre los botones a la derecha.
+class _RightAlignedStripRow extends StatelessWidget {
+  const _RightAlignedStripRow({
+    required this.info,
+    required this.actions,
+    this.horizontalThreshold = 340,
+  });
+
+  final Widget info;
+  final Widget actions;
+  final double horizontalThreshold;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= horizontalThreshold) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: info),
+              const SizedBox(width: 10),
+              actions,
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            info,
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: actions,
+            ),
+          ],
         );
       },
     );
@@ -676,100 +787,89 @@ class _CreativeCardsStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(
-                      completed ? Icons.verified_rounded : Icons.style_rounded,
-                      color: const Color(0xFFFDE047),
-                      size: 20,
-                    ),
+          _RightAlignedStripRow(
+            info: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(11),
                   ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          completed
-                              ? 'Tarjetas de estudio · Repasadas ✔'
-                              : 'Tarjetas de estudio',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFFDE047),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                          ),
+                  child: Icon(
+                    completed ? Icons.verified_rounded : Icons.style_rounded,
+                    color: const Color(0xFFFDE047),
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        completed
+                            ? 'Tarjetas de estudio · Repasadas ✔'
+                            : 'Tarjetas de estudio',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFFDE047),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
                         ),
-                        Text(
-                          taggedCount > 0
-                              ? '$cardCount tarjetas · $taggedCount clasificadas'
-                              : '$cardCount tarjetas 3D interactivas',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.94),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      ),
+                      Text(
+                        taggedCount > 0
+                            ? '$cardCount tarjetas · $taggedCount clasificadas'
+                            : '$cardCount tarjetas 3D interactivas',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.94),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Gestionar tarjetas',
-                    onPressed: onManage,
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.18),
-                      foregroundColor: Colors.white,
-                    ),
-                    icon: const Icon(Icons.checklist_rounded, size: 18),
-                  ),
-                  const SizedBox(width: 6),
-                  FilledButton.icon(
-                    onPressed: onStudy,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: completed
-                          ? const Color(0xFF065F46)
-                          : const Color(0xFF0369A1),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
                       ),
-                      minimumSize: const Size(0, 36),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actions: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _CreativeManageIconButton(
+                  baseIcon: Icons.style_rounded,
+                  tooltip: 'Gestionar / editar tarjetas',
+                  onPressed: onManage,
+                ),
+                const SizedBox(width: 8),
+                FilledButton.icon(
+                  onPressed: onStudy,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: completed
+                        ? const Color(0xFF065F46)
+                        : const Color(0xFF0369A1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: Text(
-                      completed ? 'Repasar' : 'Estudiar',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12.5,
-                      ),
+                    minimumSize: const Size(0, 36),
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: Text(
+                    completed ? 'Repasar' : 'Estudiar',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
 
           // Baúl interactivo de cuarentena visible al instante cuando hay tarjetas por revisar.
@@ -876,115 +976,111 @@ class _CreativeGamesStrip extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(15),
       ),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  allBeaten
-                      ? Icons.emoji_events_rounded
-                      : Icons.sports_esports_rounded,
-                  color: const Color(0xFFFDE047),
-                  size: 20,
-                ),
+      child: _RightAlignedStripRow(
+        horizontalThreshold: 300,
+        info: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(11),
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      allBeaten
-                          ? 'Juegos del tema · 4/4 Superados ✔'
-                          : 'Juegos del tema · ${beatenGames.length}/4 superados',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFFDE047),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
+              child: Icon(
+                allBeaten
+                    ? Icons.emoji_events_rounded
+                    : Icons.sports_esports_rounded,
+                color: const Color(0xFFFDE047),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    allBeaten
+                        ? 'Juegos del tema · 4/4 Superados ✔'
+                        : 'Juegos del tema · ${beatenGames.length}/4 superados',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFFDE047),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
                     ),
-                    const SizedBox(height: 3),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: miniIcons.map((entry) {
-                        final ok = beatenGames.contains(entry.$1);
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 5),
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: ok
-                                  ? const Color(0xFFFDE047)
-                                  : Colors.white.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Icon(
-                              entry.$2,
-                              size: 12,
-                              color: ok
-                                  ? const Color(0xFF451A03)
-                                  : Colors.white.withValues(alpha: 0.85),
-                            ),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: miniIcons.map((entry) {
+                      final ok = beatenGames.contains(entry.$1);
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 5),
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: ok
+                                ? const Color(0xFFFDE047)
+                                : Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(6),
                           ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          FilledButton.icon(
-            onPressed: canPlay ? onPlay : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: allBeaten
-                  ? const Color(0xFF065F46)
-                  : const Color(0xFFBE123C),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              minimumSize: const Size(0, 36),
-            ),
-            icon: const Icon(Icons.play_arrow_rounded, size: 18),
-            label: Text(
-              canPlay ? 'Jugar' : 'Sin tarjetas',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 12.5,
+                          child: Icon(
+                            entry.$2,
+                            size: 12,
+                            color: ok
+                                ? const Color(0xFF451A03)
+                                : Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
             ),
+          ],
+        ),
+        actions: FilledButton.icon(
+          onPressed: canPlay ? onPlay : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: allBeaten
+                ? const Color(0xFF065F46)
+                : const Color(0xFFBE123C),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            minimumSize: const Size(0, 36),
           ),
-        ],
+          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+          label: Text(
+            canPlay ? 'Jugar' : 'Sin tarjetas',
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 12.5,
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 /// Bloque creativo de la **Clase del Profesor Memo** integrado en cada tema
-/// que dispone de lección animada.
+/// que dispone de lección animada, con botón creativo para gestionar diálogos.
 class _CreativeProfessorClassStrip extends StatelessWidget {
   const _CreativeProfessorClassStrip({
     required this.lesson,
     required this.completed,
     required this.onOpenClass,
+    required this.onManageDialogues,
   });
 
   final SchoolLesson lesson;
   final bool completed;
   final VoidCallback onOpenClass;
+  final VoidCallback onManageDialogues;
 
   @override
   Widget build(BuildContext context) {
@@ -1001,80 +1097,87 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(15),
       ),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  completed ? Icons.verified_rounded : Icons.school_rounded,
-                  color: const Color(0xFFFDE047),
-                  size: 20,
-                ),
+      child: _RightAlignedStripRow(
+        info: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(11),
               ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      completed
-                          ? 'Clase del Profesor Memo · Leída ✔'
-                          : 'Clase del Profesor Memo',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFFDE047),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      '${lesson.dialogues.length} diálogos animados',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          FilledButton.icon(
-            onPressed: onOpenClass,
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: completed
-                  ? const Color(0xFF065F46)
-                  : AppTheme.primaryDark,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              minimumSize: const Size(0, 36),
-            ),
-            icon: const Icon(Icons.play_arrow_rounded, size: 18),
-            label: Text(
-              completed ? 'Repasar' : 'Ir a clase',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 12.5,
+              child: Icon(
+                completed ? Icons.verified_rounded : Icons.school_rounded,
+                color: const Color(0xFFFDE047),
+                size: 20,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    completed
+                        ? 'Clase del Profesor Memo · Leída ✔'
+                        : 'Clase del Profesor Memo',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFFDE047),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    '${lesson.dialogues.length} diálogos animados',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _CreativeManageIconButton(
+              baseIcon: Icons.chat_bubble_rounded,
+              tooltip: 'Gestionar / editar diálogos',
+              onPressed: onManageDialogues,
+            ),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              onPressed: onOpenClass,
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: completed
+                    ? const Color(0xFF065F46)
+                    : AppTheme.primaryDark,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                minimumSize: const Size(0, 36),
+              ),
+              icon: const Icon(Icons.play_arrow_rounded, size: 18),
+              label: Text(
+                completed ? 'Repasar' : 'Ir a clase',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

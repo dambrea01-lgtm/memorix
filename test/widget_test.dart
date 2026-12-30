@@ -146,9 +146,20 @@ void main() {
         );
         expect(reg!.success, isTrue);
         expect(store.categories.length, 5);
-        expect(store.totalTopicsCount, 13);
-        expect(store.totalCardsCount, 246);
-        expect(store.schoolLessons.length, 13);
+        expect(store.totalTopicsCount, 17);
+        expect(store.totalCardsCount, 270);
+        expect(store.schoolLessons.length, 17);
+
+        // El Tutorial tiene exactamente 5 temas con tarjetas y 5 clases de 8 diálogos.
+        final tutorialCat = store.categoryById('tutorial_bienvenida');
+        expect(tutorialCat, isNotNull);
+        expect(tutorialCat!.topics.length, 5);
+        for (final t in tutorialCat.topics) {
+          expect(t.cards.length, greaterThanOrEqualTo(6));
+          final lesson = store.lessonForTopic(t.id);
+          expect(lesson, isNotNull);
+          expect(lesson!.dialogues.length, 8);
+        }
 
         for (final lesson in store.schoolLessons) {
           expect(lesson.professorName, 'Profesor Memo');
@@ -275,18 +286,31 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
 
-        // Abrir las tarjetas -> el menú inferior SIGUE visible (nunca desaparece).
+        // Verificar los iconos creativos de gestión (tarjetas y diálogos) y alineación derecha.
         await tester.scrollUntilVisible(
           find.text('Estudiar'),
           240,
           scrollable: find.byType(Scrollable).first,
         );
+        expect(find.byTooltip('Gestionar / editar tarjetas'), findsWidgets);
+        expect(find.byTooltip('Gestionar / editar diálogos'), findsWidgets);
+        final rightEstudiar = tester.getBottomRight(find.text('Estudiar').first).dx;
+        final rightJugar = tester.getBottomRight(find.text('Jugar').first).dx;
+        expect((rightEstudiar - rightJugar).abs(), lessThan(20.0));
+
+        // Abrir las tarjetas -> el menú inferior SIGUE visible, sin texto repetitivo de voltear,
+        // con icono discreto de dedo y botón directo para volver a los temarios.
         await tester.ensureVisible(find.text('Estudiar').first);
         await tester.pump(const Duration(milliseconds: 200));
         await tester.tap(find.text('Estudiar').first);
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
+        expect(
+          find.text('Toca para girar y ver la definición (Espacio)'),
+          findsNothing,
+        );
+        expect(find.byIcon(Icons.touch_app_rounded), findsOneWidget);
 
         // Verificar que los 4 botones (Difícil, Repasar, Dominada, Baúl) están en LA MISMA FILA.
         await tester.scrollUntilVisible(
@@ -312,8 +336,19 @@ void main() {
           isTrue,
         );
 
-        // Volver a la asignatura -> aparece el Baúl dentro de "Tarjetas de estudio".
-        await tester.tap(find.byType(BackButton).first);
+        // Volver a la asignatura usando el NUEVO botón directo (sin usar BackButton arriba).
+        await tester.scrollUntilVisible(
+          find.text('Volver a temarios · Tutorial de Bienvenida'),
+          240,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(
+          find.text('Volver a temarios · Tutorial de Bienvenida'),
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(
+          find.text('Volver a temarios · Tutorial de Bienvenida'),
+        );
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.byType(NavigationBar), findsOneWidget);
         expect(

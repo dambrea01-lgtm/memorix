@@ -4,7 +4,7 @@
     {
       "id": "tutorial_bienvenida",
       "title": "Tutorial de Bienvenida",
-      "description": "Guía rápida para estrenar tu cuenta en Memorix. Puedes editarla o eliminarla cuando quieras.",
+      "description": "Guía completa en 5 temas para dominar cada rincón de Memorix. Puedes editarla o eliminarla cuando quieras.",
       "icon": "star",
       "colorHex": "#DB2777",
       "isCustom": true,
@@ -12,44 +12,220 @@
         {
           "id": "tutorial_memorix_01",
           "categoryId": "tutorial_bienvenida",
-          "title": "01. Tutorial de Memorix",
+          "title": "01. Primeros Pasos y Asignaturas",
           "isCustom": true,
           "metadata": {
             "course": "Tutorial",
             "section": "primeros-pasos",
-            "title": "01. Tutorial de Memorix",
-            "description": "Aprende en 6 tarjetas cómo crear asignaturas, temas, tarjetas, clases y jugar."
+            "title": "01. Primeros Pasos y Asignaturas",
+            "description": "Cómo organizarte en Asignaturas y Temas, usar el buscador, los 30 sprites y tu barra de nivel."
           },
           "cards": [
             {
               "id": 1,
-              "concept": "Asignaturas, Temas y Tarjetas",
-              "definition": "Organizas todo en Asignaturas -> Temas -> Tarjetas (Concepto y Definición). Puedes editar o borrar cualquier pieza."
+              "concept": "Estructura de Memorix",
+              "definition": "Todo tu estudio se organiza en Asignaturas -> Temas -> Tarjetas, Juegos y Clases del Profesor Memo."
             },
             {
               "id": 2,
-              "concept": "Crear o Editar Asignaturas",
-              "definition": "En la pestaña Crear -> Asignaturas puedes crear asignaturas nuevas con su icono y color, o editar cualquiera existente."
+              "concept": "30 Sprites y Colores Pastel",
+              "definition": "Cada asignatura tiene su propio sprite creativo (30 disponibles) y una tonalidad pastel distinta para reconocerla al instante."
             },
             {
               "id": 3,
-              "concept": "Crear Tarjetas sin JSON o con JSON",
-              "definition": "El editor abre en modo visual sin JSON por defecto, y también incluye modo JSON respetando metadata y cards."
+              "concept": "Buscador Creativo de Asignaturas",
+              "definition": "En la pantalla principal escribe cualquier palabra para filtrar tus asignaturas o temas; si lo dejas vacío aparecen todas."
             },
             {
               "id": 4,
-              "concept": "Gestionar Tarjetas Sueltas",
-              "definition": "Dentro de cada tema puedes revisar todas tus tarjetas, modificar textos, añadir nuevas o borrar tarjetas sueltas."
+              "concept": "Barra Superior del Estudiante",
+              "definition": "Muestra siempre la asignatura actual, tu nick, tu barra de progreso degradada y la medalla dorada con tu nivel."
             },
             {
               "id": 5,
-              "concept": "Escuela y 50 Animaciones del Profesor Memo",
-              "definition": "Cada tema puede tener su propia clase animada en Flutter Flame con diálogos editables y 50 animaciones divertidas, incluidas 5 con Memi de ayudante."
+              "concept": "Menú Inferior Persistente",
+              "definition": "Las 4 secciones principales (Asignaturas, Juegos, Crear y Perfil) permanecen siempre accesibles en la parte inferior."
             },
             {
               "id": 6,
-              "concept": "4 Minijuegos y Perfil Local Cifrado",
-              "definition": "Tus tarjetas alimentan 4 minijuegos. Tu contraseña se guarda cifrada localmente para proteger tu sesión y tus datos."
+              "concept": "Insignias de Progreso por Tema",
+              "definition": "Cada tema te indica con iconos y colores si ya repasaste sus tarjetas, cuántos juegos (0/4 a 4/4) superaste y si leíste la clase."
+            }
+          ]
+        },
+        {
+          "id": "tutorial_memorix_02",
+          "categoryId": "tutorial_bienvenida",
+          "title": "02. Tarjetas 3D, Clasificación y Baúl",
+          "isCustom": true,
+          "metadata": {
+            "course": "Tutorial",
+            "section": "tarjetas-baul",
+            "title": "02. Tarjetas 3D, Clasificación y Baúl",
+            "description": "Domina el visor 3D, las 4 etiquetas de color en una fila y el Baúl de revisión en cuarentena."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Estudio con Flashcards 3D",
+              "definition": "Lee el Concepto, intenta recordarlo y pulsa la tarjeta o el botón Voltear para comprobar la Definición y sumar +1 punto."
+            },
+            {
+              "id": 2,
+              "concept": "Atajos y Controles Rápidos",
+              "definition": "Puedes mezclar las tarjetas aleatoriamente, reiniciar el orden o navegar con teclado usando Espacio y las flechas izquierda/derecha."
+            },
+            {
+              "id": 3,
+              "concept": "Etiquetas: Difícil, Repasar y Dominada",
+              "definition": "Debajo de cada tarjeta tienes botones de color en una fila: la tarjeta adopta ese color e icono para identificarla al repasar."
+            },
+            {
+              "id": 4,
+              "concept": "Filtro Superior en una Fila",
+              "definition": "Cuando clasificas tarjetas aparece arriba una fila rápida para estudiar solo las Difíciles, las de Repasar, las Dominadas o Todas."
+            },
+            {
+              "id": 5,
+              "concept": "Baúl de Revisión (Cuarentena)",
+              "definition": "Si detectas un fallo o duda en una tarjeta, pulsa \"Baúl\". Queda en cuarentena para corregirla, sacarla o borrarla luego."
+            },
+            {
+              "id": 6,
+              "concept": "Volver a Temarios y Gestionar",
+              "definition": "Usa el botón \"Volver a temarios\" bajo la tarjeta o el icono de tarjetas con lápiz en el tema para editar tarjetas sueltas."
+            }
+          ]
+        },
+        {
+          "id": "tutorial_memorix_03",
+          "categoryId": "tutorial_bienvenida",
+          "title": "03. Los 4 Minijuegos Educativos",
+          "isCustom": true,
+          "metadata": {
+            "course": "Tutorial",
+            "section": "minijuegos",
+            "title": "03. Los 4 Minijuegos Educativos",
+            "description": "Conoce los 4 juegos que se generan automáticamente a partir de tus tarjetas para fijar la memoria."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Conectar Conceptos",
+              "definition": "Relaciona cada concepto con su definición correcta por rondas acumulando puntos y precisión."
+            },
+            {
+              "id": 2,
+              "concept": "Cartas Boca Abajo (Memoria)",
+              "definition": "Tablero interactivo donde volteas cartas ocultas para emparejar cada concepto con su definición entrenando la memoria visual."
+            },
+            {
+              "id": 3,
+              "concept": "Quiz Contrarreloj",
+              "definition": "Preguntas tipo test con 4 opciones, reloj de 20 segundos, multiplicadores de racha y resumen de fallos."
+            },
+            {
+              "id": 4,
+              "concept": "Verdadero o Falso Express",
+              "definition": "Ráfaga veloz con 3 vidas (corazones) donde decides si la definición mostrada corresponde realmente al concepto."
+            },
+            {
+              "id": 5,
+              "concept": "Progreso 0/4 a 4/4 por Tema",
+              "definition": "En cada tema el bloque Juegos te muestra con 4 mini iconos iluminados cuáles de los 4 minijuegos ya has superado."
+            },
+            {
+              "id": 6,
+              "concept": "Requisito de Tarjetas",
+              "definition": "Todos los minijuegos se alimentan de tus tarjetas: si borras todos tus temarios con tarjetas, los juegos se bloquean hasta crear uno."
+            }
+          ]
+        },
+        {
+          "id": "tutorial_memorix_04",
+          "categoryId": "tutorial_bienvenida",
+          "title": "04. Clases del Profesor Memo y 50 Animaciones",
+          "isCustom": true,
+          "metadata": {
+            "course": "Tutorial",
+            "section": "profesor-memo",
+            "title": "04. Clases del Profesor Memo y 50 Animaciones",
+            "description": "Cómo disfrutar del aula animada en Flutter Flame, sus 50 animaciones y el editor de diálogos."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Aula Animada con Flutter Flame",
+              "definition": "Cada tema puede tener una explicación guiada por el Profesor Memo con pizarra inteligente y animaciones modernas en vivo."
+            },
+            {
+              "id": 2,
+              "concept": "50 Animaciones Expresivas",
+              "definition": "Dispones de 50 animaciones distintas: astronauta, chef, ninja, telescopio, surf, DJ, graduación y muchas más."
+            },
+            {
+              "id": 3,
+              "concept": "5 Animaciones Junto a Memi",
+              "definition": "Memi puede entrar al aula en vivo para saludar, proyectar un haz holográfico, lanzar tarjetas mágicas, alertar o celebrar."
+            },
+            {
+              "id": 4,
+              "concept": "Cuadrante de Diálogo Moderno",
+              "definition": "Debajo de la animación lees cada paso con efecto máquina de escribir, botón Anterior y flecha animada para avanzar."
+            },
+            {
+              "id": 5,
+              "concept": "Escenario Interactivo",
+              "definition": "Si tocas la pantalla del aula durante la clase, el Profesor Memo reacciona lanzando chispas y cambiando su expresión."
+            },
+            {
+              "id": 6,
+              "concept": "Gestionar Diálogos al Instante",
+              "definition": "Junto al botón \"Ir a clase\" tienes el icono de bocadillo con lápiz para añadir, reordenar o borrar cualquier diálogo del tema."
+            }
+          ]
+        },
+        {
+          "id": "tutorial_memorix_05",
+          "categoryId": "tutorial_bienvenida",
+          "title": "05. Crear Contenido, Modo Avanzado y Seguridad",
+          "isCustom": true,
+          "metadata": {
+            "course": "Tutorial",
+            "section": "crear-seguridad",
+            "title": "05. Crear Contenido, Modo Avanzado y Seguridad",
+            "description": "Crea tus propias asignaturas, temas y clases en Modo Fácil o Modo Avanzado con tu cuenta cifrada."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Estudio de Creación en 3 Áreas",
+              "definition": "En la pestaña Crear gestionas Asignaturas, Tarjetas y Clases del Profesor Memo de forma clara y separada."
+            },
+            {
+              "id": 2,
+              "concept": "Modo Fácil por Defecto",
+              "definition": "Siempre entras en Modo Fácil para escribir conceptos, definiciones y diálogos con botones normales sin ver código."
+            },
+            {
+              "id": 3,
+              "concept": "Modo Avanzado y Guía de Memi",
+              "definition": "Para usuarios técnicos existe Modo Avanzado (archivos JSON), con un botón donde Memi explica en palabras sencillas cómo usarlo."
+            },
+            {
+              "id": 4,
+              "concept": "Cuentas Locales Cifradas",
+              "definition": "Tu contraseña se cifra automáticamente en local (SHA-256 + HMAC) para que nadie pueda leerla en texto plano."
+            },
+            {
+              "id": 5,
+              "concept": "Doble Confirmación al Borrar",
+              "definition": "Eliminar una asignatura, tema, clase o tu cuenta siempre exige doble confirmación para evitar pérdidas accidentales."
+            },
+            {
+              "id": 6,
+              "concept": "Tu Espacio 100% Personalizable",
+              "definition": "Puedes editar o borrar este Tutorial y las 4 asignaturas iniciales cuando quieras, o añadir todas tus materias reales."
             }
           ]
         }
@@ -1470,7 +1646,7 @@
       "categoryId": "tutorial_bienvenida",
       "topicId": "tutorial_memorix_01",
       "title": "01. ¡Bienvenido a Memorix!",
-      "description": "El Profesor Memo y Memi te guían paso a paso por todas las herramientas de tu cuenta.",
+      "description": "El Profesor Memo y Memi te presentan tus asignaturas, sprites y tu barra de progreso.",
       "professorName": "Profesor Memo",
       "isCustom": true,
       "dialogues": [
@@ -1478,49 +1654,285 @@
           "id": 1,
           "animation": "withMemiWave",
           "boardTitle": "¡BIENVENIDO A MEMORIX!",
-          "text": "¡Hola! Soy el Profesor Memo y aquí a mi lado tienes a nuestra mascota Memi saludándote en directo en tu nuevo espacio de estudio."
+          "text": "¡Hola! Soy el Profesor Memo y aquí a mi lado tienes a Memi saludándote en directo en tu nuevo espacio de estudio."
         },
         {
           "id": 2,
           "animation": "megaphone",
           "boardTitle": "5 ASIGNATURAS LISTAS",
-          "text": "Hemos preparado para ti el Tutorial más 4 asignaturas completas: Astronomía, Botánica, Informática y Cocina."
+          "text": "Hemos preparado este Tutorial en 5 temas más 4 asignaturas completas: Astronomía, Botánica, Informática y Cocina."
         },
         {
           "id": 3,
-          "animation": "withMemiExplain",
-          "boardTitle": "PROGRESO VISUAL CLARO",
-          "text": "Memi proyecta en la pizarra las insignias de cada tema: verás de un vistazo qué clases, tarjetas y juegos ya completaste."
+          "animation": "compass",
+          "boardTitle": "30 SPRITES Y COLORES SUAVES",
+          "text": "Cada asignatura luce su propio sprite creativo (30 a elegir) y una tonalidad pastel distinta para reconocerla de un vistazo."
         },
         {
           "id": 4,
-          "animation": "compass",
-          "boardTitle": "30 SPRITES PARA ASIGNATURAS",
-          "text": "En Crear -> Asignaturas puedes crear tus materias eligiendo entre 30 sprites creativos de colores para encontrarlas al instante."
+          "animation": "detective",
+          "boardTitle": "BUSCADOR CREATIVO",
+          "text": "Si acumulas muchas materias, escribe en el buscador superior para encontrar tu asignatura al instante; vacío las muestra todas."
         },
         {
           "id": 5,
-          "animation": "withMemiAlert",
-          "boardTitle": "MODO VISUAL Y MODO JSON",
-          "text": "Por defecto creas tarjetas visualmente sin código, y si entras a Modo JSON, Memi te recuerda respetar siempre el formato."
+          "animation": "withMemiExplain",
+          "boardTitle": "TU BARRA DE NIVEL ARRIBA",
+          "text": "Memi ilumina la pizarra: arriba verás siempre tu asignatura actual, tu nick, tu barra de progreso y tu medalla dorada de nivel."
         },
         {
           "id": 6,
-          "animation": "juggling",
-          "boardTitle": "4 MINIJUEGOS CON TUS JSON",
-          "text": "Conectar Conceptos, Cartas Boca Abajo, Quiz Contrarreloj y Verdadero o Falso usan directamente tus tarjetas."
+          "animation": "explaining",
+          "boardTitle": "3 BLOQUES EN CADA TEMA",
+          "text": "Al entrar en una asignatura cada tema integra Tarjetas de estudio, Juegos del tema y mi Clase animada en un mismo sitio."
         },
         {
           "id": 7,
-          "animation": "withMemiMagic",
-          "boardTitle": "50 ANIMACIONES EN ESCUELA",
-          "text": "¡Magia en equipo! Ahora tengo 50 animaciones en Flutter Flame, incluidas 5 donde Memi participa conmigo en clase."
+          "animation": "superhero",
+          "boardTitle": "MENÚ INFERIOR SIEMPRE ACTIVO",
+          "text": "El menú inferior semitransparente nunca desaparece: puedes saltar entre Asignaturas, Juegos, Crear y Perfil cuando quieras."
         },
         {
           "id": 8,
           "animation": "withMemiCelebrate",
-          "boardTitle": "¡A MEMORIZAR JUNTOS!",
-          "text": "¡Todo listo! Memi y yo te deseamos una gran sesión. Explora tus asignaturas o crea la tuya propia cuando quieras."
+          "boardTitle": "¡ARRANCAMOS!",
+          "text": "¡Primer tema completado! Pasa al tema 02 para descubrir las tarjetas 3D y el Baúl de revisión."
+        }
+      ]
+    },
+    {
+      "id": "school_tutorial_02_cards",
+      "categoryId": "tutorial_bienvenida",
+      "topicId": "tutorial_memorix_02",
+      "title": "02. Tarjetas 3D y el Baúl de Revisión",
+      "description": "Aprende a clasificar tus tarjetas por color e icono y a enviarlas al Baúl en cuarentena.",
+      "professorName": "Profesor Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "reading",
+          "boardTitle": "FLASHCARDS 3D INTERACTIVAS",
+          "text": "Las tarjetas son el corazón de Memorix: intenta recordar la respuesta antes de pulsar Voltear para entrenar tu memoria activa."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "UNA FILA CON 4 ETIQUETAS",
+          "text": "Debajo de cada tarjeta tienes una sola fila con 4 botones creativos: Difícil, Repasar, Dominada y Baúl."
+        },
+        {
+          "id": 3,
+          "animation": "painting",
+          "boardTitle": "COLOR E ICONO AL INSTANTE",
+          "text": "Al pulsar una etiqueta, toda la tarjeta cambia a ese color y muestra su icono tanto en el Concepto como en la Definición."
+        },
+        {
+          "id": 4,
+          "animation": "compass",
+          "boardTitle": "FILTRO SUPERIOR RÁPIDO",
+          "text": "Cuando marcas tarjetas aparece arriba una fila única para repasar solo tus Difíciles o tus pendientes de Repasar."
+        },
+        {
+          "id": 5,
+          "animation": "withMemiAlert",
+          "boardTitle": "¿ERROR EN UNA TARJETA? ¡AL BAÚL!",
+          "text": "Memi te avisa: si una tarjeta tiene un fallo o quieres mejorarla luego, márcala como \"Baúl\" para ponerla en cuarentena."
+        },
+        {
+          "id": 6,
+          "animation": "detective",
+          "boardTitle": "REVISA TU BAÚL EN EL TEMA",
+          "text": "Al volver a los temarios verás un aviso dorado de Baúl justo en Tarjetas de estudio: tócalo para corregir, sacar o borrar esa tarjeta."
+        },
+        {
+          "id": 7,
+          "animation": "eureka",
+          "boardTitle": "VOLVER EN UN TOQUE",
+          "text": "Debajo de las clasificaciones tienes el botón \"Volver a temarios\" y en cada tema el icono de tarjetas con lápiz para gestionarlas."
+        },
+        {
+          "id": 8,
+          "animation": "celebrating",
+          "boardTitle": "¡MAESTRO DE LAS TARJETAS!",
+          "text": "¡Genial! Ahora prueba las 6 tarjetas de este tema y márcate alguna para ver cómo cambia de color."
+        }
+      ]
+    },
+    {
+      "id": "school_tutorial_03_games",
+      "categoryId": "tutorial_bienvenida",
+      "topicId": "tutorial_memorix_03",
+      "title": "03. Entrena con los 4 Minijuegos",
+      "description": "Descubre cómo tus tarjetas se transforman automáticamente en 4 minijuegos educativos.",
+      "professorName": "Profesor Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "juggling",
+          "boardTitle": "4 JUEGOS DESDE TUS TARJETAS",
+          "text": "No tienes que configurar nada extra: cada temario con tarjetas alimenta automáticamente los 4 minijuegos de Memorix."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "CONECTAR CONCEPTOS",
+          "text": "El primero es Conectar Conceptos: une cada término con su definición correcta por rondas sumando puntos."
+        },
+        {
+          "id": 3,
+          "animation": "thinking",
+          "boardTitle": "CARTAS BOCA ABAJO",
+          "text": "El segundo es Cartas Boca Abajo: un tablero de memoria donde volteas cartas y conectas parejas de concepto y definición."
+        },
+        {
+          "id": 4,
+          "animation": "stopwatch",
+          "boardTitle": "QUIZ CONTRARRELOJ",
+          "text": "El tercero es Quiz Contrarreloj: 4 opciones, 20 segundos por pregunta, rachas multiplicadoras y repaso final de fallos."
+        },
+        {
+          "id": 5,
+          "animation": "archery",
+          "boardTitle": "VERDADERO O FALSO EXPRESS",
+          "text": "¡A la diana! En Verdadero o Falso Express tienes 3 corazones para decidir a toda velocidad si la definición es correcta."
+        },
+        {
+          "id": 6,
+          "animation": "trophy",
+          "boardTitle": "MEDALLAS 0/4 A 4/4",
+          "text": "Dentro de cada tema verás iluminarse uno a uno los 4 iconos de juego según los vayas superando."
+        },
+        {
+          "id": 7,
+          "animation": "warning",
+          "boardTitle": "SIN TARJETAS NO HAY JUEGOS",
+          "text": "Recuerda: los juegos usan tus tarjetas. Si vacías todos tus temarios, la zona de juegos se bloqueará hasta crear uno nuevo."
+        },
+        {
+          "id": 8,
+          "animation": "fireworks",
+          "boardTitle": "¡A SUBIR DE NIVEL!",
+          "text": "Cada partida suma experiencia a tu barra superior. ¡Pasa a las tarjetas o reta a los juegos!"
+        }
+      ]
+    },
+    {
+      "id": "school_tutorial_04_classroom",
+      "categoryId": "tutorial_bienvenida",
+      "topicId": "tutorial_memorix_04",
+      "title": "04. El Aula del Profesor Memo (50 Animaciones)",
+      "description": "Todo sobre mis 50 animaciones en Flutter Flame, las apariciones de Memi y la edición de diálogos.",
+      "professorName": "Profesor Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "withMemiMagic",
+          "boardTitle": "50 ANIMACIONES EN FLUTTER FLAME",
+          "text": "¡Magia en el aula! Aquí tienes 50 animaciones distintas para explicar cualquier temario sin aburrirte jamás."
+        },
+        {
+          "id": 2,
+          "animation": "astronaut",
+          "boardTitle": "DESDE EL ESPACIO A LA COCINA",
+          "text": "Puedo disfrazarme de astronauta, chef, botánico, ninja, pirata, robot, surfista, DJ o rey del temario según lo que enseñe."
+        },
+        {
+          "id": 3,
+          "animation": "withMemiWave",
+          "boardTitle": "5 ANIMACIONES CON MEMI",
+          "text": "Y en 5 animaciones especiales, Memi aparece aquí conmigo para saludar, proyectar la pizarra, alertar o festejar contigo."
+        },
+        {
+          "id": 4,
+          "animation": "explaining",
+          "boardTitle": "CUADRANTE DE DIÁLOGO CLÁSICO",
+          "text": "Abajo lees cada explicación paso a paso. Avanza con la flecha derecha, Espacio, Enter o retrocede con Anterior."
+        },
+        {
+          "id": 5,
+          "animation": "laughing",
+          "boardTitle": "¡TOCA EL ESCENARIO!",
+          "text": "¿Un secreto divertido? Si tocas mi escenario de arriba mientras hablo, ¡reacciono lanzando chispas luminosas!"
+        },
+        {
+          "id": 6,
+          "animation": "coding",
+          "boardTitle": "GESTIONAR DIÁLOGOS EN 1 CLIC",
+          "text": "Junto a \"Ir a clase\" tienes el icono de bocadillo con lápiz para abrir directamente mis diálogos y editarlos a tu gusto."
+        },
+        {
+          "id": 7,
+          "animation": "hourglass",
+          "boardTitle": "TEMAS CON O SIN CLASE",
+          "text": "No todos tus temas tienen por qué tener clase; en los que aún no tengan verás un botón rápido \"+ Crear clase\"."
+        },
+        {
+          "id": 8,
+          "animation": "graduation",
+          "boardTitle": "¡CLASE COMPLETADA!",
+          "text": "Cada clase leída se marca en verde \"Clase leída ✔\" y te otorga experiencia para tu perfil."
+        }
+      ]
+    },
+    {
+      "id": "school_tutorial_05_editor",
+      "categoryId": "tutorial_bienvenida",
+      "topicId": "tutorial_memorix_05",
+      "title": "05. Crear Temarios, Modo Avanzado y Seguridad",
+      "description": "Domina el Estudio de Creación (Modo Fácil y Modo Avanzado) y la protección local de tu cuenta.",
+      "professorName": "Profesor Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "compass",
+          "boardTitle": "3 ÁREAS EN LA PESTAÑA CREAR",
+          "text": "En la pestaña Crear encontrarás 3 botones claros: Asignaturas, Tarjetas y Escuela (Clases del Profesor Memo)."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "MODO FÁCIL POR DEFECTO",
+          "text": "Al crear tarjetas o clases siempre entras en Modo Fácil: rellenas casillas normales sin necesidad de saber nada técnico."
+        },
+        {
+          "id": 3,
+          "animation": "withMemiExplain",
+          "boardTitle": "MODO AVANZADO CON AYUDA DE MEMI",
+          "text": "Si tienes experiencia técnica puedes pasar a Modo Avanzado para cargar archivos completos, y Memi tiene un botón de ayuda cotidiana."
+        },
+        {
+          "id": 4,
+          "animation": "bugHunter",
+          "boardTitle": "VALIDACIÓN EN TIEMPO REAL",
+          "text": "En Modo Avanzado un cartel verde o rojo te avisa al instante si el archivo está listo para guardar o falta alguna coma."
+        },
+        {
+          "id": 5,
+          "animation": "superhero",
+          "boardTitle": "CONTRASEÑA CIFRADA EN LOCAL",
+          "text": "Tu contraseña se guarda cifrada automáticamente en local para que nadie pueda leerla en texto plano."
+        },
+        {
+          "id": 6,
+          "animation": "warning",
+          "boardTitle": "DOBLE CONFIRMACIÓN DE BORRADO",
+          "text": "Si decides borrar una asignatura, un tema, una clase o tu cuenta, Memorix te pedirá doble confirmación para proteger tus datos."
+        },
+        {
+          "id": 7,
+          "animation": "coffee",
+          "boardTitle": "EDITA O BORRA ESTE TUTORIAL",
+          "text": "Cuando ya domines todo, puedes quedarte con las 4 asignaturas de ejemplo, editarlas o borrarlas y crear las tuyas propias."
+        },
+        {
+          "id": 8,
+          "animation": "withMemiCelebrate",
+          "boardTitle": "¡YA ERES UN EXPERTO EN MEMORIX!",
+          "text": "¡Enhorabuena! Memi y yo estamos listos para acompañarte en todas tus sesiones de estudio. ¡A por ello!"
         }
       ]
     },
