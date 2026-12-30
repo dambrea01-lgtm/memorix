@@ -312,10 +312,13 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Cuadrícula responsiva con los 4 minijuegos educativos.
+              // Cuadrícula responsiva con los 4 minijuegos educativos y estado de superación.
               LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth >= 680 ? 2 : 1;
+                  final beaten = selectedTopic == null
+                      ? const <String>[]
+                      : store.profile.completedGamesForTopic(selectedTopic.id);
                   final games = [
                     _PlayableGameCard(
                       title: 'Conectar Conceptos',
@@ -324,6 +327,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Relaciona cada término con su definición correcta por rondas y suma puntos al completar el temario.',
                       icon: Icons.hub_rounded,
                       color: AppTheme.primary,
+                      completed: beaten.contains('match'),
                       onPlay: canPlaySelected
                           ? () => _launchGame(
                                 (topic) => MatchConnectGameScreen(
@@ -340,6 +344,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Tablero de cartas ocultas. Voltea parejas de Concepto y Definición y memoriza dónde está cada una.',
                       icon: Icons.grid_view_rounded,
                       color: AppTheme.accentMint,
+                      completed: beaten.contains('memory'),
                       onPlay: canPlaySelected
                           ? () => _launchGame(
                                 (topic) => MemoryFlipGameScreen(
@@ -356,6 +361,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Responde preguntas tipo test contra el reloj (20s), acumula multiplicadores de racha y repasa tus fallos.',
                       icon: Icons.timer_rounded,
                       color: const Color(0xFFF59E0B),
+                      completed: beaten.contains('quiz'),
                       onPlay: canPlaySelected
                           ? () => _launchGame(
                                 (topic) => QuizSpeedGameScreen(
@@ -372,6 +378,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
                           'Ráfaga rápida: decide si la definición corresponde al concepto real antes de perder tus 3 corazones.',
                       icon: Icons.rule_rounded,
                       color: const Color(0xFFE11D48),
+                      completed: beaten.contains('true_false'),
                       onPlay: canPlaySelected
                           ? () => _launchGame(
                                 (topic) => TrueFalseGameScreen(
@@ -436,7 +443,7 @@ class _GamesHubScreenState extends State<GamesHubScreen> {
   }
 }
 
-/// Tarjeta interactiva para cada minijuego jugable.
+/// Tarjeta interactiva para cada minijuego jugable con indicador de superación.
 class _PlayableGameCard extends StatelessWidget {
   const _PlayableGameCard({
     required this.title,
@@ -444,6 +451,7 @@ class _PlayableGameCard extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.color,
+    required this.completed,
     required this.onPlay,
   });
 
@@ -452,11 +460,21 @@ class _PlayableGameCard extends StatelessWidget {
   final String description;
   final IconData icon;
   final Color color;
+  final bool completed;
   final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: completed
+              ? AppTheme.accentMint.withValues(alpha: 0.55)
+              : AppTheme.border,
+          width: completed ? 1.5 : 1,
+        ),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -474,7 +492,7 @@ class _PlayableGameCard extends StatelessWidget {
                   child: Icon(icon, color: color, size: 26),
                 ),
                 const SizedBox(width: 12),
-                Flexible(
+                Expanded(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -486,6 +504,7 @@ class _PlayableGameCard extends StatelessWidget {
                     ),
                     child: Text(
                       badge,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: color,
@@ -496,6 +515,17 @@ class _PlayableGameCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (completed) ...[
+                  const SizedBox(width: 6),
+                  const Tooltip(
+                    message: 'Superado en este temario',
+                    child: Icon(
+                      Icons.verified_rounded,
+                      color: AppTheme.accentMint,
+                      size: 22,
+                    ),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 14),

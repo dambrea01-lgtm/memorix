@@ -43,8 +43,8 @@
             },
             {
               "id": 5,
-              "concept": "Escuela y 40 Animaciones del Prof. Memo",
-              "definition": "Cada tema puede tener su propia clase animada en Flutter Flame con diálogos editables y 40 animaciones divertidas."
+              "concept": "Escuela y 50 Animaciones del Prof. Memo",
+              "definition": "Cada tema puede tener su propia clase animada en Flutter Flame con diálogos editables y 50 animaciones divertidas, incluidas 5 con Memi de ayudante."
             },
             {
               "id": 6,
@@ -59,7 +59,7 @@
       "id": "astronomia",
       "title": "Astronomía",
       "description": "El Sistema Solar, estrellas, galaxias, agujeros negros y la exploración del universo.",
-      "icon": "star",
+      "icon": "planet",
       "colorHex": "#4F46E5",
       "isCustom": true,
       "topics": [
@@ -411,7 +411,7 @@
       "id": "botanica",
       "title": "Botánica",
       "description": "Anatomía vegetal, fotosíntesis, flores, semillas, árboles y ecosistemas verdes.",
-      "icon": "science",
+      "icon": "leaf",
       "colorHex": "#16A34A",
       "isCustom": true,
       "topics": [
@@ -763,7 +763,7 @@
       "id": "informatica",
       "title": "Informática",
       "description": "Arquitectura de computadores, algoritmos, programación, redes y ciberseguridad.",
-      "icon": "code",
+      "icon": "laptop",
       "colorHex": "#0284C7",
       "isCustom": true,
       "topics": [
@@ -1115,7 +1115,7 @@
       "id": "cocina",
       "title": "Cocina",
       "description": "Técnicas de cocción, cortes profesionales, especias, salsas madre y ciencia culinaria.",
-      "icon": "book",
+      "icon": "chef_hat",
       "colorHex": "#EA580C",
       "isCustom": true,
       "topics": [
@@ -1476,9 +1476,9 @@
       "dialogues": [
         {
           "id": 1,
-          "animation": "greeting",
+          "animation": "withMemiWave",
           "boardTitle": "¡BIENVENIDO A MEMORIX!",
-          "text": "¡Hola! Soy el Prof. Memo y junto a nuestra mascota Memi te damos la bienvenida a tu nuevo espacio de estudio."
+          "text": "¡Hola! Soy el Prof. Memo y aquí a mi lado tienes a nuestra mascota Memi saludándote en directo en tu nuevo espacio de estudio."
         },
         {
           "id": 2,
@@ -1488,21 +1488,21 @@
         },
         {
           "id": 3,
-          "animation": "explaining",
-          "boardTitle": "TARJETAS Y EDICIÓN TOTAL",
-          "text": "Cada asignatura tiene temas con 20 tarjetas reales. Puedes estudiarlas en 3D, editarlas o borrar cualquier tarjeta suelta."
+          "animation": "withMemiExplain",
+          "boardTitle": "PROGRESO VISUAL CLARO",
+          "text": "Memi proyecta en la pizarra las insignias de cada tema: verás de un vistazo qué clases, tarjetas y juegos ya completaste."
         },
         {
           "id": 4,
           "animation": "compass",
-          "boardTitle": "CREA TUS ASIGNATURAS",
-          "text": "En la pestaña Crear encontrarás una zona dedicada para crear o editar asignaturas, temas, tarjetas y clases mías."
+          "boardTitle": "30 SPRITES PARA ASIGNATURAS",
+          "text": "En Crear -> Asignaturas puedes crear tus materias eligiendo entre 30 sprites creativos de colores para encontrarlas al instante."
         },
         {
           "id": 5,
-          "animation": "coding",
+          "animation": "withMemiAlert",
           "boardTitle": "MODO VISUAL Y MODO JSON",
-          "text": "Por defecto creas tarjetas visualmente sin código, pero si prefieres JSON, Memi te guiará para respetar el formato."
+          "text": "Por defecto creas tarjetas visualmente sin código, y si entras a Modo JSON, Memi te recuerda respetar siempre el formato."
         },
         {
           "id": 6,
@@ -1512,15 +1512,15 @@
         },
         {
           "id": 7,
-          "animation": "magic",
-          "boardTitle": "40 ANIMACIONES EN ESCUELA",
-          "text": "Cada tema puede tener su propia clase en la Escuela. ¡Ahora tengo 40 animaciones distintas para explicar sin aburrir!"
+          "animation": "withMemiMagic",
+          "boardTitle": "50 ANIMACIONES EN ESCUELA",
+          "text": "¡Magia en equipo! Ahora tengo 50 animaciones en Flutter Flame, incluidas 5 donde Memi participa conmigo en clase."
         },
         {
           "id": 8,
-          "animation": "celebrating",
-          "boardTitle": "¡A MEMORIZAR!",
-          "text": "¡Todo listo! Explora tus 4 asignaturas o crea la tuya propia cuando quieras."
+          "animation": "withMemiCelebrate",
+          "boardTitle": "¡A MEMORIZAR JUNTOS!",
+          "text": "¡Todo listo! Memi y yo te deseamos una gran sesión. Explora tus asignaturas o crea la tuya propia cuando quieras."
         }
       ]
     },
@@ -1653,9 +1653,9 @@
       "dialogues": [
         {
           "id": 1,
-          "animation": "astronaut",
+          "animation": "greeting",
           "boardTitle": "LA ERA ESPACIAL",
-          "text": "Todo comenzó en 1957 con el pequeño pitido de Sputnik 1 y dio un salto gigante con Apolo 11 en 1969."
+          "text": "¡Saludos explorador! Todo comenzó en 1957 con el pequeño pitido de Sputnik 1 y dio un salto gigante con Apolo 11 en 1969."
         },
         {
           "id": 2,
@@ -1683,9 +1683,9 @@
         },
         {
           "id": 6,
-          "animation": "magic",
+          "animation": "archery",
           "boardTitle": "ASISTENCIA GRAVITATORIA",
-          "text": "Las sondas usan la gravedad de planetas como tirachinas cósmico para acelerar sin gastar combustible."
+          "text": "¡En la diana orbital! Las sondas usan la gravedad de planetas como tirachinas cósmico para acelerar sin gastar combustible."
         },
         {
           "id": 7,
@@ -2007,9 +2007,9 @@
       "dialogues": [
         {
           "id": 1,
-          "animation": "compass",
-          "boardTitle": "CÓMO VIAJA UN PAQUETE",
-          "text": "Cuando escribes una web, el DNS traduce el nombre a una IP y los routers guían cada paquete hasta destino."
+          "animation": "surfing",
+          "boardTitle": "SURFEANDO LA RED GLOBAL",
+          "text": "¡A surfear paquetes! Cuando escribes una web, el DNS traduce el nombre a una IP y los routers guían cada paquete hasta destino."
         },
         {
           "id": 2,
@@ -2102,9 +2102,9 @@
         },
         {
           "id": 7,
-          "animation": "stopwatch",
+          "animation": "hourglass",
           "boardTitle": "REPOSA LA CARNE 5 MINUTOS",
-          "text": "¡No cortes el asado recién salido! Déjalo reposar unos minutos para que los jugos no se escapen a la tabla."
+          "text": "¡Dale la vuelta al reloj de arena! No cortes el asado recién salido: déjalo reposar unos minutos para que los jugos se redistribuyan."
         },
         {
           "id": 8,
@@ -2137,9 +2137,9 @@
         },
         {
           "id": 3,
-          "animation": "juggling",
-          "boardTitle": "EMULSIONES EN EQUILIBRIO",
-          "text": "Aceite y agua no quieren mezclarse, pero batiendo bien con yema o mostaza creas mayonesas y vinagretas sedosas."
+          "animation": "dj",
+          "boardTitle": "EMULSIONES AL RITMO PERFECTO",
+          "text": "Aceite y agua no quieren mezclarse, pero mezclando con ritmo como un DJ junto a yema o mostaza creas mayonesas y vinagretas sedosas."
         },
         {
           "id": 4,
@@ -2226,9 +2226,9 @@
         },
         {
           "id": 8,
-          "animation": "king",
-          "boardTitle": "¡MAESTRO DE LA CIENCIA CULINARIA!",
-          "text": "¡Espectacular! Pon a prueba estas 20 tarjetas en cualquiera de los 4 minijuegos."
+          "animation": "graduation",
+          "boardTitle": "¡GRADUADO EN CIENCIA CULINARIA!",
+          "text": "¡Birrete al aire! Pon a prueba estas 20 tarjetas en cualquiera de los 4 minijuegos."
         }
       ]
     }

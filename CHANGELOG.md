@@ -17,10 +17,14 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
 - **Icono oficial (`MemorixLogo`) y mascota creativa animada (`Memi`)**:
   - Nuevo logotipo vectorial de Memorix y mascota no-animal **Memi** (cubo-tarjetero holográfico animado con visor LED y 7 estados distintos presentes en cada sección de la app).
 - **Nueva sección Escuela (Profesor animado con Flutter Flame)**:
-  - Motor `ProfessorClassroomGame` (`flame`) con **40 animaciones modernas y expresivas** del *Prof. Memo* (incluyendo `telescope`, `astronaut`, `botanist`, `watering`, `chef`, `tasting`, `robot`, `bugHunter`, `painting`, `meditating`, `exercising`, `fireworks`, `pirate`, `ninja`, `king`, `wizard`, `photograph`, `megaphone`, `compass`, `juggling`, además de las 20 originales).
+  - Motor `ProfessorClassroomGame` (`flame`) con **50 animaciones modernas y expresivas** del *Prof. Memo*, incluidas **5 animaciones en equipo junto a Memi en vivo en el aula** (`withMemiWave`, `withMemiExplain`, `withMemiCelebrate`, `withMemiAlert`, `withMemiMagic`) que debutan en el Tutorial cuando el profesor presenta a Memi, más `surfing`, `dj`, `archery`, `hourglass`, `graduation` y las 40 animaciones previas.
+  - **Portada de Escuela rediseñada por asignaturas**: se eliminan los filtros redundantes ("Todas las temáticas") y se incorpora un **buscador creativo de asignaturas** (mostrando todas cuando está vacío) junto a botones con el sprite y título de cada asignatura; al entrar (`SchoolSubjectLessonsScreen`) se listan sus temarios indicando cuáles tienen clase del Prof. Memo y permitiendo crear clases nuevas en los que no tengan.
+  - **30 sprites creativos de colores para asignaturas** (`AppIcons.sprites` y `SubjectSpriteIcon`) seleccionables al crear o editar asignaturas para distinguirlas al instante.
+  - **Sistema visual de progreso granular** (`TopicProgressBadges` y `LessonStatusBadge`): iconos y colores diferenciados para clases leídas/pendientes, tarjetas repasadas y juegos superados (`0/4` a `4/4`) en Tarjetas, Escuela, Juegos y Perfil.
+  - **Barra de navegación inferior siempre visible**: navegadores anidados en `HomeShell` para conservar el pie de navegación al entrar en cualquier asignatura de *Tarjetas* o *Escuela*.
+  - **Acceso creativo a la clase del Prof. Memo integrado por tema**: se elimina el banner superior general en `CategoryDetailScreen` y se muestra una tarjeta interactiva de clase únicamente dentro de los temarios que disponen de clase del Prof. Memo.
   - Escenario interactivo (toca para lanzar chispas/reacción) con pizarra inteligente reactiva y boca sincronizada con el texto.
   - **Cuadrante de diálogo moderno estilo RPG** debajo de la animación con efecto máquina de escribir, flecha animada pulsante para continuar, botón Anterior, atajos de teclado (`Espacio`, `Enter`, `←`, `→`) y acceso directo a Flashcards/Juegos al finalizar.
-  - **19 clases precargadas** (`assets/data/school_lessons.json`), una por cada temario existente en las 5 temáticas.
 - **2 nuevos minijuegos educativos conectados a los JSON locales**:
   - **Quiz Contrarreloj**: test de 4 opciones con reloj de 20s, bonificación por rapidez, rachas, cambio de dirección (Concepto ↔ Definición) y repaso de fallos.
   - **Verdadero o Falso Express**: ráfaga rápida con 3 vidas (corazones), rachas y corrección educativa mostrando la definición real.

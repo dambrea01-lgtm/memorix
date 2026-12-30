@@ -99,7 +99,14 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
       _flipController.forward();
       final cardId = _cards[_currentIndex].id;
       if (_reviewedIdsInSession.add(cardId)) {
-        widget.store.recordFlashcardReviewed();
+        // Marcamos el temario como repasado cuando el usuario revisa la mitad o llega al final.
+        final completedDeck = _cards.isNotEmpty &&
+            (_reviewedIdsInSession.length >= (_cards.length / 2).ceil() ||
+                _currentIndex == _cards.length - 1);
+        widget.store.recordFlashcardReviewed(
+          topicId: _currentTopic.id,
+          markTopicCompleted: completedDeck,
+        );
       }
     } else {
       _flipController.reverse();

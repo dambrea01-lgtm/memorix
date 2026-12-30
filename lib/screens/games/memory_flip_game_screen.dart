@@ -195,6 +195,7 @@ class _MemoryFlipGameScreenState extends State<MemoryFlipGameScreen> {
         });
         widget.store.recordGameSession(
           topicId: widget.topic.id,
+          gameType: 'memory',
           earnedPoints: earnedPoints,
           correctMatches: totalPairsInRound,
           completed: true,

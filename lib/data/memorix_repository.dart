@@ -239,7 +239,7 @@ class MemorixRepository {
           id: '5',
           concept: 'Sección Escuela con el Prof. Memo',
           definition:
-              'Crea clases explicativas con diálogos paso a paso y elige entre 20 animaciones de Flutter Flame para que el profesor te explique cada tema.',
+              'Crea clases explicativas con diálogos paso a paso y elige entre 50 animaciones de Flutter Flame (incluidas 5 junto a Memi) para que el profesor te explique cada tema.',
         ),
         Flashcard(
           id: '6',
@@ -273,38 +273,38 @@ class MemorixRepository {
       dialogues: [
         ProfessorDialogue(
           id: '1',
-          animation: ProfessorAnimation.greeting,
+          animation: ProfessorAnimation.withMemiWave,
           boardTitle: '¡HOLA, $username!',
           text:
-              '¡Bienvenido a tu nueva cuenta en Memorix! Empiezas con un espacio limpio desde cero junto a Memi y este temario Tutorial.',
+              '¡Bienvenido a tu nueva cuenta en Memorix! Empiezas con un espacio limpio desde cero junto a Memi aquí en el aula y este temario Tutorial.',
         ),
         const ProfessorDialogue(
           id: '2',
-          animation: ProfessorAnimation.explaining,
+          animation: ProfessorAnimation.withMemiExplain,
           boardTitle: 'TARJETAS → JUEGOS',
           text:
               'Cada temario que crees en la pestaña Crear (visualmente o con JSON) alimenta automáticamente las Flashcards 3D y los 4 minijuegos.',
         ),
         const ProfessorDialogue(
           id: '3',
-          animation: ProfessorAnimation.magic,
-          boardTitle: '20 ANIMACIONES FLAME',
+          animation: ProfessorAnimation.withMemiMagic,
+          boardTitle: '50 ANIMACIONES FLAME',
           text:
-              'También puedes editar esta misma clase o crear tus propias lecciones de Escuela eligiendo cualquiera de mis 20 animaciones.',
+              'También puedes editar esta misma clase o crear tus propias lecciones de Escuela eligiendo cualquiera de mis 50 animaciones (¡5 junto a Memi!).',
         ),
         const ProfessorDialogue(
           id: '4',
-          animation: ProfessorAnimation.warning,
+          animation: ProfessorAnimation.withMemiAlert,
           boardTitle: 'SIN TARJETAS = SIN JUEGOS',
           text:
               'Recuerda: si borras todos tus temarios con tarjetas, los minijuegos se bloquearán hasta que vuelvas a crear al menos un temario.',
         ),
         const ProfessorDialogue(
           id: '5',
-          animation: ProfessorAnimation.rocket,
+          animation: ProfessorAnimation.withMemiCelebrate,
           boardTitle: '¡LISTO PARA DESPEGAR!',
           text:
-              '¡Todo tuyo! Repasa las 6 tarjetas del Tutorial o ve directo a Crear para montar tu primera temática real.',
+              '¡Todo tuyo! Repasa las 6 tarjetas del Tutorial o ve directo a Crear para montar tu primera asignatura real.',
         ),
       ],
     );

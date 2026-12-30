@@ -580,10 +580,24 @@ class MemorixStore extends ChangeNotifier {
   }
 
   /// Suma 1 tarjeta repasada y +1 punto de experiencia al voltear una flashcard.
-  Future<void> recordFlashcardReviewed() async {
+  /// Si [markTopicCompleted] es `true`, marca el temario [topicId] como repasado.
+  Future<void> recordFlashcardReviewed({
+    String? topicId,
+    bool markTopicCompleted = false,
+  }) async {
+    final completedCards =
+        List<String>.from(_profile.completedFlashcardTopicIds);
+    final completedAll = List<String>.from(_profile.completedTopicIds);
+    if (markTopicCompleted && topicId != null && topicId.isNotEmpty) {
+      if (!completedCards.contains(topicId)) completedCards.add(topicId);
+      if (!completedAll.contains(topicId)) completedAll.add(topicId);
+    }
+
     _profile = _profile.copyWith(
       cardsReviewed: _profile.cardsReviewed + 1,
       totalPoints: _profile.totalPoints + 1,
+      completedFlashcardTopicIds: completedCards,
+      completedTopicIds: completedAll,
     );
     await _persistActiveWorkspace();
     notifyListeners();
@@ -591,37 +605,53 @@ class MemorixStore extends ChangeNotifier {
 
   /// Marca una clase de Escuela como completada (+15 pts la primera vez, +5 pts al repetir).
   Future<void> recordSchoolLessonCompleted(String lessonId) async {
-    final completedIds = List<String>.from(_profile.completedTopicIds);
-    final isFirstTime = !completedIds.contains(lessonId);
-    if (isFirstTime) {
-      completedIds.add(lessonId);
-    }
+    final completedLessons = List<String>.from(_profile.completedLessonIds);
+    final completedAll = List<String>.from(_profile.completedTopicIds);
+    final isFirstTime = !completedLessons.contains(lessonId);
+    if (isFirstTime) completedLessons.add(lessonId);
+    if (!completedAll.contains(lessonId)) completedAll.add(lessonId);
+
     _profile = _profile.copyWith(
       totalPoints: _profile.totalPoints + (isFirstTime ? 15 : 5),
-      completedTopicIds: completedIds,
+      completedLessonIds: completedLessons,
+      completedTopicIds: completedAll,
     );
     await _persistActiveWorkspace();
     notifyListeners();
   }
 
-  /// Registra la finalización de una partida de minijuego y suma puntos al perfil.
+  /// Registra la finalización de una partida de minijuego (`match`, `memory`,
+  /// `quiz`, `true_false`) y suma puntos al perfil.
   Future<void> recordGameSession({
     required String topicId,
     required int earnedPoints,
     required int correctMatches,
+    String gameType = 'match',
     bool completed = false,
   }) async {
     final safePoints = earnedPoints < 0 ? 0 : earnedPoints;
-    final completedIds = List<String>.from(_profile.completedTopicIds);
-    if (completed && !completedIds.contains(topicId)) {
-      completedIds.add(topicId);
+    final completedAll = List<String>.from(_profile.completedTopicIds);
+    final gamesMap = Map<String, List<String>>.from(
+      _profile.completedGamesByTopic.map(
+        (k, v) => MapEntry(k, List<String>.from(v)),
+      ),
+    );
+
+    if (completed) {
+      if (!completedAll.contains(topicId)) completedAll.add(topicId);
+      final list = gamesMap[topicId] ?? <String>[];
+      if (!list.contains(gameType)) {
+        list.add(gameType);
+        gamesMap[topicId] = list;
+      }
     }
 
     _profile = _profile.copyWith(
       totalPoints: _profile.totalPoints + safePoints,
       gamesPlayed: _profile.gamesPlayed + 1,
       correctMatches: _profile.correctMatches + correctMatches,
-      completedTopicIds: completedIds,
+      completedTopicIds: completedAll,
+      completedGamesByTopic: gamesMap,
     );
     await _persistActiveWorkspace();
     notifyListeners();

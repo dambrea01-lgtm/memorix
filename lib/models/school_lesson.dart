@@ -1,11 +1,12 @@
-/// Modelos de dominio y catálogo de 40 animaciones para la sección **Escuela**.
+/// Modelos de dominio y catálogo de 50 animaciones para la sección **Escuela**.
 library;
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
-/// Catálogo de las **40 animaciones modernas y expresivas** del Prof. Memo
-/// disponibles en el escenario de Flutter Flame de la sección Escuela.
+/// Catálogo de las **50 animaciones modernas y expresivas** del Prof. Memo
+/// disponibles en el escenario de Flutter Flame de la sección Escuela
+/// (incluyendo 5 animaciones especiales con **Memi** como ayudante en vivo).
 ///
 /// Cada valor se serializa usando [key] dentro de los archivos JSON de lecciones
 /// escolares (`starter_curriculum.json`, `school_lessons.json` o clases del usuario).
@@ -128,7 +129,37 @@ enum ProfessorAnimation {
   compass,
 
   /// 40. Malabares cómicos lanzando 3 tarjetas/bolas luminosas en arco.
-  juggling;
+  juggling,
+
+  /// 41. Con Memi: la mascota cubo entra flotando y saluda junto al Prof. Memo.
+  withMemiWave,
+
+  /// 42. Con Memi: Memi proyecta un haz holográfico a la pizarra mientras el profesor explica.
+  withMemiExplain,
+
+  /// 43. Con Memi: el Prof. Memo y Memi celebran juntos con confeti y ojos felices.
+  withMemiCelebrate,
+
+  /// 44. Con Memi: Memi se ilumina en rojo coral con signo ? alertando de un error.
+  withMemiAlert,
+
+  /// 45. Con Memi: el profesor agita la varita y Memi orbita lanzando tarjetas mágicas.
+  withMemiMagic,
+
+  /// 46. Surfeando una ola digital azul con gafas de sol modernas.
+  surfing,
+
+  /// 47. DJ Memo mezclando en mesa luminosa con ondas musicales neón.
+  dj,
+
+  /// 48. ¡En la diana! Flecha luminosa acertando el centro de la diana.
+  archery,
+
+  /// 49. Reloj de arena brillante con granos dorados cayendo.
+  hourglass,
+
+  /// 50. ¡Graduado! Birrete académico volando al aire con diploma enrollado.
+  graduation;
 
   /// Identificador serializable usado en el campo `"animation"` del JSON.
   String get key => name;
@@ -216,6 +247,26 @@ enum ProfessorAnimation {
         return 'Brújula';
       case ProfessorAnimation.juggling:
         return 'Malabares';
+      case ProfessorAnimation.withMemiWave:
+        return 'Con Memi: Saludo';
+      case ProfessorAnimation.withMemiExplain:
+        return 'Con Memi: Pizarra';
+      case ProfessorAnimation.withMemiCelebrate:
+        return 'Con Memi: Fiesta';
+      case ProfessorAnimation.withMemiAlert:
+        return 'Con Memi: ¡Ojo!';
+      case ProfessorAnimation.withMemiMagic:
+        return 'Con Memi: Magia';
+      case ProfessorAnimation.surfing:
+        return 'Surfeando';
+      case ProfessorAnimation.dj:
+        return 'DJ Memo';
+      case ProfessorAnimation.archery:
+        return '¡En la diana!';
+      case ProfessorAnimation.hourglass:
+        return 'Reloj arena';
+      case ProfessorAnimation.graduation:
+        return '¡Graduado!';
     }
   }
 
@@ -302,6 +353,26 @@ enum ProfessorAnimation {
         return 'Brújula giratoria marcando el rumbo del aprendizaje';
       case ProfessorAnimation.juggling:
         return 'Hace malabares con 3 bolas luminosas de colores';
+      case ProfessorAnimation.withMemiWave:
+        return 'Memi aparece en el aula saludando junto al Prof. Memo';
+      case ProfessorAnimation.withMemiExplain:
+        return 'Memi proyecta un haz holográfico hacia la pizarra';
+      case ProfessorAnimation.withMemiCelebrate:
+        return 'El Prof. Memo y Memi festejan juntos con confeti';
+      case ProfessorAnimation.withMemiAlert:
+        return 'Memi avisa en rojo coral junto al profesor sorprendido';
+      case ProfessorAnimation.withMemiMagic:
+        return 'Memi orbita lanzando tarjetas doradas con la varita';
+      case ProfessorAnimation.surfing:
+        return 'Surfea una ola azul cibernética con gafas de sol';
+      case ProfessorAnimation.dj:
+        return 'Mezcla ritmo de estudio en una mesa DJ luminosa';
+      case ProfessorAnimation.archery:
+        return 'Acierta de lleno en el centro de una diana luminosa';
+      case ProfessorAnimation.hourglass:
+        return 'Sostiene un reloj de arena dorado con granos cayendo';
+      case ProfessorAnimation.graduation:
+        return 'Lanza el birrete académico con un diploma de honor';
     }
   }
 
@@ -388,6 +459,26 @@ enum ProfessorAnimation {
         return Icons.explore_rounded;
       case ProfessorAnimation.juggling:
         return Icons.bubble_chart_rounded;
+      case ProfessorAnimation.withMemiWave:
+        return Icons.smart_toy_rounded;
+      case ProfessorAnimation.withMemiExplain:
+        return Icons.cast_for_education_rounded;
+      case ProfessorAnimation.withMemiCelebrate:
+        return Icons.celebration_rounded;
+      case ProfessorAnimation.withMemiAlert:
+        return Icons.notification_important_rounded;
+      case ProfessorAnimation.withMemiMagic:
+        return Icons.auto_awesome_rounded;
+      case ProfessorAnimation.surfing:
+        return Icons.surfing_rounded;
+      case ProfessorAnimation.dj:
+        return Icons.album_rounded;
+      case ProfessorAnimation.archery:
+        return Icons.gps_fixed_rounded;
+      case ProfessorAnimation.hourglass:
+        return Icons.hourglass_bottom_rounded;
+      case ProfessorAnimation.graduation:
+        return Icons.school_rounded;
     }
   }
 
@@ -474,6 +565,26 @@ enum ProfessorAnimation {
         return const Color(0xFF0D9488);
       case ProfessorAnimation.juggling:
         return const Color(0xFFEC4899);
+      case ProfessorAnimation.withMemiWave:
+        return const Color(0xFF6C63FF);
+      case ProfessorAnimation.withMemiExplain:
+        return const Color(0xFF0EA5E9);
+      case ProfessorAnimation.withMemiCelebrate:
+        return const Color(0xFF10B981);
+      case ProfessorAnimation.withMemiAlert:
+        return const Color(0xFFF43F5E);
+      case ProfessorAnimation.withMemiMagic:
+        return const Color(0xFFA855F7);
+      case ProfessorAnimation.surfing:
+        return const Color(0xFF0284C7);
+      case ProfessorAnimation.dj:
+        return const Color(0xFF7C3AED);
+      case ProfessorAnimation.archery:
+        return const Color(0xFFEF4444);
+      case ProfessorAnimation.hourglass:
+        return const Color(0xFFD97706);
+      case ProfessorAnimation.graduation:
+        return const Color(0xFF4F46E5);
     }
   }
 

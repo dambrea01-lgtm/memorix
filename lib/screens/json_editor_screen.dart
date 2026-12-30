@@ -5,8 +5,8 @@
 /// 2. **Tarjetas**: crear/editar temas visualmente (sin JSON por defecto), borrar
 ///    tarjetas sueltas, vincular una clase del Prof. Memo o usar Modo JSON.
 /// 3. **Escuela**: crear/editar clases del Prof. Memo enlazadas a cada tema,
-///    añadir/reordenar/borrar diálogos sueltos con selector de 40 animaciones
-///    en Flame o usar Modo JSON.
+///    añadir/reordenar/borrar diálogos sueltos con selector de 50 animaciones
+///    en Flame (5 con Memi en vivo) o usar Modo JSON.
 library;
 
 import 'dart:convert';
@@ -24,6 +24,7 @@ import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import '../widgets/confirm_dialogs.dart';
 import '../widgets/memi_mascot.dart';
+import '../widgets/subject_sprite_icon.dart';
 import 'professor_classroom_screen.dart';
 
 /// Dominio activo dentro del Estudio de Creación y Edición.
@@ -81,6 +82,8 @@ class JsonEditorScreen extends StatefulWidget {
     this.initialDomain = EditorDomain.cards,
     this.initialTopic,
     this.initialLesson,
+    this.initialCategoryId,
+    this.initialLinkedTopicId,
     this.onConsumeInitialData,
   });
 
@@ -96,7 +99,13 @@ class JsonEditorScreen extends StatefulWidget {
   /// Lección de escuela opcional precargada para editar.
   final SchoolLesson? initialLesson;
 
-  /// Callback notificado tras consumir [initialTopic] o [initialLesson].
+  /// Asignatura preseleccionada al saltar desde un tema o desde Escuela.
+  final String? initialCategoryId;
+
+  /// Tema de tarjetas preseleccionado al crear una nueva clase del Prof. Memo.
+  final String? initialLinkedTopicId;
+
+  /// Callback notificado tras consumir los parámetros iniciales.
   final VoidCallback? onConsumeInitialData;
 
   @override
@@ -165,6 +174,15 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       _domain = EditorDomain.school;
       _loadLessonIntoEditors(widget.initialLesson!);
       widget.onConsumeInitialData?.call();
+    } else if (widget.initialCategoryId != null ||
+        widget.initialLinkedTopicId != null) {
+      if (widget.initialCategoryId != null) {
+        _selectedCategoryId = widget.initialCategoryId;
+      }
+      if (widget.initialLinkedTopicId != null) {
+        _linkedTopicId = widget.initialLinkedTopicId;
+      }
+      widget.onConsumeInitialData?.call();
     }
   }
 
@@ -183,8 +201,30 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       _loadLessonIntoEditors(widget.initialLesson!);
       _tabController.animateTo(0);
       widget.onConsumeInitialData?.call();
-    } else if (widget.initialDomain != oldWidget.initialDomain) {
-      setState(() => _domain = widget.initialDomain);
+    } else if (widget.initialCategoryId != oldWidget.initialCategoryId ||
+        widget.initialLinkedTopicId != oldWidget.initialLinkedTopicId ||
+        widget.initialDomain != oldWidget.initialDomain) {
+      setState(() {
+        _domain = widget.initialDomain;
+        if (widget.initialCategoryId != null) {
+          _selectedCategoryId = widget.initialCategoryId;
+        }
+        if (widget.initialDomain == EditorDomain.school &&
+            widget.initialLesson == null) {
+          _resetVisualSchoolBuilder();
+          _linkedTopicId = widget.initialLinkedTopicId;
+          final linkedTopic = _linkedTopicId != null
+              ? widget.store.topicById(_linkedTopicId!)
+              : null;
+          if (linkedTopic != null) {
+            _schoolTitleCtrl.text = 'Clase · ${linkedTopic.title}';
+          }
+        }
+      });
+      if (widget.initialCategoryId != null ||
+          widget.initialLinkedTopicId != null) {
+        widget.onConsumeInitialData?.call();
+      }
     }
   }
 
@@ -214,12 +254,14 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   // ==================== DIALOGO CREAR / EDITAR ASIGNATURA ====================
 
-  /// Muestra un diálogo limpio para **crear una asignatura nueva** o **editar una existente**.
+  /// Muestra un diálogo limpio para **crear una asignatura nueva** o **editar una existente**,
+  /// eligiendo entre los **30 sprites creativos de colores** de [AppIcons.sprites].
   Future<void> _showSubjectDialog({StudyCategory? existing}) async {
     final titleCtrl = TextEditingController(text: existing?.title ?? '');
     final descCtrl = TextEditingController(text: existing?.description ?? '');
     var selectedIcon = existing?.icon ?? 'school';
-    var selectedColor = existing?.colorHex ?? AppIcons.colorPaletteHex.first;
+    var selectedColor = existing?.colorHex ??
+        AppIcons.spriteForKey(selectedIcon).defaultColorHex;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -228,97 +270,106 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
           title: Text(
             existing == null ? 'Crear nueva asignatura' : 'Editar asignatura',
           ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: titleCtrl,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre de la asignatura *',
-                    hintText: 'Ej: Astronomía, Historia, Química...',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: descCtrl,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Descripción breve',
-                    hintText: '¿Qué temas incluirás en esta asignatura?',
-                  ),
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Icono',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: AppIcons.iconMap.entries.map((entry) {
-                    final isSelected = selectedIcon == entry.key;
-                    final color = AppIcons.colorFromHex(selectedColor);
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => setDlgState(() => selectedIcon = entry.key),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? color.withValues(alpha: 0.16)
-                              : AppTheme.background,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected ? color : AppTheme.border,
-                            width: isSelected ? 2 : 1,
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      SubjectSpriteIcon(
+                        iconKey: selectedIcon,
+                        colorHex: selectedColor,
+                        size: 52,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: titleCtrl,
+                          autofocus: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Nombre de la asignatura *',
+                            hintText: 'Ej: Astronomía, Historia, Química...',
                           ),
                         ),
-                        child: Icon(
-                          entry.value,
-                          size: 20,
-                          color: isSelected ? color : AppTheme.textMuted,
-                        ),
                       ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Color',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  children: AppIcons.colorPaletteHex.map((hex) {
-                    final color = AppIcons.colorFromHex(hex);
-                    final isSelected = selectedColor == hex;
-                    return GestureDetector(
-                      onTap: () => setDlgState(() => selectedColor = hex),
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: isSelected
-                              ? Border.all(
-                                  color: AppTheme.textPrimary,
-                                  width: 3,
-                                )
-                              : null,
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: descCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Descripción breve',
+                      hintText: '¿Qué temas incluirás en esta asignatura?',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Elige un sprite creativo (${AppIcons.sprites.length} disponibles)',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: AppIcons.sprites.map((spec) {
+                      final isSelected = selectedIcon == spec.key;
+                      return Tooltip(
+                        message: spec.label,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => setDlgState(() {
+                            selectedIcon = spec.key;
+                            selectedColor = spec.defaultColorHex;
+                          }),
+                          child: SubjectSpriteIcon(
+                            iconKey: spec.key,
+                            size: 40,
+                            selected: isSelected,
+                          ),
                         ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Ajustar color (opcional)',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: AppIcons.colorPaletteHex.map((hex) {
+                      final color = AppIcons.colorFromHex(hex);
+                      final isSelected = selectedColor == hex;
+                      return GestureDetector(
+                        onTap: () => setDlgState(() => selectedColor = hex),
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                            border: isSelected
+                                ? Border.all(
+                                    color: AppTheme.textPrimary,
+                                    width: 3,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -331,7 +382,9 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                 if (titleCtrl.text.trim().isEmpty) return;
                 Navigator.pop(ctx, true);
               },
-              child: Text(existing == null ? 'Crear asignatura' : 'Guardar cambios'),
+              child: Text(
+                existing == null ? 'Crear asignatura' : 'Guardar cambios',
+              ),
             ),
           ],
         ),
@@ -379,7 +432,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     descCtrl.dispose();
   }
 
-  /// Abre un selector modal buscable para elegir cómodamente entre las **40 animaciones**.
+  /// Abre un selector modal buscable para elegir cómodamente entre las **50 animaciones**.
   Future<void> _showAnimationPickerModal(_EditableDialogueRow row) async {
     var search = '';
     final chosen = await showDialog<ProfessorAnimation>(
@@ -395,7 +448,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
           }).toList();
 
           return AlertDialog(
-            title: const Text('Elige animación del Prof. Memo (40)'),
+            title: const Text('Elige animación del Prof. Memo (50)'),
             content: SizedBox(
               width: 520,
               height: 430,
@@ -404,7 +457,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   TextField(
                     onChanged: (v) => setDlgState(() => search = v),
                     decoration: const InputDecoration(
-                      hintText: 'Buscar animación (ej: chef, telescopio, robot...)',
+                      hintText: 'Buscar animación (ej: Memi, chef, surf, robot...)',
                       prefixIcon: Icon(Icons.search_rounded),
                     ),
                   ),
@@ -1222,18 +1275,10 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              AppIcons.fromKey(cat.icon),
-                              color: accent,
-                              size: 22,
-                            ),
+                          SubjectSpriteIcon(
+                            iconKey: cat.icon,
+                            colorHex: cat.colorHex,
+                            size: 46,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -2002,7 +2047,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Animación: ${row.animation.shortHint} (pulsa la etiqueta para elegir entre 40)',
+                      'Animación: ${row.animation.shortHint} (pulsa la etiqueta para elegir entre 50)',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: row.animation.color,
@@ -2170,7 +2215,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            '40 animaciones válidas en "animation": ${ProfessorAnimation.values.map((a) => a.key).join(', ')}.',
+            '50 animaciones válidas en "animation": ${ProfessorAnimation.values.map((a) => a.key).join(', ')}.',
             style: const TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,

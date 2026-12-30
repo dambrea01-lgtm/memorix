@@ -236,6 +236,7 @@ class _MatchConnectGameScreenState extends State<MatchConnectGameScreen> {
       _sessionSaved = true;
       widget.store.recordGameSession(
         topicId: widget.topic.id,
+        gameType: 'match',
         earnedPoints: earnedPoints,
         correctMatches: _score,
         completed: true,

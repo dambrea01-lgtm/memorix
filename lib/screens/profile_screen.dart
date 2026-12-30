@@ -8,6 +8,7 @@ import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
 import '../state/memorix_store.dart';
 import '../widgets/memi_mascot.dart';
+import '../widgets/subject_sprite_icon.dart';
 
 /// Pantalla de **Perfil y Progreso** del estudiante en Memorix.
 ///
@@ -498,14 +499,15 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   _ProfileMetricCard(
                     icon: Icons.school_rounded,
-                    label: 'Clases Escuela',
-                    value: '${store.schoolLessons.length}',
+                    label: 'Clases leídas',
+                    value:
+                        '${profile.completedLessonIds.length}/${store.schoolLessons.length}',
                     color: const Color(0xFF7C3AED),
                   ),
                   _ProfileMetricCard(
-                    icon: Icons.data_object_rounded,
-                    label: 'Temarios propios',
-                    value: '${store.customTopicsCount}',
+                    icon: Icons.verified_rounded,
+                    label: 'Temarios repasados',
+                    value: '${profile.completedFlashcardTopicIds.length}',
                     color: const Color(0xFFD97706),
                   ),
                 ],
@@ -546,18 +548,10 @@ class ProfileScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              AppIcons.fromKey(cat.icon),
-                              color: accent,
-                              size: 22,
-                            ),
+                          SubjectSpriteIcon(
+                            iconKey: cat.icon,
+                            colorHex: cat.colorHex,
+                            size: 44,
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -641,7 +635,7 @@ class ProfileScreen extends StatelessWidget {
                         version: 'v0.2.0',
                         status: 'Actual',
                         description:
-                            'Sección Escuela con Flutter Flame y 20 animaciones del Prof. Memo, 19 clases de ejemplo, cuadrante de diálogos moderno, 4 minijuegos (incluyendo Quiz Contrarreloj y Verdadero/Falso) y creador visual por defecto.',
+                            'Sección Escuela con Flutter Flame y 50 animaciones del Prof. Memo (5 junto a Memi), 30 sprites de colores por asignatura, indicadores visuales de progreso, barra inferior persistente, 4 minijuegos y cuentas locales cifradas.',
                         done: true,
                       ),
                       _RoadmapItem(

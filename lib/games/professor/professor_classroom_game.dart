@@ -1,4 +1,5 @@
-/// Motor gráfico de aula en **Flutter Flame** con las 40 animaciones del Prof. Memo.
+/// Motor gráfico de aula en **Flutter Flame** con las 50 animaciones del Prof. Memo
+/// (incluyendo 5 animaciones especiales con la mascota **Memi** en el escenario).
 library;
 
 import 'dart:math' as math;
@@ -138,7 +139,9 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
     if (mood == ProfessorAnimation.celebrating ||
         mood == ProfessorAnimation.trophy ||
         mood == ProfessorAnimation.fireworks ||
-        mood == ProfessorAnimation.king) {
+        mood == ProfessorAnimation.king ||
+        mood == ProfessorAnimation.withMemiCelebrate ||
+        mood == ProfessorAnimation.graduation) {
       _spawnBurst(count: 42);
     } else if (mood == ProfessorAnimation.eureka ||
         mood == ProfessorAnimation.greeting ||
@@ -146,7 +149,9 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         mood == ProfessorAnimation.mindBlown ||
         mood == ProfessorAnimation.rocket ||
         mood == ProfessorAnimation.wizard ||
-        mood == ProfessorAnimation.photograph) {
+        mood == ProfessorAnimation.photograph ||
+        mood == ProfessorAnimation.withMemiWave ||
+        mood == ProfessorAnimation.withMemiMagic) {
       _spawnBurst(count: 20);
     }
   }
@@ -218,10 +223,12 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
       _blinkTimer = 0;
     }
 
-    // Lluvia continua de confeti en celebraciones, trofeo y fuegos artificiales.
+    // Lluvia continua de confeti en celebraciones, trofeo, fuegos y fiesta con Memi.
     if ((_mood == ProfessorAnimation.celebrating ||
             _mood == ProfessorAnimation.trophy ||
-            _mood == ProfessorAnimation.fireworks) &&
+            _mood == ProfessorAnimation.fireworks ||
+            _mood == ProfessorAnimation.withMemiCelebrate ||
+            _mood == ProfessorAnimation.graduation) &&
         _confetti.length < 44 &&
         _rng.nextDouble() < 0.28) {
       final w = size.x > 0 ? size.x : 600.0;
@@ -571,8 +578,31 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         headTilt = 0.06;
         break;
       case ProfessorAnimation.music:
+      case ProfessorAnimation.dj:
         bounceY = -math.sin(_time * 7.5).abs() * 6;
         headTilt = math.sin(_time * 7.5) * 0.14; // Cabeceo rítmico.
+        break;
+      case ProfessorAnimation.surfing:
+        bounceY = -8 + math.sin(_time * 5.2) * 8;
+        headTilt = math.cos(_time * 5.2) * 0.12;
+        break;
+      case ProfessorAnimation.withMemiWave:
+      case ProfessorAnimation.withMemiCelebrate:
+      case ProfessorAnimation.graduation:
+        bounceY = -math.sin(_time * 6.8).abs() * 12;
+        headTilt = math.sin(_time * 4.5) * 0.08;
+        break;
+      case ProfessorAnimation.withMemiAlert:
+        jitterX = math.sin(_time * 28) * 2.2;
+        bounceY = -math.sin(_time * 7.0).abs() * 5;
+        headTilt = math.sin(_time * 10) * 0.06;
+        break;
+      case ProfessorAnimation.withMemiExplain:
+      case ProfessorAnimation.withMemiMagic:
+      case ProfessorAnimation.archery:
+      case ProfessorAnimation.hourglass:
+        bounceY = math.sin(_time * 3.5) * 4;
+        headTilt = 0.04 + math.sin(_time * 2.4) * 0.05;
         break;
       case ProfessorAnimation.astronaut:
       case ProfessorAnimation.meditating:
@@ -1402,6 +1432,100 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
           canvas.drawCircle(Offset(bx, by), 7, Paint()..color = ballColors[i]);
         }
         break;
+
+      case ProfessorAnimation.withMemiWave:
+      case ProfessorAnimation.withMemiCelebrate:
+      case ProfessorAnimation.withMemiExplain:
+      case ProfessorAnimation.withMemiAlert:
+      case ProfessorAnimation.withMemiMagic:
+        // El profesor interactúa con la mascota Memi dibujada a su lado derecho.
+        final wave = math.sin(_time * 8) * 10;
+        canvas.drawLine(const Offset(-36, -56), Offset(-54, -92 + wave), sleevePaint);
+        canvas.drawCircle(Offset(-54, -92 + wave), 9, handPaint);
+        canvas.drawLine(const Offset(36, -56), const Offset(56, -72), sleevePaint);
+        canvas.drawCircle(const Offset(56, -72), 9, handPaint);
+        break;
+
+      case ProfessorAnimation.surfing:
+        // Brazos equilibrándose sobre la tabla de surf luminosa.
+        final bal = math.sin(_time * 5.2) * 12;
+        canvas.drawLine(const Offset(-36, -56), Offset(-66, -62 + bal), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), Offset(66, -62 - bal), sleevePaint);
+        canvas.drawCircle(Offset(-66, -62 + bal), 8.5, handPaint);
+        canvas.drawCircle(Offset(66, -62 - bal), 8.5, handPaint);
+        canvas.drawOval(
+          Rect.fromCenter(center: const Offset(0, 6), width: 120, height: 18),
+          Paint()..color = const Color(0xFF06B6D4),
+        );
+        break;
+
+      case ProfessorAnimation.dj:
+        // Mesa de DJ con dos vinilos giratorios.
+        final beat = math.sin(_time * 12) * 4;
+        canvas.drawLine(const Offset(-36, -56), Offset(-26, -20 + beat), sleevePaint);
+        canvas.drawLine(const Offset(36, -56), Offset(26, -20 - beat), sleevePaint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(-46, -24, 92, 24), const Radius.circular(6)),
+          Paint()..color = const Color(0xFF1E293B),
+        );
+        canvas.drawCircle(const Offset(-24, -12), 9, Paint()..color = const Color(0xFFA855F7));
+        canvas.drawCircle(const Offset(24, -12), 9, Paint()..color = const Color(0xFF38BDF8));
+        canvas.drawCircle(Offset(-26, -20 + beat), 7.5, handPaint);
+        canvas.drawCircle(Offset(26, -20 - beat), 7.5, handPaint);
+        break;
+
+      case ProfessorAnimation.archery:
+        // Diana circular a la derecha con flecha clavada vibrando.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+        canvas.drawLine(const Offset(36, -56), const Offset(54, -68), sleevePaint);
+        const target = Offset(86, -74);
+        canvas.drawCircle(target, 18, Paint()..color = const Color(0xFFEF4444));
+        canvas.drawCircle(target, 12, Paint()..color = Colors.white);
+        canvas.drawCircle(target, 6, Paint()..color = const Color(0xFFEF4444));
+        canvas.drawLine(
+          const Offset(52, -74),
+          target,
+          Paint()
+            ..color = const Color(0xFFFACC15)
+            ..strokeWidth = 3.5,
+        );
+        canvas.drawCircle(const Offset(54, -68), 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.hourglass:
+        // Reloj de arena brillante en la mano derecha.
+        canvas.drawLine(const Offset(-38, -56), const Offset(-48, -22), sleevePaint);
+        canvas.drawCircle(const Offset(-48, -20), 9, handPaint);
+        final hc = Offset(58, -60 + math.sin(_time * 3) * 3);
+        canvas.drawLine(const Offset(36, -56), hc + const Offset(-10, 6), sleevePaint);
+        final topTri = Path()
+          ..moveTo(hc.dx - 11, hc.dy - 14)
+          ..lineTo(hc.dx + 11, hc.dy - 14)
+          ..lineTo(hc.dx, hc.dy)
+          ..close();
+        final botTri = Path()
+          ..moveTo(hc.dx - 11, hc.dy + 14)
+          ..lineTo(hc.dx + 11, hc.dy + 14)
+          ..lineTo(hc.dx, hc.dy)
+          ..close();
+        canvas.drawPath(topTri, Paint()..color = const Color(0xFFFDE047));
+        canvas.drawPath(botTri, Paint()..color = const Color(0xFFF59E0B));
+        canvas.drawCircle(hc + const Offset(-10, 6), 8.5, handPaint);
+        break;
+
+      case ProfessorAnimation.graduation:
+        // Sostiene diploma enrollado con lazo rojo y celebra.
+        canvas.drawLine(const Offset(-36, -56), const Offset(-54, -96), sleevePaint);
+        canvas.drawCircle(const Offset(-54, -96), 9, handPaint);
+        canvas.drawLine(const Offset(36, -56), const Offset(56, -78), sleevePaint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(46, -86, 30, 12), const Radius.circular(6)),
+          Paint()..color = Colors.white,
+        );
+        canvas.drawRect(const Rect.fromLTWH(59, -86, 4, 12), Paint()..color = const Color(0xFFEF4444));
+        canvas.drawCircle(const Offset(56, -78), 8.5, handPaint);
+        break;
     }
   }
 
@@ -1637,6 +1761,34 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         );
         final scanX = math.sin(_time * 6) * 18;
         canvas.drawCircle(Offset(scanX, 0), 5, Paint()..color = const Color(0xFFEF4444));
+        break;
+      case ProfessorAnimation.graduation:
+        // Birrete académico clásico con borla dorada balanceándose.
+        final cap = Path()
+          ..moveTo(0, -68)
+          ..lineTo(36, -52)
+          ..lineTo(0, -36)
+          ..lineTo(-36, -52)
+          ..close();
+        canvas.drawPath(cap, Paint()..color = const Color(0xFF0F172A));
+        canvas.drawLine(
+          const Offset(32, -52),
+          Offset(34 + math.sin(_time * 6) * 4, -30),
+          Paint()
+            ..color = const Color(0xFFFACC15)
+            ..strokeWidth = 3,
+        );
+        break;
+      case ProfessorAnimation.surfing:
+        // Gafas de sol oscuras estilosas.
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(-28, -8, 24, 15), const Radius.circular(4)),
+          Paint()..color = const Color(0xFF0F172A),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(const Rect.fromLTWH(4, -8, 24, 15), const Radius.circular(4)),
+          Paint()..color = const Color(0xFF0F172A),
+        );
         break;
       default:
         break;
@@ -1951,9 +2103,165 @@ class ProfessorClassroomGame extends FlameGame with TapCallbacks {
         );
         break;
 
+      case ProfessorAnimation.withMemiWave:
+      case ProfessorAnimation.withMemiExplain:
+      case ProfessorAnimation.withMemiCelebrate:
+      case ProfessorAnimation.withMemiAlert:
+      case ProfessorAnimation.withMemiMagic:
+        // Dibujamos en vivo a nuestra mascota holográfica Memi acompañando al Prof. Memo!
+        _drawMemiAssistant(canvas, w, h);
+        break;
+
+      case ProfessorAnimation.dj:
+        _drawFloatingSymbols(
+          canvas,
+          baseX,
+          topY,
+          const ['♪', '♫', '★'],
+          const Color(0xFFA855F7),
+        );
+        break;
+
       default:
         break;
     }
+  }
+
+  /// Dibuja en vivo a la mascota **Memi** (cubo holográfico LED) flotando
+  /// junto al Prof. Memo durante las 5 animaciones colaborativas `withMemi*`.
+  void _drawMemiAssistant(Canvas canvas, double w, double h) {
+    final scale = (h / 270).clamp(0.65, 1.15);
+    final mx = (w < 460 ? w * 0.41 : w * 0.40) + math.sin(_time * 2.2) * 5;
+    final my = h * 0.56 + math.sin(_time * 4.2) * 9;
+    final accent = _mood.color;
+
+    canvas.save();
+    canvas.translate(mx, my);
+    canvas.scale(scale, scale);
+
+    if (_mood == ProfessorAnimation.withMemiExplain) {
+      final beam = Path()
+        ..moveTo(22, -4)
+        ..lineTo(82, -38)
+        ..lineTo(82, 26)
+        ..close();
+      canvas.drawPath(
+        beam,
+        Paint()..color = const Color(0xFF38BDF8).withValues(alpha: 0.22),
+      );
+    }
+
+    canvas.drawLine(
+      const Offset(0, -18),
+      Offset(math.sin(_time * 5) * 3, -30),
+      Paint()
+        ..color = accent
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(
+      Offset(math.sin(_time * 5) * 3, -31),
+      4.5,
+      Paint()..color = const Color(0xFFFDE047),
+    );
+
+    final cube = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset.zero, width: 42, height: 36),
+      const Radius.circular(11),
+    );
+    canvas.drawRRect(
+      cube,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [accent, Color.lerp(accent, const Color(0xFF1E1B4B), 0.35)!],
+        ).createShader(cube.outerRect),
+    );
+    canvas.drawRRect(
+      cube,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = Colors.white.withValues(alpha: 0.7),
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: const Offset(0, 1), width: 32, height: 22),
+        const Radius.circular(7),
+      ),
+      Paint()..color = const Color(0xFF0F172A),
+    );
+
+    final ledColor = _mood == ProfessorAnimation.withMemiAlert
+        ? const Color(0xFFFB7185)
+        : const Color(0xFF38BDF8);
+    final ledPaint = Paint()..color = ledColor;
+    final ledStroke = Paint()
+      ..color = ledColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+
+    if (_mood == ProfessorAnimation.withMemiCelebrate) {
+      canvas.drawArc(
+        Rect.fromCenter(center: const Offset(-7, 0), width: 8, height: 6),
+        math.pi,
+        math.pi,
+        false,
+        ledStroke,
+      );
+      canvas.drawArc(
+        Rect.fromCenter(center: const Offset(7, 0), width: 8, height: 6),
+        math.pi,
+        math.pi,
+        false,
+        ledStroke,
+      );
+    } else {
+      canvas.drawCircle(const Offset(-7, -1), 3.2, ledPaint);
+      canvas.drawCircle(const Offset(7, -1), 3.2, ledPaint);
+    }
+
+    canvas.drawArc(
+      Rect.fromCenter(center: const Offset(0, 5), width: 12, height: 7),
+      0.2,
+      math.pi - 0.4,
+      false,
+      ledStroke,
+    );
+
+    if (_mood == ProfessorAnimation.withMemiWave) {
+      canvas.drawCircle(
+        Offset(26, -6 + math.sin(_time * 12) * 5),
+        5,
+        Paint()..color = const Color(0xFFFDE047),
+      );
+    } else if (_mood == ProfessorAnimation.withMemiMagic) {
+      final ox = math.cos(_time * 4) * 28;
+      final oy = math.sin(_time * 4) * 20;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(ox, oy), width: 11, height: 14),
+          const Radius.circular(3),
+        ),
+        Paint()..color = const Color(0xFFFDE047),
+      );
+    } else if (_mood == ProfessorAnimation.withMemiAlert) {
+      final tp = TextPainter(
+        text: const TextSpan(
+          text: '!',
+          style: TextStyle(
+            color: Color(0xFFFB7185),
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, const Offset(20, -28));
+    }
+
+    canvas.restore();
   }
 
   /// Helper reutilizable para dibujar símbolos flotantes animados sobre el profesor.

@@ -166,6 +166,7 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
       _sessionSaved = true;
       widget.store.recordGameSession(
         topicId: widget.topic.id,
+        gameType: 'true_false',
         earnedPoints: _points,
         correctMatches: _correct,
         completed: _lives > 0 && _correct >= (_prompts.length / 2).ceil(),

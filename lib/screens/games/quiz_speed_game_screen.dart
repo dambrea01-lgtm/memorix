@@ -222,6 +222,7 @@ class _QuizSpeedGameScreenState extends State<QuizSpeedGameScreen> {
       _sessionSaved = true;
       widget.store.recordGameSession(
         topicId: widget.topic.id,
+        gameType: 'quiz',
         earnedPoints: _points,
         correctMatches: _correctCount,
         completed: _correctCount >= (_questions.length / 2).ceil(),
