@@ -8,7 +8,7 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
 - **Inicio de sesión y cuentas locales cifradas**:
   - Pantalla principal de perfiles (`AuthScreen`) que lista todos los usuarios existentes (al pinchar uno pide su contraseña para entrar), botón **Crear usuario** (solo nick + contraseña) y **Eliminar usuario** cuando exista alguno.
   - Cifrado automático local de contraseñas en JSON (`LocalCryptoService` con salt/IV por cuenta + SHA-256-CTR + HMAC-SHA256) para que nadie pueda leerlas en texto plano.
-  - Cada usuario nuevo comienza limpio **desde 0** con el temario **Tutorial de Bienvenida** (6 tarjetas) y su clase animada del Prof. Memo (con opción en Perfil para importar el paquete de ejemplo de 5 temáticas / 19 temarios / 19 clases).
+  - Cada usuario nuevo arranca con la asignatura **Tutorial de Bienvenida** más **4 asignaturas completas** (*Astronomía, Botánica, Informática y Cocina*), cada una con **3 temas × 20 tarjetas** (246 tarjetas iniciales) y **clases del Prof. Memo de 8 diálogos** (13 clases totalmente editables).
   - Eliminación de usuario protegida en 2 pasos: validación con su contraseña y segunda confirmación Sí/No advirtiendo de la pérdida total de datos.
 - **Gestión completa de tarjetas, temarios y clases**:
   - Nueva pantalla **Gestionar tarjetas** (`TopicCardsManagerScreen`) para revisar, buscar, añadir, editar y eliminar tarjetas individuales.
@@ -17,7 +17,7 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
 - **Icono oficial (`MemorixLogo`) y mascota creativa animada (`Memi`)**:
   - Nuevo logotipo vectorial de Memorix y mascota no-animal **Memi** (cubo-tarjetero holográfico animado con visor LED y 7 estados distintos presentes en cada sección de la app).
 - **Nueva sección Escuela (Profesor animado con Flutter Flame)**:
-  - Motor `ProfessorClassroomGame` (`flame`) con **20 animaciones modernas y expresivas** del *Prof. Memo*: `greeting`, `explaining`, `eureka`, `thinking`, `warning`, `coffee`, `celebrating`, `mindBlown`, `coding`, `detective`, `laughing`, `sleepy`, `superhero`, `magic`, `scientist`, `music`, `stopwatch`, `trophy`, `reading` y `rocket`.
+  - Motor `ProfessorClassroomGame` (`flame`) con **40 animaciones modernas y expresivas** del *Prof. Memo* (incluyendo `telescope`, `astronaut`, `botanist`, `watering`, `chef`, `tasting`, `robot`, `bugHunter`, `painting`, `meditating`, `exercising`, `fireworks`, `pirate`, `ninja`, `king`, `wizard`, `photograph`, `megaphone`, `compass`, `juggling`, además de las 20 originales).
   - Escenario interactivo (toca para lanzar chispas/reacción) con pizarra inteligente reactiva y boca sincronizada con el texto.
   - **Cuadrante de diálogo moderno estilo RPG** debajo de la animación con efecto máquina de escribir, flecha animada pulsante para continuar, botón Anterior, atajos de teclado (`Espacio`, `Enter`, `←`, `→`) y acceso directo a Flashcards/Juegos al finalizar.
   - **19 clases precargadas** (`assets/data/school_lessons.json`), una por cada temario existente en las 5 temáticas.

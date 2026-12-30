@@ -432,7 +432,7 @@ class _SchoolHeroBanner extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Explicaciones interactivas con 20 animaciones en Flame y diálogos paso a paso antes de repasar tus tarjetas y minijuegos.',
+            'Explicaciones interactivas con 40 animaciones en Flame y diálogos paso a paso antes de repasar tus tarjetas y minijuegos.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.88),
               fontSize: 14,

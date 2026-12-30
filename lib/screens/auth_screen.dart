@@ -62,7 +62,7 @@ class _AuthScreenState extends State<AuthScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Empiezas desde 0 con el temario Tutorial. Tu contraseña se guarda cifrada localmente.',
+                  'Incluye el Tutorial más 4 asignaturas completas (Astronomía, Botánica, Informática y Cocina). Tu contraseña se guarda cifrada localmente.',
                   style: TextStyle(
                     fontSize: 13,
                     color: AppTheme.textMuted,
@@ -540,7 +540,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                   SizedBox(height: 4),
                                   Text(
-                                    'Pulsa "Crear usuario" para empezar desde 0 con el temario Tutorial.',
+                                    'Pulsa "Crear usuario" para estrenar tu cuenta con el Tutorial y 4 asignaturas completas.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 12.5,

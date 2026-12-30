@@ -96,9 +96,17 @@ class MemorixStore extends ChangeNotifier {
   /// Cantidad de clases de Escuela del usuario activo.
   int get customSchoolLessonsCount => _schoolLessons.length;
 
-  /// Devuelve las clases de Escuela asociadas a una temática [categoryId].
+  /// Devuelve las clases de Escuela asociadas a una asignatura [categoryId].
   List<SchoolLesson> lessonsForCategory(String categoryId) {
     return _schoolLessons.where((l) => l.categoryId == categoryId).toList();
+  }
+
+  /// Busca la primera clase de Escuela vinculada directamente al tema [topicId].
+  SchoolLesson? lessonForTopic(String topicId) {
+    for (final lesson in _schoolLessons) {
+      if (lesson.topicId == topicId) return lesson;
+    }
+    return null;
   }
 
   /// Temática actualmente seleccionada (por defecto la primera disponible).
@@ -212,10 +220,10 @@ class MemorixStore extends ChangeNotifier {
     _accounts = [..._accounts, newAccount];
     await _repository.saveAccounts(_accounts);
 
-    // Creamos el espacio limpio desde 0 con el Tutorial de bienvenida.
-    final tutorialSeed =
-        _repository.buildWelcomeTutorialSeed(username: cleanName);
-    await _repository.saveAccountWorkspace(newAccount.id, tutorialSeed);
+    // Sembramos el currículum inicial (Tutorial + 4 asignaturas completas).
+    final starterWorkspace =
+        await _repository.loadNewUserStarterWorkspace(username: cleanName);
+    await _repository.saveAccountWorkspace(newAccount.id, starterWorkspace);
 
     await _activateAccount(newAccount);
     await _repository.saveActiveAccountId(newAccount.id);
@@ -408,6 +416,33 @@ class MemorixStore extends ChangeNotifier {
     await _persistActiveWorkspace();
     notifyListeners();
     return newCategory;
+  }
+
+  /// Actualiza el nombre, descripción, icono o color de una asignatura existente.
+  Future<void> updateCategory({
+    required String id,
+    required String title,
+    required String description,
+    required String icon,
+    required String colorHex,
+  }) async {
+    final cleanTitle = title.trim();
+    if (cleanTitle.isEmpty) return;
+
+    _categories = _categories.map((cat) {
+      if (cat.id != id) return cat;
+      return cat.copyWith(
+        title: cleanTitle,
+        description: description.trim().isEmpty
+            ? cat.description
+            : description.trim(),
+        icon: icon,
+        colorHex: colorHex,
+      );
+    }).toList();
+
+    await _persistActiveWorkspace();
+    notifyListeners();
   }
 
   /// Elimina una temática completa junto con todos sus temarios y clases vinculadas.

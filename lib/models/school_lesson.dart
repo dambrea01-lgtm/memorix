@@ -1,75 +1,134 @@
-/// Modelos de dominio y catálogo de 20 animaciones para la sección **Escuela**.
+/// Modelos de dominio y catálogo de 40 animaciones para la sección **Escuela**.
 library;
 
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
-/// Catálogo de las 20 animaciones modernas y expresivas del Prof. Memo
+/// Catálogo de las **40 animaciones modernas y expresivas** del Prof. Memo
 /// disponibles en el escenario de Flutter Flame de la sección Escuela.
 ///
-/// Cada valor se serializa usando [key] (nombre del enum) dentro de los
-/// archivos JSON de lecciones escolares (`assets/data/school_lessons.json`
-/// o clases creadas por el usuario).
+/// Cada valor se serializa usando [key] dentro de los archivos JSON de lecciones
+/// escolares (`starter_curriculum.json`, `school_lessons.json` o clases del usuario).
 enum ProfessorAnimation {
-  /// Saludo entusiasta con mano levantada, guiño de ojo y destellos.
+  /// 1. Saludo entusiasta con mano levantada, guiño de ojo y destellos.
   greeting,
 
-  /// Explicación formal señalando la pizarra inteligente con puntero láser.
+  /// 2. Explicación formal señalando la pizarra inteligente con puntero láser.
   explaining,
 
-  /// Momento "¡Eureka!" con bombilla luminosa y destello en las gafas.
+  /// 3. Momento "¡Eureka!" con bombilla luminosa y destello en las gafas.
   eureka,
 
-  /// Postura reflexiva con mano en la barbilla e interrogaciones flotantes.
+  /// 4. Postura reflexiva con mano en la barbilla e interrogaciones flotantes.
   thinking,
 
-  /// Alerta cómica con gafas inclinadas, gota de sudor y triángulo de aviso.
+  /// 5. Alerta cómica con gafas inclinadas, gota de sudor y triángulo de aviso.
   warning,
 
-  /// Pausa relajada sosteniendo una taza humeante de café.
+  /// 6. Pausa relajada sosteniendo una taza humeante de café.
   coffee,
 
-  /// Celebración con brazos en alto, ojos felices y lluvia de confeti.
+  /// 7. Celebración con brazos en alto, ojos felices y lluvia de confeti.
   celebrating,
 
-  /// Reacción de asombro extremo con ondas expansivas y estrellas.
+  /// 8. Reacción de asombro extremo con ondas expansivas y estrellas.
   mindBlown,
 
-  /// Modo programador tecleando en portátil holográfico con símbolos `</>`.
+  /// 9. Modo programador tecleando en portátil holográfico con símbolos `</>`.
   coding,
 
-  /// Modo detective inspeccionando pistas con una lupa gigante.
+  /// 10. Modo detective inspeccionando pistas con una lupa gigante.
   detective,
 
-  /// Carcajada divertida con movimiento cómico y burbujas "JAJA".
+  /// 11. Carcajada divertida con movimiento cómico y burbujas "JAJA".
   laughing,
 
-  /// Expresión de sueño con cabeceo suave y burbujas "Zzz".
+  /// 12. Expresión de sueño con cabeceo suave y burbujas "Zzz".
   sleepy,
 
-  /// Pose heroica con capa ondeando y aura de energía eléctrica.
+  /// 13. Pose heroica con capa ondeando y aura de energía eléctrica.
   superhero,
 
-  /// Truco mágico agitando una varita luminosa con chispas hacia la pizarra.
+  /// 14. Truco mágico agitando una varita luminosa con chispas hacia la pizarra.
   magic,
 
-  /// Modo científico sosteniendo un matraz de laboratorio burbujeante.
+  /// 15. Modo científico sosteniendo un matraz de laboratorio burbujeante.
   scientist,
 
-  /// Estudio con ritmo llevando auriculares y notas musicales flotando.
+  /// 16. Estudio con ritmo llevando auriculares y notas musicales flotando.
   music,
 
-  /// Modo contrarreloj sosteniendo un cronómetro vibrante y líneas de velocidad.
+  /// 17. Modo contrarreloj sosteniendo un cronómetro vibrante y líneas de velocidad.
   stopwatch,
 
-  /// Pose de victoria sosteniendo un trofeo dorado brillante.
+  /// 18. Pose de victoria sosteniendo un trofeo dorado brillante.
   trophy,
 
-  /// Concentración leyendo un libro abierto con ojos siguiendo las líneas.
+  /// 19. Concentración leyendo un libro abierto con ojos siguiendo las líneas.
   reading,
 
-  /// ¡Despegue! Cohete animado subiendo con estela de fuego y estrellas.
-  rocket;
+  /// 20. ¡Despegue! Cohete animado subiendo con estela de fuego y estrellas.
+  rocket,
+
+  /// 21. Astrónomo observando constelaciones con telescopio dorado.
+  telescope,
+
+  /// 22. Astronauta con casco burbuja flotando en gravedad cero y anillo planetario.
+  astronaut,
+
+  /// 23. Botánico sosteniendo una maceta con brote verde creciendo animado.
+  botanist,
+
+  /// 24. Regando ideas con regadera azul que hace florecer una flor luminosa.
+  watering,
+
+  /// 25. Chef Memo con gorro blanco de cocina y sartén salteando ingredientes.
+  chef,
+
+  /// 26. Degustando un plato delicioso con cuchara y destellos aromáticos.
+  tasting,
+
+  /// 27. Modo Robot con visor cibernético horizontal escaneando datos binarios.
+  robot,
+
+  /// 28. Cazando bugs con red intentando atrapar un bicho pixelado inquieto.
+  bugHunter,
+
+  /// 29. Artista creativo con paleta de pintura y trazos arcoíris flotantes.
+  painting,
+
+  /// 30. Modo Zen levitando en calma con auras concéntricas relajantes.
+  meditating,
+
+  /// 31. Gimnasia mental levantando una mancuerna con energía cómica.
+  exercising,
+
+  /// 32. Fuegos artificiales estallando en colores detrás del aula.
+  fireworks,
+
+  /// 33. Explorador pirata con parche divertido y mapa del tesoro marcado con X.
+  pirate,
+
+  /// 34. Ninja del estudio con cinta roja ondeando y velocidad fulgurante.
+  ninja,
+
+  /// 35. Rey del temario luciendo una corona dorada resplandeciente.
+  king,
+
+  /// 36. Mago sabio con sombrero puntiagudo estrellado y runas flotando.
+  wizard,
+
+  /// 37. Fotografía mental sosteniendo una cámara con flash luminoso.
+  photograph,
+
+  /// 38. Anuncio importante con megáfono emitiendo ondas sonoras vibrantes.
+  megaphone,
+
+  /// 39. Guía explorador con brújula giratoria señalando el norte correcto.
+  compass,
+
+  /// 40. Malabares cómicos lanzando 3 tarjetas/bolas luminosas en arco.
+  juggling;
 
   /// Identificador serializable usado en el campo `"animation"` del JSON.
   String get key => name;
@@ -117,6 +176,46 @@ enum ProfessorAnimation {
         return 'Leyendo';
       case ProfessorAnimation.rocket:
         return '¡Despegue!';
+      case ProfessorAnimation.telescope:
+        return 'Telescopio';
+      case ProfessorAnimation.astronaut:
+        return 'Astronauta';
+      case ProfessorAnimation.botanist:
+        return 'Botánico';
+      case ProfessorAnimation.watering:
+        return 'Regando ideas';
+      case ProfessorAnimation.chef:
+        return 'Chef Memo';
+      case ProfessorAnimation.tasting:
+        return '¡Delicioso!';
+      case ProfessorAnimation.robot:
+        return 'Modo Robot';
+      case ProfessorAnimation.bugHunter:
+        return 'Caza-bugs';
+      case ProfessorAnimation.painting:
+        return 'Artista';
+      case ProfessorAnimation.meditating:
+        return 'Modo Zen';
+      case ProfessorAnimation.exercising:
+        return 'Gimnasia';
+      case ProfessorAnimation.fireworks:
+        return 'Fuegos artif.';
+      case ProfessorAnimation.pirate:
+        return 'Pirata';
+      case ProfessorAnimation.ninja:
+        return 'Ninja';
+      case ProfessorAnimation.king:
+        return 'Rey sabio';
+      case ProfessorAnimation.wizard:
+        return 'Mago';
+      case ProfessorAnimation.photograph:
+        return 'Foto mental';
+      case ProfessorAnimation.megaphone:
+        return 'Megáfono';
+      case ProfessorAnimation.compass:
+        return 'Brújula';
+      case ProfessorAnimation.juggling:
+        return 'Malabares';
     }
   }
 
@@ -163,6 +262,46 @@ enum ProfessorAnimation {
         return 'Lee un libro abierto siguiendo los párrafos con la vista';
       case ProfessorAnimation.rocket:
         return 'Lanza un cohete espacial con estela luminosa hacia arriba';
+      case ProfessorAnimation.telescope:
+        return 'Apunta un telescopio dorado hacia estrellas brillantes';
+      case ProfessorAnimation.astronaut:
+        return 'Casco espacial transparente flotando en gravedad cero';
+      case ProfessorAnimation.botanist:
+        return 'Cuida una maceta con brote verde que crece y hojas suaves';
+      case ProfessorAnimation.watering:
+        return 'Riega con gotas azules una flor que brota luminosa';
+      case ProfessorAnimation.chef:
+        return 'Gorro de chef alto salteando ingredientes en sartén';
+      case ProfessorAnimation.tasting:
+        return 'Saborea con cuchara y destellos aromáticos deliciosos';
+      case ProfessorAnimation.robot:
+        return 'Visor láser rojo escaneando y datos binarios 0101';
+      case ProfessorAnimation.bugHunter:
+        return 'Persigue con red un bug pixelado que revolotea';
+      case ProfessorAnimation.painting:
+        return 'Paleta de colores pintando trazos arcoíris en el aire';
+      case ProfessorAnimation.meditating:
+        return 'Levita sereno rodeado de auras concéntricas zen';
+      case ProfessorAnimation.exercising:
+        return 'Levanta una pesa con energía entrenando el cerebro';
+      case ProfessorAnimation.fireworks:
+        return 'Estallan fuegos artificiales de colores en el fondo';
+      case ProfessorAnimation.pirate:
+        return 'Parche cómico y mapa del tesoro buscando la X clave';
+      case ProfessorAnimation.ninja:
+        return 'Cinta roja ondeando con pose ágil y velocidad ninja';
+      case ProfessorAnimation.king:
+        return 'Corona dorada con rubíes brillando sobre la cabeza';
+      case ProfessorAnimation.wizard:
+        return 'Sombrero de mago estrellado invocando runas brillantes';
+      case ProfessorAnimation.photograph:
+        return 'Cámara con destello flash para fijar la foto mental';
+      case ProfessorAnimation.megaphone:
+        return 'Megáfono emitiendo ondas sonoras de aviso clave';
+      case ProfessorAnimation.compass:
+        return 'Brújula giratoria marcando el rumbo del aprendizaje';
+      case ProfessorAnimation.juggling:
+        return 'Hace malabares con 3 bolas luminosas de colores';
     }
   }
 
@@ -209,6 +348,46 @@ enum ProfessorAnimation {
         return Icons.menu_book_rounded;
       case ProfessorAnimation.rocket:
         return Icons.rocket_launch_rounded;
+      case ProfessorAnimation.telescope:
+        return Icons.nights_stay_rounded;
+      case ProfessorAnimation.astronaut:
+        return Icons.public_rounded;
+      case ProfessorAnimation.botanist:
+        return Icons.eco_rounded;
+      case ProfessorAnimation.watering:
+        return Icons.water_drop_rounded;
+      case ProfessorAnimation.chef:
+        return Icons.restaurant_rounded;
+      case ProfessorAnimation.tasting:
+        return Icons.local_dining_rounded;
+      case ProfessorAnimation.robot:
+        return Icons.smart_toy_rounded;
+      case ProfessorAnimation.bugHunter:
+        return Icons.bug_report_rounded;
+      case ProfessorAnimation.painting:
+        return Icons.palette_rounded;
+      case ProfessorAnimation.meditating:
+        return Icons.self_improvement_rounded;
+      case ProfessorAnimation.exercising:
+        return Icons.fitness_center_rounded;
+      case ProfessorAnimation.fireworks:
+        return Icons.flare_rounded;
+      case ProfessorAnimation.pirate:
+        return Icons.sailing_rounded;
+      case ProfessorAnimation.ninja:
+        return Icons.flash_on_rounded;
+      case ProfessorAnimation.king:
+        return Icons.workspace_premium_rounded;
+      case ProfessorAnimation.wizard:
+        return Icons.stars_rounded;
+      case ProfessorAnimation.photograph:
+        return Icons.camera_alt_rounded;
+      case ProfessorAnimation.megaphone:
+        return Icons.campaign_rounded;
+      case ProfessorAnimation.compass:
+        return Icons.explore_rounded;
+      case ProfessorAnimation.juggling:
+        return Icons.bubble_chart_rounded;
     }
   }
 
@@ -255,11 +434,50 @@ enum ProfessorAnimation {
         return const Color(0xFF14B8A6);
       case ProfessorAnimation.rocket:
         return const Color(0xFF8B5CF6);
+      case ProfessorAnimation.telescope:
+        return const Color(0xFF4F46E5);
+      case ProfessorAnimation.astronaut:
+        return const Color(0xFF0EA5E9);
+      case ProfessorAnimation.botanist:
+        return const Color(0xFF16A34A);
+      case ProfessorAnimation.watering:
+        return const Color(0xFF06B6D4);
+      case ProfessorAnimation.chef:
+        return const Color(0xFFEA580C);
+      case ProfessorAnimation.tasting:
+        return const Color(0xFFF59E0B);
+      case ProfessorAnimation.robot:
+        return const Color(0xFF0891B2);
+      case ProfessorAnimation.bugHunter:
+        return const Color(0xFFDC2626);
+      case ProfessorAnimation.painting:
+        return const Color(0xFFDB2777);
+      case ProfessorAnimation.meditating:
+        return const Color(0xFF9333EA);
+      case ProfessorAnimation.exercising:
+        return const Color(0xFF059669);
+      case ProfessorAnimation.fireworks:
+        return const Color(0xFFE11D48);
+      case ProfessorAnimation.pirate:
+        return const Color(0xFFB45309);
+      case ProfessorAnimation.ninja:
+        return const Color(0xFF334155);
+      case ProfessorAnimation.king:
+        return const Color(0xFFCA8A04);
+      case ProfessorAnimation.wizard:
+        return const Color(0xFF6D28D9);
+      case ProfessorAnimation.photograph:
+        return const Color(0xFF2563EB);
+      case ProfessorAnimation.megaphone:
+        return const Color(0xFFEF4444);
+      case ProfessorAnimation.compass:
+        return const Color(0xFF0D9488);
+      case ProfessorAnimation.juggling:
+        return const Color(0xFFEC4899);
     }
   }
 
   /// Resuelve una animación a partir de su cadena en JSON (insensible a mayúsculas).
-  /// Si el valor no coincide, devuelve [ProfessorAnimation.explaining].
   static ProfessorAnimation fromKey(String? raw) {
     final normalized = (raw ?? '').trim().toLowerCase();
     for (final anim in ProfessorAnimation.values) {
@@ -346,8 +564,8 @@ class ProfessorDialogue {
 /// Representa una clase completa de la sección Escuela compuesta por
 /// metadatos y una secuencia ordenada de [ProfessorDialogue].
 class SchoolLesson {
-  /// Crea una lección escolar vinculada a una temática (`categoryId`) y
-  /// opcionalmente a un temario de tarjetas (`topicId`).
+  /// Crea una lección escolar vinculada a una asignatura (`categoryId`) y
+  /// opcionalmente a un tema de tarjetas (`topicId`).
   const SchoolLesson({
     required this.id,
     required this.categoryId,
@@ -362,7 +580,7 @@ class SchoolLesson {
   /// Identificador único de la lección.
   final String id;
 
-  /// Identificador de la temática a la que pertenece esta lección.
+  /// Identificador de la asignatura a la que pertenece esta lección.
   final String categoryId;
 
   /// Título visible de la clase.

@@ -1,4 +1,12 @@
-/// Estudio de creación visual por defecto (+ modo JSON) para Tarjetas y Escuela.
+/// Estudio completo de creación y edición: Asignaturas, Temas/Tarjetas y Escuela.
+///
+/// Organizado en 3 áreas claras:
+/// 1. **Asignaturas**: crear, editar (nombre, descripción, icono, color) o borrar.
+/// 2. **Tarjetas**: crear/editar temas visualmente (sin JSON por defecto), borrar
+///    tarjetas sueltas, vincular una clase del Prof. Memo o usar Modo JSON.
+/// 3. **Escuela**: crear/editar clases del Prof. Memo enlazadas a cada tema,
+///    añadir/reordenar/borrar diálogos sueltos con selector de 40 animaciones
+///    en Flame o usar Modo JSON.
 library;
 
 import 'dart:convert';
@@ -6,21 +14,27 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/constants/app_icons.dart';
 import '../core/theme/app_theme.dart';
 import '../data/memorix_repository.dart';
 import '../models/flashcard.dart';
 import '../models/school_lesson.dart';
+import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/confirm_dialogs.dart';
 import '../widgets/memi_mascot.dart';
 import 'professor_classroom_screen.dart';
 
-/// Dominio activo dentro del Estudio de Creación: tarjetas o clases de Escuela.
+/// Dominio activo dentro del Estudio de Creación y Edición.
 enum EditorDomain {
-  /// Creación y edición de temarios de tarjetas de estudio (`StudyTopic`).
+  /// Gestión de asignaturas (crear, editar apariencia o eliminar).
+  subjects,
+
+  /// Creación y edición de temas y tarjetas de estudio (`StudyTopic`).
   cards,
 
-  /// Creación y edición de clases animadas del profesor (`SchoolLesson`).
+  /// Creación y edición de clases animadas del Prof. Memo (`SchoolLesson`).
   school,
 }
 
@@ -58,16 +72,9 @@ class _EditableDialogueRow {
   }
 }
 
-/// Pantalla del **Estudio de Creación** (Editor Visual por defecto + Modo JSON).
-///
-/// Soporta dos dominios conmutables en la cabecera:
-/// 1. **Tarjetas de Estudio**: abre por defecto en el creador visual sin JSON
-///    y ofrece como segunda pestaña la importación/edición directa en JSON.
-/// 2. **Escuela (Diálogos del Profesor)**: abre por defecto en el creador
-///    visual de diálogos con selector de las 20 animaciones de Flame, más una
-///    segunda pestaña para crear o importar clases mediante JSON.
+/// Pantalla del **Estudio de Creación y Edición** (Visual por defecto + Modo JSON).
 class JsonEditorScreen extends StatefulWidget {
-  /// Crea la pantalla del editor con dominio y entidad inicial opcionales.
+  /// Crea el editor con dominio y entidad inicial opcionales.
   const JsonEditorScreen({
     super.key,
     required this.store,
@@ -77,10 +84,10 @@ class JsonEditorScreen extends StatefulWidget {
     this.onConsumeInitialData,
   });
 
-  /// Almacén global donde se persisten los temarios y clases creadas.
+  /// Almacén global donde se persisten asignaturas, temarios y clases creadas.
   final MemorixStore store;
 
-  /// Dominio mostrado inicialmente (`cards` o `school`).
+  /// Dominio mostrado inicialmente (`subjects`, `cards` o `school`).
   final EditorDomain initialDomain;
 
   /// Temario opcional precargado para editar.
@@ -96,16 +103,16 @@ class JsonEditorScreen extends StatefulWidget {
   State<JsonEditorScreen> createState() => _JsonEditorScreenState();
 }
 
-/// Estado de [JsonEditorScreen] que coordina los modos visual y JSON en ambos dominios.
+/// Estado de [JsonEditorScreen] que coordina Asignaturas, Tarjetas y Escuela.
 class _JsonEditorScreenState extends State<JsonEditorScreen>
     with SingleTickerProviderStateMixin {
-  /// Tab 0 = Creador Visual (DEFAULT!), Tab 1 = Modo JSON (Importar / Código)
+  /// Pestaña 0 = Creador Visual (por defecto), Pestaña 1 = Modo JSON.
   late final TabController _tabController;
 
   late EditorDomain _domain;
   String? _selectedCategoryId;
 
-  // --- CARDS STATE ---
+  // --- ESTADO DE TEMAS / TARJETAS ---
   String? _editingTopicId;
   final TextEditingController _visualTitleCtrl = TextEditingController();
   final TextEditingController _visualCourseCtrl = TextEditingController();
@@ -118,8 +125,9 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       TextEditingController();
   TopicParseResult? _liveCardParseResult;
 
-  // --- SCHOOL LESSON STATE ---
+  // --- ESTADO DE ESCUELA (PROF. MEMO) ---
   String? _editingLessonId;
+  String? _linkedTopicId;
   final TextEditingController _schoolTitleCtrl = TextEditingController();
   final TextEditingController _schoolDescCtrl = TextEditingController();
   final TextEditingController _schoolProfNameCtrl =
@@ -204,11 +212,259 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     super.dispose();
   }
 
-  // ==================== CARDS HELPERS ====================
+  // ==================== DIALOGO CREAR / EDITAR ASIGNATURA ====================
+
+  /// Muestra un diálogo limpio para **crear una asignatura nueva** o **editar una existente**.
+  Future<void> _showSubjectDialog({StudyCategory? existing}) async {
+    final titleCtrl = TextEditingController(text: existing?.title ?? '');
+    final descCtrl = TextEditingController(text: existing?.description ?? '');
+    var selectedIcon = existing?.icon ?? 'school';
+    var selectedColor = existing?.colorHex ?? AppIcons.colorPaletteHex.first;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: Text(
+            existing == null ? 'Crear nueva asignatura' : 'Editar asignatura',
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: titleCtrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre de la asignatura *',
+                    hintText: 'Ej: Astronomía, Historia, Química...',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Descripción breve',
+                    hintText: '¿Qué temas incluirás en esta asignatura?',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Icono',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: AppIcons.iconMap.entries.map((entry) {
+                    final isSelected = selectedIcon == entry.key;
+                    final color = AppIcons.colorFromHex(selectedColor);
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => setDlgState(() => selectedIcon = entry.key),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? color.withValues(alpha: 0.16)
+                              : AppTheme.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected ? color : AppTheme.border,
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                        child: Icon(
+                          entry.value,
+                          size: 20,
+                          color: isSelected ? color : AppTheme.textMuted,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Color',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: AppIcons.colorPaletteHex.map((hex) {
+                    final color = AppIcons.colorFromHex(hex);
+                    final isSelected = selectedColor == hex;
+                    return GestureDetector(
+                      onTap: () => setDlgState(() => selectedColor = hex),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: isSelected
+                              ? Border.all(
+                                  color: AppTheme.textPrimary,
+                                  width: 3,
+                                )
+                              : null,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (titleCtrl.text.trim().isEmpty) return;
+                Navigator.pop(ctx, true);
+              },
+              child: Text(existing == null ? 'Crear asignatura' : 'Guardar cambios'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true && titleCtrl.text.trim().isNotEmpty) {
+      if (existing == null) {
+        final created = await widget.store.createCategory(
+          title: titleCtrl.text.trim(),
+          description: descCtrl.text.trim(),
+          icon: selectedIcon,
+          colorHex: selectedColor,
+        );
+        if (mounted) {
+          setState(() {
+            _selectedCategoryId = created.id;
+            _editingTopicId = null;
+            _editingLessonId = null;
+            _linkedTopicId = null;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Asignatura "${created.title}" creada.')),
+          );
+        }
+      } else {
+        await widget.store.updateCategory(
+          id: existing.id,
+          title: titleCtrl.text.trim(),
+          description: descCtrl.text.trim(),
+          icon: selectedIcon,
+          colorHex: selectedColor,
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Asignatura "${titleCtrl.text.trim()}" actualizada.'),
+            ),
+          );
+        }
+      }
+    }
+
+    titleCtrl.dispose();
+    descCtrl.dispose();
+  }
+
+  /// Abre un selector modal buscable para elegir cómodamente entre las **40 animaciones**.
+  Future<void> _showAnimationPickerModal(_EditableDialogueRow row) async {
+    var search = '';
+    final chosen = await showDialog<ProfessorAnimation>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) {
+          final q = search.trim().toLowerCase();
+          final matches = ProfessorAnimation.values.where((a) {
+            if (q.isEmpty) return true;
+            return a.label.toLowerCase().contains(q) ||
+                a.key.toLowerCase().contains(q) ||
+                a.shortHint.toLowerCase().contains(q);
+          }).toList();
+
+          return AlertDialog(
+            title: const Text('Elige animación del Prof. Memo (40)'),
+            content: SizedBox(
+              width: 520,
+              height: 430,
+              child: Column(
+                children: [
+                  TextField(
+                    onChanged: (v) => setDlgState(() => search = v),
+                    decoration: const InputDecoration(
+                      hintText: 'Buscar animación (ej: chef, telescopio, robot...)',
+                      prefixIcon: Icon(Icons.search_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: matches.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (_, idx) {
+                        final anim = matches[idx];
+                        final selected = anim == row.animation;
+                        return ListTile(
+                          selected: selected,
+                          leading: CircleAvatar(
+                            backgroundColor: anim.color.withValues(alpha: 0.16),
+                            child: Icon(anim.icon, color: anim.color, size: 20),
+                          ),
+                          title: Text(
+                            '${anim.label} (${anim.key})',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          subtitle: Text(
+                            anim.shortHint,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          trailing: selected
+                              ? Icon(Icons.check_circle_rounded, color: anim.color)
+                              : null,
+                          onTap: () => Navigator.pop(ctx, anim),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cerrar'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (chosen != null && mounted) {
+      setState(() => row.animation = chosen);
+    }
+  }
+
+  // ==================== HELPERS DE TARJETAS ====================
 
   /// Precarga un [StudyTopic] existente en ambos formularios (visual y código JSON).
   void _loadTopicIntoEditors(StudyTopic topic) {
-    _editingTopicId = topic.isCustom ? topic.id : null;
+    _editingTopicId = topic.id;
     _selectedCategoryId = topic.categoryId;
     _importCardTitleOverrideCtrl.text = topic.title;
     _rawCardJsonCtrl.text = topic.toPrettyPortableJson();
@@ -233,7 +489,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     }
   }
 
-  /// Limpia el constructor visual de tarjetas dejándolo listo con 2 filas vacías.
+  /// Limpia el constructor visual de tarjetas dejándolo listo para un tema nuevo.
   void _resetVisualCardBuilder() {
     _editingTopicId = null;
     _visualTitleCtrl.clear();
@@ -311,41 +567,50 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
   }
 
   /// Valida y persiste el temario creado en el formulario visual sin escribir JSON.
-  Future<void> _saveCardsFromVisual() async {
+  Future<StudyTopic?> _saveCardsFromVisual({bool silent = false}) async {
     final topic = _buildTopicFromVisual();
     if (topic == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Completa al menos 1 tarjeta con Concepto y Definición para guardar.',
+      if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Selecciona una asignatura y completa al menos 1 tarjeta con Concepto y Definición.',
+            ),
+            backgroundColor: Colors.redAccent,
           ),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
-      return;
+        );
+      }
+      return null;
     }
 
     await widget.store.saveCustomTopic(topic);
     setState(() {
+      _editingTopicId = topic.id;
       _rawCardJsonCtrl.text = topic.toPrettyPortableJson();
       _importCardTitleOverrideCtrl.text = topic.title;
     });
     _validateRawCardJson();
 
-    if (mounted) {
+    if (mounted && !silent) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Temario "${topic.title}" guardado con ${topic.cards.length} tarjetas.',
+            'Tema "${topic.title}" guardado con ${topic.cards.length} tarjetas.',
           ),
         ),
       );
     }
+    return topic;
   }
 
   /// Valida y persiste el temario pegado o importado en el editor de código JSON.
   Future<void> _saveCardsFromRawJson() async {
-    if (_selectedCategoryId == null) return;
+    if (_selectedCategoryId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Crea o selecciona primero una asignatura.')),
+      );
+      return;
+    }
     _validateRawCardJson();
     final parsed = _liveCardParseResult;
     if (parsed == null || !parsed.isValid || parsed.topic == null) {
@@ -363,19 +628,39 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Temario "${parsed.topic!.title}" guardado (${parsed.topic!.cards.length} tarjetas).',
+            'Tema "${parsed.topic!.title}" guardado (${parsed.topic!.cards.length} tarjetas).',
           ),
         ),
       );
     }
   }
 
-  // ==================== SCHOOL HELPERS ====================
+  /// Abre directamente la edición o creación de la clase del Prof. Memo para [topic].
+  void _openProfessorClassForTopic(StudyTopic topic) {
+    final existingLesson = widget.store.lessonForTopic(topic.id);
+    setState(() {
+      _domain = EditorDomain.school;
+      _selectedCategoryId = topic.categoryId;
+      if (existingLesson != null) {
+        _loadLessonIntoEditors(existingLesson);
+      } else {
+        _resetVisualSchoolBuilder();
+        _linkedTopicId = topic.id;
+        _schoolTitleCtrl.text = 'Clase: ${topic.title}';
+        _schoolDescCtrl.text =
+            'Explicación del Prof. Memo sobre ${topic.title}.';
+      }
+    });
+    _tabController.animateTo(0);
+  }
+
+  // ==================== HELPERS DE ESCUELA ====================
 
   /// Precarga una [SchoolLesson] existente en el creador visual y en el editor JSON.
   void _loadLessonIntoEditors(SchoolLesson lesson) {
-    _editingLessonId = lesson.isCustom ? lesson.id : null;
+    _editingLessonId = lesson.id;
     _selectedCategoryId = lesson.categoryId;
+    _linkedTopicId = lesson.topicId;
     _schoolTitleCtrl.text = lesson.title;
     _schoolDescCtrl.text = lesson.description;
     _schoolProfNameCtrl.text = lesson.professorName;
@@ -407,6 +692,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
   /// Restablece el creador visual de Escuela con 2 diálogos iniciales de ejemplo.
   void _resetVisualSchoolBuilder() {
     _editingLessonId = null;
+    _linkedTopicId = null;
     _schoolTitleCtrl.clear();
     _schoolDescCtrl.clear();
     _schoolProfNameCtrl.text = 'Prof. Memo';
@@ -445,7 +731,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     setState(() => _liveSchoolParseResult = result);
   }
 
-  /// Construye una [SchoolLesson] con las animaciones y textos del formulario visual.
+  /// Construye una [SchoolLesson] con las animaciones, tema enlazado y textos visuales.
   SchoolLesson? _buildLessonFromVisual() {
     final catId = _selectedCategoryId;
     if (catId == null) return null;
@@ -476,6 +762,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     return SchoolLesson(
       id: _editingLessonId ?? 'school_${DateTime.now().millisecondsSinceEpoch}',
       categoryId: catId,
+      topicId: _linkedTopicId,
       title: title,
       description: _schoolDescCtrl.text.trim(),
       professorName: prof,
@@ -491,7 +778,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Escribe al menos 1 diálogo del profesor para guardar la clase.',
+            'Selecciona una asignatura y escribe al menos 1 diálogo del profesor.',
           ),
           backgroundColor: Colors.redAccent,
         ),
@@ -501,6 +788,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
     await widget.store.saveCustomSchoolLesson(lesson);
     setState(() {
+      _editingLessonId = lesson.id;
       _rawSchoolJsonCtrl.text = lesson.toPrettyPortableJson();
       _importSchoolTitleOverrideCtrl.text = lesson.title;
     });
@@ -529,7 +817,12 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
 
   /// Guarda la clase escolar importada o escrita en el modo JSON.
   Future<void> _saveSchoolFromRawJson() async {
-    if (_selectedCategoryId == null) return;
+    if (_selectedCategoryId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Crea o selecciona primero una asignatura.')),
+      );
+      return;
+    }
     _validateRawSchoolJson();
     final parsed = _liveSchoolParseResult;
     if (parsed == null || !parsed.isValid || parsed.lesson == null) {
@@ -542,21 +835,24 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       return;
     }
 
-    await widget.store.saveCustomSchoolLesson(parsed.lesson!);
+    final toSave = parsed.lesson!.copyWith(
+      topicId: _linkedTopicId ?? parsed.lesson!.topicId,
+    );
+    await widget.store.saveCustomSchoolLesson(toSave);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Clase "${parsed.lesson!.title}" guardada (${parsed.lesson!.dialogues.length} diálogos).',
+            'Clase "${toSave.title}" guardada (${toSave.dialogues.length} diálogos).',
           ),
         ),
       );
     }
   }
 
-  // ==================== SHARED FILE & JSON PREVIEW ====================
+  // ==================== ARCHIVOS Y PREVIEW JSON ====================
 
-  /// Abre el selector nativo de archivos `.json` (compatible con web, escritorio y móvil).
+  /// Abre el selector nativo de archivos `.json`.
   Future<void> _pickJsonFile({required bool forSchool}) async {
     try {
       final file = await FilePicker.pickFile(
@@ -623,7 +919,11 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
   }
 
   /// Muestra el JSON generado en un modal oscuro con botón de copia y salto al editor de código.
-  void _showGeneratedJsonModal(String title, String prettyJson, VoidCallback onOpenInCode) {
+  void _showGeneratedJsonModal(
+    String title,
+    String prettyJson,
+    VoidCallback onOpenInCode,
+  ) {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -686,6 +986,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
       _selectedCategoryId = categories.first.id;
     }
 
+    final isSubjects = _domain == EditorDomain.subjects;
     final isSchool = _domain == EditorDomain.school;
 
     return SafeArea(
@@ -695,27 +996,34 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Cabecera compacta (nunca desborda ni en 320x640).
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'MEMORIX · ESTUDIO DE CREACIÓN',
+                      'MEMORIX · ESTUDIO DE CREACIÓN Y EDICIÓN',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppTheme.primary,
-                        fontSize: 12,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4,
+                        letterSpacing: 1.2,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      isSchool
-                          ? 'Crea una clase para el Profesor'
-                          : 'Crea tus tarjetas de estudio',
+                      isSubjects
+                          ? 'Gestiona tus asignaturas'
+                          : isSchool
+                              ? 'Crea o edita clases del Prof. Memo'
+                              : 'Crea o edita temas y tarjetas',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: 21,
                         fontWeight: FontWeight.w900,
                         color: AppTheme.textPrimary,
                         letterSpacing: -0.4,
@@ -723,14 +1031,23 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                     ),
                     const SizedBox(height: 10),
 
-                    // Domain Switcher: Cards vs School (etiquetas compactas para 320px+).
+                    // Selector de 3 dominios claros: Asignaturas | Tarjetas | Escuela.
                     SizedBox(
                       width: double.infinity,
                       child: SegmentedButton<EditorDomain>(
+                        showSelectedIcon: false,
                         segments: const [
                           ButtonSegment(
+                            value: EditorDomain.subjects,
+                            icon: Icon(Icons.folder_special_rounded, size: 17),
+                            label: Text(
+                              'Asignaturas',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          ButtonSegment(
                             value: EditorDomain.cards,
-                            icon: Icon(Icons.style_rounded, size: 18),
+                            icon: Icon(Icons.style_rounded, size: 17),
                             label: Text(
                               'Tarjetas',
                               overflow: TextOverflow.ellipsis,
@@ -738,89 +1055,117 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           ),
                           ButtonSegment(
                             value: EditorDomain.school,
-                            icon: Icon(Icons.school_rounded, size: 18),
+                            icon: Icon(Icons.school_rounded, size: 17),
                             label: Text(
-                              'Escuela (Profesor)',
+                              'Escuela',
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                         selected: {_domain},
-                        onSelectionChanged: (selection) {
-                          setState(() => _domain = selection.first);
+                        onSelectionChanged: (sel) {
+                          setState(() => _domain = sel.first);
                         },
                       ),
                     ),
-                    const SizedBox(height: 12),
 
-                    DropdownButtonFormField<String>(
-                      key: ValueKey('editor_cat_$_selectedCategoryId'),
-                      initialValue: _selectedCategoryId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Temática destino',
-                        prefixIcon: Icon(Icons.folder_outlined),
-                      ),
-                      items: categories
-                          .map(
-                            (c) => DropdownMenuItem(
-                              value: c.id,
-                              child: Text(c.title),
+                    if (!isSubjects) ...[
+                      const SizedBox(height: 10),
+                      // Selector de Asignatura destino + botón "+ Nueva" siempre a mano.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              key: ValueKey('editor_cat_$_selectedCategoryId'),
+                              initialValue: _selectedCategoryId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Asignatura',
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                              ),
+                              items: categories
+                                  .map(
+                                    (c) => DropdownMenuItem(
+                                      value: c.id,
+                                      child: Text(
+                                        c.title,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (val) {
+                                setState(() {
+                                  _selectedCategoryId = val;
+                                  _editingTopicId = null;
+                                  _editingLessonId = null;
+                                  _linkedTopicId = null;
+                                });
+                                _validateRawCardJson();
+                                _validateRawSchoolJson();
+                              },
                             ),
-                          )
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() => _selectedCategoryId = val);
-                        _validateRawCardJson();
-                        _validateRawSchoolJson();
-                      },
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Visual First (Tab 0) vs JSON Mode (Tab 1)
-                    Container(
-                      decoration: BoxDecoration(
-                        color: AppTheme.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppTheme.border),
-                      ),
-                      child: TabBar(
-                        controller: _tabController,
-                        dividerColor: Colors.transparent,
-                        indicatorSize: TabBarIndicatorSize.tab,
-                        indicator: BoxDecoration(
-                          color: AppTheme.primary.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        labelColor: AppTheme.primary,
-                        unselectedLabelColor: AppTheme.textMuted,
-                        labelStyle: const TextStyle(fontWeight: FontWeight.w700),
-                        tabs: [
-                          Tab(
-                            icon: const Icon(Icons.edit_note_rounded, size: 18),
-                            text: isSchool
-                                ? 'Creador Visual de Diálogos'
-                                : 'Creador Visual (Sin JSON)',
                           ),
-                          Tab(
-                            icon: const Icon(Icons.data_object_rounded, size: 18),
-                            text: isSchool
-                                ? 'Modo JSON de Escuela'
-                                : 'Modo JSON (Importar / Código)',
+                          const SizedBox(width: 8),
+                          FilledButton.tonalIcon(
+                            onPressed: () => _showSubjectDialog(),
+                            icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                            label: const Text('Nueva'),
                           ),
                         ],
                       ),
-                    ),
+                      const SizedBox(height: 10),
+
+                      // Pestaña 0: Visual (por defecto) | Pestaña 1: Modo JSON.
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppTheme.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppTheme.border),
+                        ),
+                        child: TabBar(
+                          controller: _tabController,
+                          dividerColor: Colors.transparent,
+                          indicatorSize: TabBarIndicatorSize.tab,
+                          indicator: BoxDecoration(
+                            color: AppTheme.primary.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          labelColor: AppTheme.primary,
+                          unselectedLabelColor: AppTheme.textMuted,
+                          labelStyle: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                          tabs: [
+                            Tab(
+                              text: isSchool
+                                  ? 'Visual (Diálogos)'
+                                  : 'Visual (Sin JSON)',
+                            ),
+                            Tab(
+                              text: isSchool ? 'Modo JSON Escuela' : 'Modo JSON',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
+
               Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: isSchool
-                      ? [_buildVisualSchoolTab(), _buildRawSchoolJsonTab()]
-                      : [_buildVisualCardsTab(), _buildRawCardsJsonTab()],
-                ),
+                child: isSubjects
+                    ? _buildSubjectsManagerTab()
+                    : TabBarView(
+                        controller: _tabController,
+                        children: isSchool
+                            ? [_buildVisualSchoolTab(), _buildRawSchoolJsonTab()]
+                            : [_buildVisualCardsTab(), _buildRawCardsJsonTab()],
+                      ),
               ),
             ],
           ),
@@ -829,60 +1174,244 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
-  // ==================== TAB: VISUAL CARDS (DEFAULT) ====================
+  // ==================== DOMINIO 1: GESTOR DE ASIGNATURAS ====================
 
-  /// Pestaña 0 (por defecto): Creador visual de tarjetas sin necesidad de tocar JSON.
-  Widget _buildVisualCardsTab() {
+  /// Vista dedicada para crear, editar o eliminar asignaturas y saltar a sus temas/clases.
+  Widget _buildSubjectsManagerTab() {
+    final categories = widget.store.categories;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         const MemiCompanionBar(
           mood: MemiMood.creating,
           message:
-              'Crea tarjetas visualmente sin tocar JSON, o cambia a Modo JSON cuando quieras importar/exportar.',
+              'Aquí creas nuevas asignaturas o editas su nombre, icono y color. Luego añade temas y clases del Prof. Memo a cada una.',
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () => _showSubjectDialog(),
+            icon: const Icon(Icons.create_new_folder_rounded),
+            label: const Text('Crear asignatura nueva'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (categories.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Aún no tienes asignaturas. Pulsa "Crear asignatura nueva" para empezar.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppTheme.textMuted),
+              ),
+            ),
+          )
+        else
+          ...categories.map((cat) {
+            final accent = AppIcons.colorFromHex(cat.colorHex);
+            final lessonsCount = widget.store.lessonsForCategory(cat.id).length;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              AppIcons.fromKey(cat.icon),
+                              color: accent,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  cat.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                Text(
+                                  '${cat.topics.length} temas · ${cat.totalCards} tarjetas · $lessonsCount clases',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: accent,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (cat.description.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          cat.description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => _showSubjectDialog(existing: cat),
+                            icon: const Icon(Icons.edit_outlined, size: 16),
+                            label: const Text('Editar asignatura'),
+                          ),
+                          FilledButton.tonalIcon(
+                            onPressed: () {
+                              setState(() {
+                                _selectedCategoryId = cat.id;
+                                _resetVisualCardBuilder();
+                                _domain = EditorDomain.cards;
+                              });
+                              _tabController.animateTo(0);
+                            },
+                            icon: const Icon(Icons.style_outlined, size: 16),
+                            label: const Text('+ Tema / Tarjetas'),
+                          ),
+                          FilledButton.tonalIcon(
+                            onPressed: () {
+                              setState(() {
+                                _selectedCategoryId = cat.id;
+                                _resetVisualSchoolBuilder();
+                                _domain = EditorDomain.school;
+                              });
+                              _tabController.animateTo(0);
+                            },
+                            icon: const Icon(Icons.school_outlined, size: 16),
+                            label: const Text('+ Clase Prof. Memo'),
+                          ),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.redAccent,
+                              side: BorderSide(
+                                color: Colors.redAccent.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            onPressed: () async {
+                              final ok = await showDoubleConfirmDeleteDialog(
+                                context,
+                                itemLabel: cat.title,
+                                warningDetail:
+                                    'Se eliminarán sus ${cat.topics.length} temas (${cat.totalCards} tarjetas) y $lessonsCount clases.',
+                              );
+                              if (ok) {
+                                await widget.store.deleteCategory(cat.id);
+                              }
+                            },
+                            icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                            label: const Text('Eliminar'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+      ],
+    );
+  }
+
+  // ==================== DOMINIO 2: VISUAL CARDS (DEFAULT) ====================
+
+  /// Pestaña 0 (por defecto): Creador y editor visual de temas y tarjetas sin JSON.
+  Widget _buildVisualCardsTab() {
+    final activeCategory = _selectedCategoryId != null
+        ? widget.store.categoryById(_selectedCategoryId!)
+        : null;
+    final existingTopics = activeCategory?.topics ?? const <StudyTopic>[];
+    final currentEditingTopic =
+        _editingTopicId != null ? widget.store.topicById(_editingTopicId!) : null;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      children: [
+        const MemiCompanionBar(
+          mood: MemiMood.creating,
+          message:
+              'Elige un tema existente para editar o borrar tarjetas sueltas, o crea uno nuevo y enlázale una clase del Prof. Memo.',
         ),
         const SizedBox(height: 12),
+
+        // Selector para editar tema existente o crear uno nuevo.
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Información del temario',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                DropdownButtonFormField<String>(
+                  key: ValueKey('pick_topic_${_selectedCategoryId}_$_editingTopicId'),
+                  initialValue: existingTopics.any((t) => t.id == _editingTopicId)
+                      ? _editingTopicId
+                      : '__new__',
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Tema a crear o editar',
+                    prefixIcon: Icon(Icons.topic_outlined),
+                  ),
+                  items: [
+                    const DropdownMenuItem(
+                      value: '__new__',
+                      child: Text('+ Crear tema nuevo en esta asignatura'),
+                    ),
+                    ...existingTopics.map(
+                      (t) => DropdownMenuItem(
+                        value: t.id,
+                        child: Text(
+                          'Editar: ${t.title} (${t.cards.length} tarjetas)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    if (val == null || val == '__new__') {
+                      setState(() => _resetVisualCardBuilder());
+                    } else {
+                      final found = existingTopics.firstWhere((t) => t.id == val);
+                      setState(() => _loadTopicIntoEditors(found));
+                    }
+                  },
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _visualTitleCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Título del tema *',
-                    hintText: 'Ej: 05. Concurrencia en Java',
+                    hintText: 'Ej: 04. Agujeros de Gusano',
                   ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _visualCourseCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Curso (opcional)',
-                          hintText: 'Ej: Java Avanzado',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _visualSectionCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Sección / etiqueta',
-                          hintText: 'Ej: concurrencia',
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
                 const SizedBox(height: 10),
                 TextField(
@@ -890,14 +1419,60 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: 'Descripción breve',
-                    hintText: '¿Qué vas a repasar con estas tarjetas?',
+                    hintText: '¿Qué vas a repasar en este tema?',
                   ),
                 ),
+                if (currentEditingTopic != null) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () =>
+                            _openProfessorClassForTopic(currentEditingTopic),
+                        icon: const Icon(Icons.school_rounded, size: 17),
+                        label: Text(
+                          widget.store.lessonForTopic(currentEditingTopic.id) !=
+                                  null
+                              ? 'Editar clase del Prof. Memo'
+                              : 'Crear clase del Prof. Memo para este tema',
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.redAccent,
+                          side: BorderSide(
+                            color: Colors.redAccent.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final ok = await showDoubleConfirmDeleteDialog(
+                            context,
+                            itemLabel: currentEditingTopic.title,
+                            warningDetail:
+                                'Se borrarán sus ${currentEditingTopic.cards.length} tarjetas.',
+                          );
+                          if (ok) {
+                            await widget.store
+                                .deleteCustomTopic(currentEditingTopic.id);
+                            if (mounted) {
+                              setState(() => _resetVisualCardBuilder());
+                            }
+                          }
+                        },
+                        icon: const Icon(Icons.delete_forever_outlined, size: 17),
+                        label: const Text('Eliminar tema'),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+
         Row(
           children: [
             Expanded(
@@ -909,15 +1484,14 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             ),
             const SizedBox(width: 8),
             FilledButton.tonalIcon(
-              onPressed: () {
-                setState(() => _visualCards.add(_EditableCardRow()));
-              },
+              onPressed: () => setState(() => _visualCards.add(_EditableCardRow())),
               icon: const Icon(Icons.add_rounded, size: 18),
               label: const Text('Añadir tarjeta'),
             ),
           ],
         ),
         const SizedBox(height: 10),
+
         ...List.generate(_visualCards.length, (index) {
           final row = _visualCards[index];
           return Padding(
@@ -950,23 +1524,22 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                         ),
                         const Spacer(),
                         if (_visualCards.length > 1)
-                          IconButton(
-                            tooltip: 'Eliminar tarjeta',
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.redAccent,
+                            ),
                             onPressed: () {
                               setState(() {
                                 final removed = _visualCards.removeAt(index);
                                 removed.dispose();
                               });
                             },
-                            icon: const Icon(
-                              Icons.delete_outline_rounded,
-                              color: Colors.redAccent,
-                              size: 20,
-                            ),
+                            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                            label: const Text('Borrar'),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     TextField(
                       controller: row.conceptCtrl,
                       decoration: const InputDecoration(
@@ -989,15 +1562,26 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             ),
           );
         }),
+
         const SizedBox(height: 8),
         Wrap(
           spacing: 10,
           runSpacing: 10,
           children: [
             FilledButton.icon(
-              onPressed: _saveCardsFromVisual,
+              onPressed: () => _saveCardsFromVisual(),
               icon: const Icon(Icons.save_rounded, size: 18),
-              label: const Text('Guardar tarjetas'),
+              label: const Text('Guardar tema y tarjetas'),
+            ),
+            FilledButton.tonalIcon(
+              onPressed: () async {
+                final saved = await _saveCardsFromVisual(silent: false);
+                if (saved != null && mounted) {
+                  _openProfessorClassForTopic(saved);
+                }
+              },
+              icon: const Icon(Icons.school_rounded, size: 18),
+              label: const Text('Guardar y crear clase'),
             ),
             OutlinedButton.icon(
               onPressed: () {
@@ -1005,9 +1589,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                 if (topic == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
-                        'Completa al menos 1 tarjeta para ver el JSON.',
-                      ),
+                      content: Text('Completa al menos 1 tarjeta para ver el JSON.'),
                     ),
                   );
                   return;
@@ -1025,25 +1607,26 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
               icon: const Icon(Icons.code_rounded, size: 18),
               label: const Text('Ver / Copiar JSON'),
             ),
-            OutlinedButton.icon(
-              onPressed: () => setState(() => _resetVisualCardBuilder()),
-              icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-              label: const Text('Limpiar'),
-            ),
           ],
         ),
       ],
     );
   }
 
-  // ==================== TAB: RAW CARDS JSON ====================
+  // ==================== DOMINIO 2: MODO JSON TARJETAS ====================
 
-  /// Pestaña 1: Importador de archivos `.json` y editor de código para tarjetas.
+  /// Pestaña 1: Importador y editor de código JSON con **Memi** explicando el formato.
   Widget _buildRawCardsJsonTab() {
     final parse = _liveCardParseResult;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
+        const MemiCompanionBar(
+          mood: MemiMood.creating,
+          message:
+              '¡Ojo en Modo JSON! Para importar tus tarjetas respeta el formato: objeto raíz con "metadata" y lista "cards" (cada tarjeta con "id", "concept" y "definition").',
+        ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -1104,7 +1687,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         TextField(
           controller: _rawCardJsonCtrl,
           onChanged: (_) => _validateRawCardJson(),
-          maxLines: 15,
+          maxLines: 14,
           style: const TextStyle(
             fontFamily: 'monospace',
             fontSize: 13,
@@ -1128,22 +1711,30 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
     );
   }
 
-  // ==================== TAB: VISUAL SCHOOL BUILDER (DEFAULT) ====================
+  // ==================== DOMINIO 3: ESCUELA VISUAL (DEFAULT) ====================
 
-  /// Pestaña 0 (por defecto): Creador visual de diálogos y animaciones del Prof. Memo.
+  /// Pestaña 0 (por defecto): Creador y editor visual de clases del Prof. Memo.
   Widget _buildVisualSchoolTab() {
+    final activeCategory = _selectedCategoryId != null
+        ? widget.store.categoryById(_selectedCategoryId!)
+        : null;
+    final categoryTopics = activeCategory?.topics ?? const <StudyTopic>[];
+    final categoryLessons = _selectedCategoryId != null
+        ? widget.store.lessonsForCategory(_selectedCategoryId!)
+        : const <SchoolLesson>[];
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         const MemiCompanionBar(
-          mood: MemiMood.creating,
+          mood: MemiMood.listening,
           message:
-              'Añade, edita o borra diálogos del Prof. Memo eligiendo entre sus 20 animaciones (o importa JSON).',
+              'Vincula tu clase a cualquier tema de la asignatura, añade o borra diálogos sueltos y elige entre las 40 animaciones del Prof. Memo.',
         ),
         const SizedBox(height: 12),
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1165,11 +1756,87 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                   ],
                 ),
                 const SizedBox(height: 12),
+
+                // Selector para editar clase existente o crear una nueva.
+                DropdownButtonFormField<String>(
+                  key: ValueKey('pick_lesson_${_selectedCategoryId}_$_editingLessonId'),
+                  initialValue:
+                      categoryLessons.any((l) => l.id == _editingLessonId)
+                          ? _editingLessonId
+                          : '__new__',
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Clase a crear o editar',
+                    prefixIcon: Icon(Icons.play_lesson_outlined),
+                  ),
+                  items: [
+                    const DropdownMenuItem(
+                      value: '__new__',
+                      child: Text('+ Crear clase nueva del Prof. Memo'),
+                    ),
+                    ...categoryLessons.map(
+                      (l) => DropdownMenuItem(
+                        value: l.id,
+                        child: Text(
+                          'Editar: ${l.title} (${l.dialogues.length} diálogos)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    if (val == null || val == '__new__') {
+                      setState(() => _resetVisualSchoolBuilder());
+                    } else {
+                      final found =
+                          categoryLessons.firstWhere((l) => l.id == val);
+                      setState(() => _loadLessonIntoEditors(found));
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+
+                // Selector de tema vinculado dentro de la asignatura.
+                DropdownButtonFormField<String>(
+                  key: ValueKey('link_topic_${_selectedCategoryId}_$_linkedTopicId'),
+                  initialValue:
+                      categoryTopics.any((t) => t.id == _linkedTopicId)
+                          ? _linkedTopicId
+                          : '__none__',
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Tema de la asignatura al que pertenece',
+                    prefixIcon: Icon(Icons.link_rounded),
+                  ),
+                  items: [
+                    const DropdownMenuItem(
+                      value: '__none__',
+                      child: Text('General de la asignatura (sin tema concreto)'),
+                    ),
+                    ...categoryTopics.map(
+                      (t) => DropdownMenuItem(
+                        value: t.id,
+                        child: Text(
+                          t.title,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    setState(() {
+                      _linkedTopicId =
+                          (val == null || val == '__none__') ? null : val;
+                    });
+                  },
+                ),
+                const SizedBox(height: 10),
+
                 TextField(
                   controller: _schoolTitleCtrl,
                   decoration: const InputDecoration(
                     labelText: 'Título de la clase *',
-                    hintText: 'Ej: 02. Secretos de Streams en Java',
+                    hintText: 'Ej: 01. Secretos del Sistema Solar',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1190,7 +1857,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       child: TextField(
                         controller: _schoolProfNameCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Nombre del profesor',
+                          labelText: 'Profesor',
                           hintText: 'Prof. Memo',
                         ),
                       ),
@@ -1201,12 +1868,13 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
+
         Row(
           children: [
             Expanded(
               child: Text(
-                'Diálogos y animaciones (${_visualDialogues.length})',
+                'Diálogos (${_visualDialogues.length})',
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
               ),
@@ -1228,10 +1896,11 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
           ],
         ),
         const SizedBox(height: 10),
+
         ...List.generate(_visualDialogues.length, (index) {
           final row = _visualDialogues[index];
           return Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.only(bottom: 12),
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.all(14),
@@ -1241,44 +1910,58 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                     Row(
                       children: [
                         Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: row.animation.color.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  row.animation.icon,
-                                  size: 14,
-                                  color: row.animation.color,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => _showAnimationPickerModal(row),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: row.animation.color.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: row.animation.color.withValues(alpha: 0.4),
                                 ),
-                                const SizedBox(width: 5),
-                                Flexible(
-                                  child: Text(
-                                    'Diálogo #${index + 1} · ${row.animation.label}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: row.animation.color,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    row.animation.icon,
+                                    size: 15,
+                                    color: row.animation.color,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      '#${index + 1} · ${row.animation.label}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: row.animation.color,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.expand_more_rounded,
+                                    size: 16,
+                                    color: row.animation.color,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 4),
                         if (index > 0)
                           IconButton(
-                            tooltip: 'Subir',
+                            tooltip: 'Subir diálogo',
+                            visualDensity: VisualDensity.compact,
                             onPressed: () {
                               setState(() {
                                 final item = _visualDialogues.removeAt(index);
@@ -1289,7 +1972,8 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           ),
                         if (index < _visualDialogues.length - 1)
                           IconButton(
-                            tooltip: 'Bajar',
+                            tooltip: 'Bajar diálogo',
+                            visualDensity: VisualDensity.compact,
                             onPressed: () {
                               setState(() {
                                 final item = _visualDialogues.removeAt(index);
@@ -1300,7 +1984,8 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                           ),
                         if (_visualDialogues.length > 1)
                           IconButton(
-                            tooltip: 'Eliminar diálogo',
+                            tooltip: 'Borrar diálogo',
+                            visualDensity: VisualDensity.compact,
                             onPressed: () {
                               setState(() {
                                 final removed = _visualDialogues.removeAt(index);
@@ -1310,53 +1995,14 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                             icon: const Icon(
                               Icons.delete_outline_rounded,
                               color: Colors.redAccent,
-                              size: 20,
+                              size: 19,
                             ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Animación del profesor:',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textMuted,
-                      ),
-                    ),
                     const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: ProfessorAnimation.values.map((anim) {
-                        final selected = row.animation == anim;
-                        return ChoiceChip(
-                          avatar: Icon(
-                            anim.icon,
-                            size: 15,
-                            color: selected ? Colors.white : anim.color,
-                          ),
-                          label: Text(
-                            anim.label,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: selected
-                                  ? Colors.white
-                                  : AppTheme.textPrimary,
-                            ),
-                          ),
-                          selected: selected,
-                          selectedColor: anim.color,
-                          onSelected: (_) {
-                            setState(() => row.animation = anim);
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 4),
                     Text(
-                      row.animation.shortHint,
+                      'Animación: ${row.animation.shortHint} (pulsa la etiqueta para elegir entre 40)',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: row.animation.color,
@@ -1368,7 +2014,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       controller: row.boardTitleCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Texto en la pizarra inteligente (opcional)',
-                        hintText: 'Ej: WILL BE ABLE TO ✔',
+                        hintText: 'Ej: REACCIÓN DE MAILLARD',
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -1376,9 +2022,8 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                       controller: row.textCtrl,
                       maxLines: 3,
                       decoration: const InputDecoration(
-                        labelText: 'Mensaje del profesor en el cuadro de diálogo *',
-                        hintText:
-                            'Escribe lo que dirá el profesor con este gesto...',
+                        labelText: 'Mensaje del diálogo del profesor *',
+                        hintText: 'Escribe lo que dirá el Prof. Memo...',
                       ),
                     ),
                   ],
@@ -1387,6 +2032,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             ),
           );
         }),
+
         const SizedBox(height: 8),
         Wrap(
           spacing: 10,
@@ -1408,9 +2054,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
                 if (lesson == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text(
-                        'Escribe al menos 1 diálogo para generar el JSON.',
-                      ),
+                      content: Text('Escribe al menos 1 diálogo para generar el JSON.'),
                     ),
                   );
                   return;
@@ -1428,25 +2072,54 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
               icon: const Icon(Icons.code_rounded, size: 18),
               label: const Text('Ver / Copiar JSON'),
             ),
-            OutlinedButton.icon(
-              onPressed: () => setState(() => _resetVisualSchoolBuilder()),
-              icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-              label: const Text('Limpiar'),
-            ),
+            if (_editingLessonId != null)
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.redAccent,
+                  side: BorderSide(
+                    color: Colors.redAccent.withValues(alpha: 0.4),
+                  ),
+                ),
+                onPressed: () async {
+                  final ok = await showDoubleConfirmDeleteDialog(
+                    context,
+                    itemLabel: _schoolTitleCtrl.text.trim().isEmpty
+                        ? 'esta clase'
+                        : _schoolTitleCtrl.text.trim(),
+                    warningDetail:
+                        'Se eliminarán todos los diálogos de esta clase de Escuela.',
+                  );
+                  if (ok && _editingLessonId != null) {
+                    await widget.store
+                        .deleteCustomSchoolLesson(_editingLessonId!);
+                    if (mounted) {
+                      setState(() => _resetVisualSchoolBuilder());
+                    }
+                  }
+                },
+                icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                label: const Text('Eliminar clase'),
+              ),
           ],
         ),
       ],
     );
   }
 
-  // ==================== TAB: RAW SCHOOL JSON ====================
+  // ==================== DOMINIO 3: MODO JSON ESCUELA ====================
 
-  /// Pestaña 1: Importador y editor directo de JSON para clases de la Escuela.
+  /// Pestaña 1: Importador y editor JSON de Escuela con **Memi** explicando el esquema.
   Widget _buildRawSchoolJsonTab() {
     final parse = _liveSchoolParseResult;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
+        const MemiCompanionBar(
+          mood: MemiMood.creating,
+          message:
+              '¡Recuerda respetar el formato JSON de Escuela! Objeto raíz con "metadata" y lista "dialogues" (cada diálogo con "id", "animation", "boardTitle" y "text").',
+        ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -1497,11 +2170,12 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
-            '20 animaciones válidas en "animation": ${ProfessorAnimation.values.map((a) => a.key).join(', ')}.',
+            '40 animaciones válidas en "animation": ${ProfessorAnimation.values.map((a) => a.key).join(', ')}.',
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: AppTheme.primaryDark,
+              height: 1.4,
             ),
           ),
         ),
@@ -1526,7 +2200,7 @@ class _JsonEditorScreenState extends State<JsonEditorScreen>
         TextField(
           controller: _rawSchoolJsonCtrl,
           onChanged: (_) => _validateRawSchoolJson(),
-          maxLines: 15,
+          maxLines: 14,
           style: const TextStyle(
             fontFamily: 'monospace',
             fontSize: 13,

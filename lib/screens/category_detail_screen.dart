@@ -9,6 +9,7 @@ import '../core/theme/app_theme.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
 import '../widgets/confirm_dialogs.dart';
+import '../widgets/memi_mascot.dart';
 import 'flashcards_screen.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
@@ -381,7 +382,13 @@ class CategoryDetailScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+                  MemiCompanionBar(
+                    mood: MemiMood.studying,
+                    message:
+                        'Desde aquí puedes estudiar flashcards, lanzar los 4 minijuegos, gestionar tarjetas sueltas o abrir la clase del Prof. Memo.',
+                  ),
+                  const SizedBox(height: 14),
                   if (categoryLessons.isNotEmpty) ...[
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -718,6 +725,27 @@ class CategoryDetailScreen extends StatelessWidget {
                                       ),
                                       label: const Text('Gestionar tarjetas'),
                                     ),
+                                    if (store.lessonForTopic(topic.id) != null)
+                                      FilledButton.tonalIcon(
+                                        onPressed: () {
+                                          final linkedLesson =
+                                              store.lessonForTopic(topic.id)!;
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  ProfessorClassroomScreen(
+                                                store: store,
+                                                lesson: linkedLesson,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        icon: const Icon(
+                                          Icons.school_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Clase Prof. Memo'),
+                                      ),
                                   ],
                                 ),
                               ],

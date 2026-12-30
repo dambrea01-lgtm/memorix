@@ -11,6 +11,7 @@ import '../models/flashcard.dart';
 import '../models/study_category.dart';
 import '../models/study_topic.dart';
 import '../state/memorix_store.dart';
+import '../widgets/memi_mascot.dart';
 import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 
@@ -389,44 +390,11 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                 ),
                 const SizedBox(height: 20),
 
-                // Modo profesor tip
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: accent.withValues(alpha: 0.2)),
-                  ),
-                  child: const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.lightbulb_outline_rounded, color: AppTheme.primary),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Modo profesor',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Intenta explicar el concepto con tus propias palabras antes de voltear la tarjeta. Cada tarjeta volteada suma +1 punto a tu progreso.',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: AppTheme.textMuted,
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                // Modo profesor tip + mascota Memi acompañando el repaso.
+                const MemiCompanionBar(
+                  mood: MemiMood.studying,
+                  message:
+                      'Modo profesor: intenta explicar el concepto con tus propias palabras antes de voltear la tarjeta (+1 punto por tarjeta).',
                 ),
               ],
             ),

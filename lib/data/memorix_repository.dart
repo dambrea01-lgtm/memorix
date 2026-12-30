@@ -69,6 +69,11 @@ class AccountWorkspaceData {
 /// - Generación del Tutorial de bienvenida al crear un perfil nuevo desde 0.
 /// - Carga opcional del paquete de ejemplo (5 temáticas · 19 temarios · 19 clases).
 class MemorixRepository {
+  /// Ruta al paquete inicial completo asignado a cada usuario nuevo
+  /// (Tutorial + Astronomía, Botánica, Informática y Cocina).
+  static const String starterCurriculumAssetPath =
+      'assets/data/starter_curriculum.json';
+
   /// Ruta al índice maestro del paquete de ejemplo incluido en assets.
   static const String catalogAssetPath = 'assets/data/catalog.json';
 
@@ -137,7 +142,58 @@ class MemorixRepository {
 
   // ==================== ESPACIO DE TRABAJO POR USUARIO ====================
 
-  /// Construye el espacio inicial limpio (desde 0) con el **Tutorial de bienvenida**.
+  /// Carga el currículum inicial completo desde `starter_curriculum.json`
+  /// (Tutorial + Astronomía, Botánica, Informática y Cocina: 13 temas, 246 tarjetas
+  /// y 13 clases de 8 diálogos) para todo usuario recién creado.
+  Future<AccountWorkspaceData> loadNewUserStarterWorkspace({
+    required String username,
+  }) async {
+    try {
+      final raw = await rootBundle.loadString(starterCurriculumAssetPath);
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final rawCats = decoded['categories'] as List<dynamic>? ?? [];
+      final rawLessons = decoded['lessons'] as List<dynamic>? ?? [];
+
+      final categories = <StudyCategory>[];
+      for (final item in rawCats.whereType<Map<String, dynamic>>()) {
+        final rawTopics = item['topics'] as List<dynamic>? ?? [];
+        final topics = rawTopics
+            .whereType<Map<String, dynamic>>()
+            .map((t) => StudyTopic.fromStorageJson(t).copyWith(isCustom: true))
+            .toList();
+        categories.add(
+          StudyCategory.fromStorageJson(item, topics: topics)
+              .copyWith(isCustom: true),
+        );
+      }
+
+      final lessons = rawLessons
+          .whereType<Map<String, dynamic>>()
+          .map((l) {
+            final parsed = SchoolLesson.fromStorageJson(l).copyWith(isCustom: true);
+            if (parsed.id == 'school_tutorial_welcome') {
+              return parsed.copyWith(
+                title: '01. ¡Bienvenido a Memorix, $username!',
+              );
+            }
+            return parsed;
+          })
+          .toList();
+
+      if (categories.isNotEmpty) {
+        return AccountWorkspaceData(
+          categories: categories,
+          schoolLessons: lessons,
+          profile: UserProfile(username: username),
+        );
+      }
+    } catch (_) {
+      // Si fallase la lectura del asset, caemos al Tutorial embebido en memoria.
+    }
+    return buildWelcomeTutorialSeed(username: username);
+  }
+
+  /// Construye el espacio inicial mínimo de respaldo (Tutorial de bienvenida).
   AccountWorkspaceData buildWelcomeTutorialSeed({required String username}) {
     const tutorialCategoryId = 'tutorial_bienvenida';
     const tutorialTopicId = 'tutorial_memorix_01';
@@ -270,9 +326,9 @@ class MemorixRepository {
     final rawLessons = prefs.getString(_lessonsKey(account.id));
     final rawProfile = prefs.getString(_profileKey(account.id));
 
-    // Si es la primera vez que se accede y no hay datos inicializados, sembramos el Tutorial.
+    // Si es la primera vez que se accede y no hay datos inicializados, sembramos el currículum inicial.
     if (rawCats == null && rawTopics == null && rawLessons == null) {
-      final seed = buildWelcomeTutorialSeed(username: account.username);
+      final seed = await loadNewUserStarterWorkspace(username: account.username);
       await saveAccountWorkspace(account.id, seed);
       return seed;
     }

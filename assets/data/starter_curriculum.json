@@ -1,0 +1,2236 @@
+{
+  "version": "0.2.0",
+  "categories": [
+    {
+      "id": "tutorial_bienvenida",
+      "title": "Tutorial de Bienvenida",
+      "description": "Guía rápida para estrenar tu cuenta en Memorix. Puedes editarla o eliminarla cuando quieras.",
+      "icon": "star",
+      "colorHex": "#6C63FF",
+      "isCustom": true,
+      "topics": [
+        {
+          "id": "tutorial_memorix_01",
+          "categoryId": "tutorial_bienvenida",
+          "title": "01. Tutorial de Memorix",
+          "isCustom": true,
+          "metadata": {
+            "course": "Tutorial",
+            "section": "primeros-pasos",
+            "title": "01. Tutorial de Memorix",
+            "description": "Aprende en 6 tarjetas cómo crear asignaturas, temas, tarjetas, clases y jugar."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Asignaturas, Temas y Tarjetas",
+              "definition": "Organizas todo en Asignaturas -> Temas -> Tarjetas (Concepto y Definición). Puedes editar o borrar cualquier pieza."
+            },
+            {
+              "id": 2,
+              "concept": "Crear o Editar Asignaturas",
+              "definition": "En la pestaña Crear -> Asignaturas puedes crear asignaturas nuevas con su icono y color, o editar cualquiera existente."
+            },
+            {
+              "id": 3,
+              "concept": "Crear Tarjetas sin JSON o con JSON",
+              "definition": "El editor abre en modo visual sin JSON por defecto, y también incluye modo JSON respetando metadata y cards."
+            },
+            {
+              "id": 4,
+              "concept": "Gestionar Tarjetas Sueltas",
+              "definition": "Dentro de cada tema puedes revisar todas tus tarjetas, modificar textos, añadir nuevas o borrar tarjetas sueltas."
+            },
+            {
+              "id": 5,
+              "concept": "Escuela y 40 Animaciones del Prof. Memo",
+              "definition": "Cada tema puede tener su propia clase animada en Flutter Flame con diálogos editables y 40 animaciones divertidas."
+            },
+            {
+              "id": 6,
+              "concept": "4 Minijuegos y Perfil Local Cifrado",
+              "definition": "Tus tarjetas alimentan 4 minijuegos. Tu contraseña se guarda cifrada localmente para proteger tu sesión y tus datos."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astronomia",
+      "title": "Astronomía",
+      "description": "El Sistema Solar, estrellas, galaxias, agujeros negros y la exploración del universo.",
+      "icon": "star",
+      "colorHex": "#4F46E5",
+      "isCustom": true,
+      "topics": [
+        {
+          "id": "astro_01_sistema_solar",
+          "categoryId": "astronomia",
+          "title": "01. El Sistema Solar y sus Planetas",
+          "isCustom": true,
+          "metadata": {
+            "course": "Astronomía",
+            "section": "sistema-solar",
+            "title": "01. El Sistema Solar y sus Planetas",
+            "description": "20 conceptos esenciales sobre el Sol, los 8 planetas, lunas, cometas y órbitas."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Sol",
+              "definition": "Estrella enana amarilla situada en el centro del Sistema Solar que concentra el 99,86% de su masa total."
+            },
+            {
+              "id": 2,
+              "concept": "Mercurio",
+              "definition": "Planeta más cercano al Sol y el más pequeño del Sistema Solar; carece de atmósfera densa y sufre temperaturas extremas."
+            },
+            {
+              "id": 3,
+              "concept": "Venus",
+              "definition": "Segundo planeta desde el Sol; su densa atmósfera de CO2 genera un efecto invernadero que lo hace el planeta más caliente."
+            },
+            {
+              "id": 4,
+              "concept": "Tierra",
+              "definition": "Tercer planeta desde el Sol, único conocido con agua líquida estable en superficie y vida."
+            },
+            {
+              "id": 5,
+              "concept": "Marte",
+              "definition": "Cuarto planeta, llamado Planeta Rojo por el óxido de hierro en su superficie; alberga el volcán Monte Olimpo."
+            },
+            {
+              "id": 6,
+              "concept": "Júpiter",
+              "definition": "Planeta más grande del Sistema Solar; gigante gaseoso famoso por su Gran Mancha Roja y más de 90 lunas."
+            },
+            {
+              "id": 7,
+              "concept": "Saturno",
+              "definition": "Gigante gaseoso reconocido por su espectacular sistema de anillos compuestos principalmente de hielo y roca."
+            },
+            {
+              "id": 8,
+              "concept": "Urano",
+              "definition": "Gigante helado de tono azul verdoso por el metano cuya inclinación axial de 98° lo hace rotar casi tumbado."
+            },
+            {
+              "id": 9,
+              "concept": "Neptuno",
+              "definition": "Octavo y más lejano planeta del Sistema Solar, azotado por los vientos supersónicos más veloces."
+            },
+            {
+              "id": 10,
+              "concept": "Cinturón de Asteroides",
+              "definition": "Región repleta de cuerpos rocosos situada entre las órbitas de Marte y Júpiter; incluye al planeta enano Ceres."
+            },
+            {
+              "id": 11,
+              "concept": "Cinturón de Kuiper",
+              "definition": "Disco de cuerpos helados más allá de Neptuno donde orbitan Plutón, Eris y muchos cometas de periodo corto."
+            },
+            {
+              "id": 12,
+              "concept": "Unidad Astronómica (UA)",
+              "definition": "Distancia media entre la Tierra y el Sol, equivalente a unos 149,6 millones de kilómetros."
+            },
+            {
+              "id": 13,
+              "concept": "Órbita Elíptica",
+              "definition": "Trayectoria ovalada que siguen los planetas alrededor del Sol según la primera ley de Kepler."
+            },
+            {
+              "id": 14,
+              "concept": "Gravedad",
+              "definition": "Fuerza de atracción mutua entre masas que mantiene a los planetas en órbita y forma las estrellas."
+            },
+            {
+              "id": 15,
+              "concept": "Eclipse Solar",
+              "definition": "Fenómeno en el que la Luna se interpone entre la Tierra y el Sol proyectando su sombra sobre nuestro planeta."
+            },
+            {
+              "id": 16,
+              "concept": "Eclipse Lunar",
+              "definition": "Ocurre cuando la Tierra se coloca entre el Sol y la Luna llena, tiñendo a esta última de tono rojizo."
+            },
+            {
+              "id": 17,
+              "concept": "Cometa",
+              "definition": "Cuerpo celeste de hielo, polvo y roca que al acercarse al Sol desarrolla una coma brillante y cola."
+            },
+            {
+              "id": 18,
+              "concept": "Satélite Natural",
+              "definition": "Cuerpo celeste que orbita alrededor de un planeta, como la Luna, Europa, Titán o Ganímedes."
+            },
+            {
+              "id": 19,
+              "concept": "Planeta Enano",
+              "definition": "Cuerpo que orbita al Sol y es esférico por su gravedad, pero no ha limpiado su vecindad orbital (ej. Plutón)."
+            },
+            {
+              "id": 20,
+              "concept": "Viento Solar",
+              "definition": "Flujo continuo de partículas cargadas emitidas por la corona solar que provoca auroras polares al llegar a la Tierra."
+            }
+          ]
+        },
+        {
+          "id": "astro_02_estrellas_galaxias",
+          "categoryId": "astronomia",
+          "title": "02. Estrellas, Galaxias y Agujeros Negros",
+          "isCustom": true,
+          "metadata": {
+            "course": "Astronomía",
+            "section": "estrellas-galaxias",
+            "title": "02. Estrellas, Galaxias y Agujeros Negros",
+            "description": "20 conceptos clave sobre evolución estelar, tipos de galaxias y cosmología."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Nebulosa",
+              "definition": "Nube gigante de gas interestelar y polvo donde nacen nuevas estrellas por colapso gravitatorio."
+            },
+            {
+              "id": 2,
+              "concept": "Fusión Nuclear",
+              "definition": "Reacción en el núcleo estelar donde átomos de hidrógeno se unen formando helio y liberando enorme energía."
+            },
+            {
+              "id": 3,
+              "concept": "Secuencia Principal",
+              "definition": "Etapa más larga y estable de la vida de una estrella, durante la cual fusiona hidrógeno en su núcleo."
+            },
+            {
+              "id": 4,
+              "concept": "Gigante Roja",
+              "definition": "Fase tardía de una estrella de masa media que agota el hidrógeno central y se expande enormemente."
+            },
+            {
+              "id": 5,
+              "concept": "Enana Blanca",
+              "definition": "Remanente estelar muy denso y caliente que queda tras expulsar las capas externas una estrella similar al Sol."
+            },
+            {
+              "id": 6,
+              "concept": "Supernova",
+              "definition": "Explosión colosal al final de la vida de una estrella masiva que dispersa elementos pesados por el cosmos."
+            },
+            {
+              "id": 7,
+              "concept": "Estrella de Neutrones",
+              "definition": "Núcleo ultradenso dejado por una supernova, compuesto casi íntegramente por neutrones compactados."
+            },
+            {
+              "id": 8,
+              "concept": "Púlsar",
+              "definition": "Estrella de neutrones de rotación rapidísima que emite haces regulares de radiación como un faro cósmico."
+            },
+            {
+              "id": 9,
+              "concept": "Agujero Negro",
+              "definition": "Región del espacio-tiempo con gravedad tan intensa que ni siquiera la luz puede escapar de su interior."
+            },
+            {
+              "id": 10,
+              "concept": "Horizonte de Sucesos",
+              "definition": "Frontera teórica alrededor de un agujero negro a partir de la cual el retorno es físicamente imposible."
+            },
+            {
+              "id": 11,
+              "concept": "Vía Láctea",
+              "definition": "Nuestra galaxia espiral barrada, con más de 100.000 millones de estrellas y un agujero negro supermasivo central."
+            },
+            {
+              "id": 12,
+              "concept": "Sagitario A*",
+              "definition": "Agujero negro supermasivo ubicado en el centro de la Vía Láctea, con unos 4 millones de masas solares."
+            },
+            {
+              "id": 13,
+              "concept": "Galaxia de Andrómeda",
+              "definition": "Galaxia espiral más cercana de gran tamaño a la Vía Láctea, situada a unos 2,5 millones de años luz."
+            },
+            {
+              "id": 14,
+              "concept": "Año Luz",
+              "definition": "Unidad de distancia que equivale al recorrido de la luz en el vacío durante un año (~9,46 billones de km)."
+            },
+            {
+              "id": 15,
+              "concept": "Big Bang",
+              "definition": "Modelo cosmológico que describe la expansión del universo desde un estado inicial extremadamente denso y caliente."
+            },
+            {
+              "id": 16,
+              "concept": "Fondo Cósmico de Microondas",
+              "definition": "Radiación remanente del universo temprano detectada en todas direcciones, prueba clave del Big Bang."
+            },
+            {
+              "id": 17,
+              "concept": "Materia Oscura",
+              "definition": "Forma invisible de materia que no emite luz pero cuya gravedad explica la rotación rápida de las galaxias."
+            },
+            {
+              "id": 18,
+              "concept": "Energía Oscura",
+              "definition": "Componente misteriosa del cosmos responsable de la expansión acelerada del universo."
+            },
+            {
+              "id": 19,
+              "concept": "Exoplaneta",
+              "definition": "Planeta que orbita una estrella distinta del Sol; ya se han confirmado miles en nuestra galaxia."
+            },
+            {
+              "id": 20,
+              "concept": "Zona Habitable",
+              "definition": "Franja orbital alrededor de una estrella donde la temperatura permite la existencia de agua líquida en superficie."
+            }
+          ]
+        },
+        {
+          "id": "astro_03_exploracion_espacial",
+          "categoryId": "astronomia",
+          "title": "03. Exploración Espacial y Telescopios",
+          "isCustom": true,
+          "metadata": {
+            "course": "Astronomía",
+            "section": "exploracion-espacial",
+            "title": "03. Exploración Espacial y Telescopios",
+            "description": "20 conceptos sobre misiones históricas, telescopios espaciales y tecnología aeroespacial."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Sputnik 1",
+              "definition": "Primer satélite artificial lanzado con éxito en 1957, marcando el inicio de la era espacial."
+            },
+            {
+              "id": 2,
+              "concept": "Apolo 11",
+              "definition": "Misión tripulada de 1969 que logró el primer alunizaje humano con Neil Armstrong y Buzz Aldrin."
+            },
+            {
+              "id": 3,
+              "concept": "Estación Espacial Internacional (ISS)",
+              "definition": "Laboratorio orbital habitado de forma continua en órbita baja terrestre gracias a cooperación internacional."
+            },
+            {
+              "id": 4,
+              "concept": "Telescopio Hubble",
+              "definition": "Observatorio espacial lanzado en 1990 que revolucionó la astronomía con imágenes en luz visible y ultravioleta."
+            },
+            {
+              "id": 5,
+              "concept": "Telescopio James Webb (JWST)",
+              "definition": "Observatorio infrarrojo situado en el punto L2 que estudia las primeras galaxias y atmósferas de exoplanetas."
+            },
+            {
+              "id": 6,
+              "concept": "Voyager 1",
+              "definition": "Sonda espacial lanzada en 1977 que se convirtió en el objeto humano más lejano, ya en el espacio interestelar."
+            },
+            {
+              "id": 7,
+              "concept": "Rover Perseverance",
+              "definition": "Vehículo robótico de la NASA en Marte que busca signos de vida antigua y recolecta muestras del cráter Jezero."
+            },
+            {
+              "id": 8,
+              "concept": "Velocidad de Escape",
+              "definition": "Velocidad mínima que necesita un objeto para vencer la atracción gravitatoria de un planeta (~11,2 km/s en la Tierra)."
+            },
+            {
+              "id": 9,
+              "concept": "Órbita Baja Terrestre (LEO)",
+              "definition": "Región orbital entre 160 y 2.000 km de altitud donde operan la ISS y muchos satélites de observación."
+            },
+            {
+              "id": 10,
+              "concept": "Órbita Geoestacionaria",
+              "definition": "Órbita ecuatorial a ~35.786 km donde un satélite gira sincronizado con la Tierra pareciendo fijo en el cielo."
+            },
+            {
+              "id": 11,
+              "concept": "Punto de Lagrange L2",
+              "definition": "Posición de equilibrio gravitatorio detrás de la Tierra ideal para telescopios infrarrojos como el James Webb."
+            },
+            {
+              "id": 12,
+              "concept": "Asistencia Gravitatoria",
+              "definition": "Maniobra que usa la gravedad de un planeta para acelerar o cambiar la trayectoria de una sonda ahorrando combustible."
+            },
+            {
+              "id": 13,
+              "concept": "Cohete Multietapa",
+              "definition": "Vehículo lanzador que desprende tanques vacíos durante el ascenso para reducir peso y alcanzar órbita."
+            },
+            {
+              "id": 14,
+              "concept": "Escudo Térmico",
+              "definition": "Recubrimiento protector que absorbe el calor extremo de la fricción atmosférica durante la reentrada."
+            },
+            {
+              "id": 15,
+              "concept": "Espectroscopía",
+              "definition": "Técnica que analiza la luz descompuesta en colores para conocer composición química y velocidad de astros."
+            },
+            {
+              "id": 16,
+              "concept": "Radiotelescopio",
+              "definition": "Antena parabólica diseñada para captar ondas de radio emitidas por objetos cósmicos como púlsares y galaxias."
+            },
+            {
+              "id": 17,
+              "concept": "Microgravedad",
+              "definition": "Estado de caída libre continua en órbita que hace flotar a los astronautas y objetos dentro de una nave."
+            },
+            {
+              "id": 18,
+              "concept": "Traje Espacial (EMU)",
+              "definition": "Sistema presurizado autónomo que suministra oxígeno, regulación térmica y protección contra radiación en paseos espaciales."
+            },
+            {
+              "id": 19,
+              "concept": "Programa Artemis",
+              "definition": "Iniciativa internacional liderada por la NASA para regresar humanos a la Luna y establecer presencia sostenible."
+            },
+            {
+              "id": 20,
+              "concept": "Basura Espacial",
+              "definition": "Restos artificiales en órbita (etapas usadas, satélites inactivos y fragmentos) que suponen riesgo de colisión."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "botanica",
+      "title": "Botánica",
+      "description": "Anatomía vegetal, fotosíntesis, flores, semillas, árboles y ecosistemas verdes.",
+      "icon": "science",
+      "colorHex": "#16A34A",
+      "isCustom": true,
+      "topics": [
+        {
+          "id": "bot_01_anatomia_fotosintesis",
+          "categoryId": "botanica",
+          "title": "01. Anatomía Vegetal y Fotosíntesis",
+          "isCustom": true,
+          "metadata": {
+            "course": "Botánica",
+            "section": "anatomia-fotosintesis",
+            "title": "01. Anatomía Vegetal y Fotosíntesis",
+            "description": "20 conceptos sobre células vegetales, tejidos conductores, hojas y fotosíntesis."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Fotosíntesis",
+              "definition": "Proceso mediante el cual las plantas convierten luz solar, agua y CO2 en glucosa y oxígeno."
+            },
+            {
+              "id": 2,
+              "concept": "Clorofila",
+              "definition": "Pigmento verde alojado en los cloroplastos que absorbe la energía luminosa para impulsar la fotosíntesis."
+            },
+            {
+              "id": 3,
+              "concept": "Cloroplasto",
+              "definition": "Orgánulo exclusivo de células vegetales y algas donde se realiza la fotosíntesis."
+            },
+            {
+              "id": 4,
+              "concept": "Pared Celular",
+              "definition": "Cubierta rígida rica en celulosa que rodea la célula vegetal aportando soporte y protección."
+            },
+            {
+              "id": 5,
+              "concept": "Vacuola Central",
+              "definition": "Gran compartimento celular que almacena agua, nutrientes y mantiene la presión de turgencia."
+            },
+            {
+              "id": 6,
+              "concept": "Estomas",
+              "definition": "Poros microscópicos en el envés de las hojas que regulan el intercambio de CO2, oxígeno y vapor de agua."
+            },
+            {
+              "id": 7,
+              "concept": "Transpiración",
+              "definition": "Pérdida controlada de vapor de agua por los estomas que ayuda a impulsar la subida de savia desde la raíz."
+            },
+            {
+              "id": 8,
+              "concept": "Xilema",
+              "definition": "Tejido vascular encargado de transportar agua y sales minerales (savia bruta) desde las raíces hasta las hojas."
+            },
+            {
+              "id": 9,
+              "concept": "Floema",
+              "definition": "Tejido vascular que distribuye los azúcares elaborados (savia elaborada) desde las hojas al resto de la planta."
+            },
+            {
+              "id": 10,
+              "concept": "Raíz Principal",
+              "definition": "Órgano subterráneo que ancla la planta al suelo y absorbe agua y nutrientes minerales."
+            },
+            {
+              "id": 11,
+              "concept": "Pelos Absorbentes",
+              "definition": "Prolongaciones finas de las células epidérmicas de la raíz que multiplican la superficie de absorción."
+            },
+            {
+              "id": 12,
+              "concept": "Tallo",
+              "definition": "Estructura de soporte que eleva hojas y flores hacia la luz y contiene los vasos conductores."
+            },
+            {
+              "id": 13,
+              "concept": "Meristemo",
+              "definition": "Tejido vegetal formado por células indiferenciadas en división continua responsables del crecimiento."
+            },
+            {
+              "id": 14,
+              "concept": "Cutícula",
+              "definition": "Capa cerosa impermeable que recubre hojas y tallos jóvenes reduciendo la evaporación excesiva."
+            },
+            {
+              "id": 15,
+              "concept": "Fase Luminosa",
+              "definition": "Primera etapa de la fotosíntesis en los tilacoides donde se genera ATP, NADPH y se libera O2."
+            },
+            {
+              "id": 16,
+              "concept": "Ciclo de Calvin",
+              "definition": "Segunda etapa de la fotosíntesis en el estroma del cloroplasto donde se fija el CO2 para formar azúcares."
+            },
+            {
+              "id": 17,
+              "concept": "Respiración Celular Vegetal",
+              "definition": "Proceso mitocondrial continuo (día y noche) en el que la planta consume oxígeno para obtener energía de la glucosa."
+            },
+            {
+              "id": 18,
+              "concept": "Fototropismo",
+              "definition": "Respuesta de crecimiento direccional de los tallos orientándose hacia la fuente de luz."
+            },
+            {
+              "id": 19,
+              "concept": "Gravitropismo",
+              "definition": "Respuesta de crecimiento guiada por la gravedad: las raíces crecen hacia abajo y los tallos hacia arriba."
+            },
+            {
+              "id": 20,
+              "concept": "Turgencia",
+              "definition": "Firmeza de los tejidos vegetales cuando las vacuolas están llenas de agua; su pérdida produce marchitamiento."
+            }
+          ]
+        },
+        {
+          "id": "bot_02_flores_semillas",
+          "categoryId": "botanica",
+          "title": "02. Flores, Polinización y Semillas",
+          "isCustom": true,
+          "metadata": {
+            "course": "Botánica",
+            "section": "flores-semillas",
+            "title": "02. Flores, Polinización y Semillas",
+            "description": "20 conceptos sobre reproducción vegetal, polinizadores, frutos y germinación."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Angiospermas",
+              "definition": "Plantas vasculares con flores verdaderas y semillas protegidas dentro de un fruto."
+            },
+            {
+              "id": 2,
+              "concept": "Gimnospermas",
+              "definition": "Plantas vasculares con semillas desnudas sin fruto carnoso, como pinos, cipreses y abetos."
+            },
+            {
+              "id": 3,
+              "concept": "Sépalos",
+              "definition": "Piezas verdes externas de la flor que forman el cáliz y protegen el capullo antes de abrirse."
+            },
+            {
+              "id": 4,
+              "concept": "Pétalos",
+              "definition": "Estructuras coloreadas que forman la corola y atraen a insectos y aves polinizadores."
+            },
+            {
+              "id": 5,
+              "concept": "Estambre",
+              "definition": "Órgano reproductor masculino de la flor compuesto por filamento y antera productora de polen."
+            },
+            {
+              "id": 6,
+              "concept": "Pistilo (Carpelo)",
+              "definition": "Órgano reproductor femenino integrado por estigma, estilo y ovario con óvulos."
+            },
+            {
+              "id": 7,
+              "concept": "Polinización",
+              "definition": "Transferencia de granos de polen desde la antera hasta el estigma de una flor."
+            },
+            {
+              "id": 8,
+              "concept": "Polinización Entomófila",
+              "definition": "Transporte de polen realizado por insectos como abejas, mariposas y escarabajos."
+            },
+            {
+              "id": 9,
+              "concept": "Polinización Anemófila",
+              "definition": "Dispersión de polen mediante el viento, muy común en gramíneas, pinos y robles."
+            },
+            {
+              "id": 10,
+              "concept": "Néctar",
+              "definition": "Líquido azucarado secretado por las flores como recompensa energética para atraer polinizadores."
+            },
+            {
+              "id": 11,
+              "concept": "Fecundación Vegetal",
+              "definition": "Unión del gameto masculino del grano de polen con el óvulo para originar el embrión de la semilla."
+            },
+            {
+              "id": 12,
+              "concept": "Semilla",
+              "definition": "Estructura resistente que contiene el embrión vegetal, reservas nutritivas y cubierta protectora."
+            },
+            {
+              "id": 13,
+              "concept": "Endospermo",
+              "definition": "Tejido nutritivo dentro de la semilla que alimenta al embrión durante las primeras fases de germinación."
+            },
+            {
+              "id": 14,
+              "concept": "Cotiledón",
+              "definition": "Hoja embrionaria de la semilla que almacena o transfiere nutrientes al brote naciente."
+            },
+            {
+              "id": 15,
+              "concept": "Monocotiledónea",
+              "definition": "Planta con un solo cotiledón, nervaduras paralelas y flores en múltiplos de tres (ej. trigo, palmera)."
+            },
+            {
+              "id": 16,
+              "concept": "Dicotiledónea",
+              "definition": "Planta con dos cotiledones, nervaduras ramificadas y raíz pivotante (ej. roble, girasol)."
+            },
+            {
+              "id": 17,
+              "concept": "Germinación",
+              "definition": "Despertar metabólico de la semilla al recibir agua, oxígeno y temperatura adecuada para brotar."
+            },
+            {
+              "id": 18,
+              "concept": "Fruto",
+              "definition": "Ovario maduro y desarrollado tras la fecundación cuya función principal es proteger y dispersar las semillas."
+            },
+            {
+              "id": 19,
+              "concept": "Dispersión Zoócora",
+              "definition": "Transporte de semillas por animales, ya sea adheridas al pelaje o tras ingerir frutos carnosos."
+            },
+            {
+              "id": 20,
+              "concept": "Reproducción Asexual (Esqueje)",
+              "definition": "Propagación vegetativa que genera plantas genéticamente idénticas sin intervención de semillas."
+            }
+          ]
+        },
+        {
+          "id": "bot_03_ecosistemas_plantas",
+          "categoryId": "botanica",
+          "title": "03. Árboles, Ecosistemas y Plantas Útiles",
+          "isCustom": true,
+          "metadata": {
+            "course": "Botánica",
+            "section": "ecosistemas-plantas",
+            "title": "03. Árboles, Ecosistemas y Plantas Útiles",
+            "description": "20 conceptos sobre bosques, adaptaciones extremas, simbiosis y botánica aplicada."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Árbol Caducifolio",
+              "definition": "Árbol que pierde todas sus hojas en otoño/invierno para ahorrar agua y energía ante el frío (ej. haya, arce)."
+            },
+            {
+              "id": 2,
+              "concept": "Árbol Perennifolio",
+              "definition": "Árbol que mantiene follaje verde todo el año renovando sus hojas gradualmente (ej. encina, pino)."
+            },
+            {
+              "id": 3,
+              "concept": "Anillos de Crecimiento",
+              "definition": "Capas concéntricas de madera en el tronco que permiten estimar la edad del árbol y el clima pasado."
+            },
+            {
+              "id": 4,
+              "concept": "Micorriza",
+              "definition": "Simbiosis mutualista entre hongos del suelo y raíces que mejora drásticamente la absorción de fósforo y agua."
+            },
+            {
+              "id": 5,
+              "concept": "Fijación de Nitrógeno",
+              "definition": "Asociación de leguminosas con bacterias Rhizobium en nódulos radiculares para aprovechar nitrógeno atmosférico."
+            },
+            {
+              "id": 6,
+              "concept": "Planta Xerófita",
+              "definition": "Planta adaptada a climas áridos con espinas, cutícula gruesa y tejidos suculentos para retener agua (ej. cactus)."
+            },
+            {
+              "id": 7,
+              "concept": "Planta Epífita",
+              "definition": "Planta que crece apoyada sobre ramas de árboles sin parasitarlos, captando humedad del aire (ej. orquídeas)."
+            },
+            {
+              "id": 8,
+              "concept": "Planta Carnívora",
+              "definition": "Especie adaptada a suelos pobres en nitrógeno que atrapa insectos para complementar sus nutrientes."
+            },
+            {
+              "id": 9,
+              "concept": "Briófitas (Musgos)",
+              "definition": "Plantas no vasculares pequeñas que absorben humedad directamente y se reproducen mediante esporas."
+            },
+            {
+              "id": 10,
+              "concept": "Pteridófitas (Helechos)",
+              "definition": "Plantas vasculares sin semillas que poseen frondes y se reproducen por esporas ubicadas en soros."
+            },
+            {
+              "id": 11,
+              "concept": "Selva Tropical",
+              "definition": "Bioma de altísima biodiversidad y lluvia constante con vegetación estratificada en varios pisos."
+            },
+            {
+              "id": 12,
+              "concept": "Bosque Mediterráneo",
+              "definition": "Ecosistema de veranos secos e inviernos suaves dominado por encinas, alcornoques y matorral aromático."
+            },
+            {
+              "id": 13,
+              "concept": "Manglar",
+              "definition": "Bosque costero tropical adaptado a aguas salobres cuyas raíces aéreas protegen el litoral y sirven de vivero marino."
+            },
+            {
+              "id": 14,
+              "concept": "Aloe Vera",
+              "definition": "Planta suculenta ampliamente empleada por su gel interno con propiedades calmantes e hidratantes."
+            },
+            {
+              "id": 15,
+              "concept": "Manzanilla",
+              "definition": "Planta herbácea aromática tradicionalmente usada en infusiones por su efecto digestivo y suavizante."
+            },
+            {
+              "id": 16,
+              "concept": "Corteza de Sauce",
+              "definition": "Fuente natural histórica de salicina, compuesto precursor del ácido acetilsalicílico (aspirina)."
+            },
+            {
+              "id": 17,
+              "concept": "Sumidero de Carbono",
+              "definition": "Ecosistema vegetal que absorbe más CO2 atmosférico del que emite, ayudando a mitigar el cambio climático."
+            },
+            {
+              "id": 18,
+              "concept": "Alelopatía",
+              "definition": "Fenómeno por el cual ciertas plantas liberan sustancias químicas que inhiben el crecimiento de competidoras cercanas."
+            },
+            {
+              "id": 19,
+              "concept": "Banco de Semillas",
+              "definition": "Instalación de conservación que almacena semillas a bajas temperaturas para preservar la biodiversidad vegetal."
+            },
+            {
+              "id": 20,
+              "concept": "Deforestación",
+              "definition": "Pérdida masiva de cobertura forestal que provoca erosión del suelo, pérdida de hábitats y mayor CO2."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "informatica",
+      "title": "Informática",
+      "description": "Arquitectura de computadores, algoritmos, programación, redes y ciberseguridad.",
+      "icon": "code",
+      "colorHex": "#0284C7",
+      "isCustom": true,
+      "topics": [
+        {
+          "id": "inf_01_hardware_so",
+          "categoryId": "informatica",
+          "title": "01. Hardware, CPU y Sistemas Operativos",
+          "isCustom": true,
+          "metadata": {
+            "course": "Informática",
+            "section": "hardware-so",
+            "title": "01. Hardware, CPU y Sistemas Operativos",
+            "description": "20 conceptos clave sobre CPU, memoria, almacenamiento y el papel del sistema operativo."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "CPU",
+              "definition": "Unidad Central de Procesamiento encargada de interpretar y ejecutar las instrucciones de los programas."
+            },
+            {
+              "id": 2,
+              "concept": "ALU",
+              "definition": "Unidad Aritmético-Lógica dentro de la CPU que realiza cálculos matemáticos y operaciones lógicas."
+            },
+            {
+              "id": 3,
+              "concept": "Memoria RAM",
+              "definition": "Memoria volátil de acceso rápido donde residen el sistema operativo y los programas en ejecución."
+            },
+            {
+              "id": 4,
+              "concept": "Memoria Caché",
+              "definition": "Memoria ultrarrápida integrada junto a la CPU (L1, L2, L3) que reduce latencias de acceso a datos frecuentes."
+            },
+            {
+              "id": 5,
+              "concept": "SSD (Unidad de Estado Sólido)",
+              "definition": "Almacenamiento no volátil basado en memoria flash sin partes móviles, mucho más veloz que un disco HDD."
+            },
+            {
+              "id": 6,
+              "concept": "Placa Base",
+              "definition": "Circuito impreso principal que interconecta CPU, RAM, almacenamiento, tarjeta gráfica y periféricos."
+            },
+            {
+              "id": 7,
+              "concept": "GPU",
+              "definition": "Unidad de Procesamiento Gráfico diseñada para cálculos masivamente paralelos en gráficos 3D e IA."
+            },
+            {
+              "id": 8,
+              "concept": "Sistema Binario",
+              "definition": "Sistema numérico de base 2 (0 y 1) utilizado por los circuitos electrónicos digitales para representar datos."
+            },
+            {
+              "id": 9,
+              "concept": "Bit y Byte",
+              "definition": "Un bit es la unidad mínima de información (0 o 1); un byte agrupa 8 bits y permite 256 valores posibles."
+            },
+            {
+              "id": 10,
+              "concept": "UEFI / BIOS",
+              "definition": "Firmware que inicializa el hardware al encender el equipo y lanza el gestor de arranque del sistema operativo."
+            },
+            {
+              "id": 11,
+              "concept": "Sistema Operativo",
+              "definition": "Software base que gestiona el hardware, procesos, memoria, archivos y ofrece servicios a las aplicaciones."
+            },
+            {
+              "id": 12,
+              "concept": "Kernel (Núcleo)",
+              "definition": "Parte central privilegiada del sistema operativo que comunica directamente el software con el hardware."
+            },
+            {
+              "id": 13,
+              "concept": "Proceso",
+              "definition": "Instancia de un programa en ejecución con su propio espacio de memoria y recursos asignados."
+            },
+            {
+              "id": 14,
+              "concept": "Hilo (Thread)",
+              "definition": "Unidad ligera de ejecución dentro de un proceso que comparte memoria con otros hilos del mismo proceso."
+            },
+            {
+              "id": 15,
+              "concept": "Planificador (Scheduler)",
+              "definition": "Componente del SO que decide qué proceso o hilo usa la CPU en cada instante de tiempo."
+            },
+            {
+              "id": 16,
+              "concept": "Memoria Virtual",
+              "definition": "Técnica que combina RAM y almacenamiento en disco para ofrecer a cada proceso un espacio de memoria aislado."
+            },
+            {
+              "id": 17,
+              "concept": "Sistema de Archivos",
+              "definition": "Estructura lógica (NTFS, ext4, APFS) que organiza carpetas, ficheros y permisos en un disco."
+            },
+            {
+              "id": 18,
+              "concept": "Driver (Controlador)",
+              "definition": "Programa especializado que traduce órdenes genéricas del sistema operativo a un dispositivo hardware concreto."
+            },
+            {
+              "id": 19,
+              "concept": "Interrupción (IRQ)",
+              "definition": "Señal que avisa a la CPU de un evento urgente (tecla pulsada, paquete de red) para atenderlo de inmediato."
+            },
+            {
+              "id": 20,
+              "concept": "Virtualización",
+              "definition": "Tecnología que permite ejecutar varios sistemas operativos independientes sobre un mismo hardware físico."
+            }
+          ]
+        },
+        {
+          "id": "inf_02_algoritmos_datos",
+          "categoryId": "informatica",
+          "title": "02. Algoritmos, Estructuras de Datos y Programación",
+          "isCustom": true,
+          "metadata": {
+            "course": "Informática",
+            "section": "algoritmos-programacion",
+            "title": "02. Algoritmos, Estructuras de Datos y Programación",
+            "description": "20 conceptos fundamentales de programación, complejidad, estructuras y buenas prácticas."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Algoritmo",
+              "definition": "Secuencia finita, ordenada y sin ambigüedades de pasos diseñada para resolver un problema."
+            },
+            {
+              "id": 2,
+              "concept": "Notación Big-O",
+              "definition": "Forma matemática de expresar cómo crece el tiempo o la memoria de un algoritmo al aumentar los datos de entrada."
+            },
+            {
+              "id": 3,
+              "concept": "Array (Arreglo)",
+              "definition": "Estructura de datos contigua en memoria con acceso directo por índice en tiempo constante O(1)."
+            },
+            {
+              "id": 4,
+              "concept": "Lista Enlazada",
+              "definition": "Colección de nodos conectados mediante referencias donde insertar o borrar al inicio es muy eficiente."
+            },
+            {
+              "id": 5,
+              "concept": "Pila (Stack)",
+              "definition": "Estructura LIFO (Last In, First Out): el último elemento en entrar es el primero en salir."
+            },
+            {
+              "id": 6,
+              "concept": "Cola (Queue)",
+              "definition": "Estructura FIFO (First In, First Out): los elementos se atienden en estricto orden de llegada."
+            },
+            {
+              "id": 7,
+              "concept": "Tabla Hash (Map)",
+              "definition": "Estructura clave-valor que calcula un índice hash para buscar e insertar elementos en O(1) promedio."
+            },
+            {
+              "id": 8,
+              "concept": "Árbol Binario",
+              "definition": "Estructura jerárquica donde cada nodo tiene como máximo dos hijos (izquierdo y derecho)."
+            },
+            {
+              "id": 9,
+              "concept": "Grafo",
+              "definition": "Conjunto de vértices conectados por aristas usado para modelar mapas, redes sociales y rutas óptimas."
+            },
+            {
+              "id": 10,
+              "concept": "Búsqueda Binaria",
+              "definition": "Algoritmo eficiente O(log n) que localiza un elemento dividiendo repetidamente a la mitad una lista ordenada."
+            },
+            {
+              "id": 11,
+              "concept": "Recursividad",
+              "definition": "Técnica en la que una función se llama a sí misma reduciendo el problema hasta alcanzar un caso base."
+            },
+            {
+              "id": 12,
+              "concept": "Compilador",
+              "definition": "Herramienta que traduce código fuente completo a código máquina o bytecode antes de ejecutarse."
+            },
+            {
+              "id": 13,
+              "concept": "Intérprete",
+              "definition": "Programa que lee y ejecuta instrucciones de código fuente línea a línea en tiempo de ejecución."
+            },
+            {
+              "id": 14,
+              "concept": "Programación Orientada a Objetos",
+              "definition": "Paradigma basado en clases y objetos que agrupa estado y comportamiento con encapsulación y polimorfismo."
+            },
+            {
+              "id": 15,
+              "concept": "Encapsulación",
+              "definition": "Principio de ocultar el estado interno de un objeto exponiendo solo una interfaz pública controlada."
+            },
+            {
+              "id": 16,
+              "concept": "Inmutabilidad",
+              "definition": "Propiedad de un objeto cuyo estado no puede modificarse tras crearse, reduciendo errores de concurrencia."
+            },
+            {
+              "id": 17,
+              "concept": "Control de Versiones (Git)",
+              "definition": "Sistema distribuido que registra el historial de cambios del código y facilita ramas y trabajo en equipo."
+            },
+            {
+              "id": 18,
+              "concept": "Refactorización",
+              "definition": "Mejora de la estructura interna del código para hacerlo más claro y mantenible sin cambiar su comportamiento."
+            },
+            {
+              "id": 19,
+              "concept": "Prueba Unitaria",
+              "definition": "Test automatizado rápido que verifica el funcionamiento aislado de una función o clase concreta."
+            },
+            {
+              "id": 20,
+              "concept": "JSON",
+              "definition": "Formato textual ligero de pares clave-valor y listas ampliamente usado para configuración e intercambio de datos."
+            }
+          ]
+        },
+        {
+          "id": "inf_03_redes_ciberseguridad",
+          "categoryId": "informatica",
+          "title": "03. Redes, Internet y Ciberseguridad",
+          "isCustom": true,
+          "metadata": {
+            "course": "Informática",
+            "section": "redes-seguridad",
+            "title": "03. Redes, Internet y Ciberseguridad",
+            "description": "20 conceptos sobre protocolos de Internet, arquitectura web y protección de sistemas."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Dirección IP",
+              "definition": "Identificador numérico único que asigna una dirección a cada dispositivo dentro de una red (IPv4 o IPv6)."
+            },
+            {
+              "id": 2,
+              "concept": "DNS",
+              "definition": "Sistema de Nombres de Dominio que traduce nombres legibles (ej. github.com) en direcciones IP numéricas."
+            },
+            {
+              "id": 3,
+              "concept": "TCP",
+              "definition": "Protocolo de transporte orientado a conexión que garantiza entrega ordenada y sin pérdidas mediante confirmaciones."
+            },
+            {
+              "id": 4,
+              "concept": "UDP",
+              "definition": "Protocolo de transporte rápido sin conexión ideal para vídeo en directo, llamadas y videojuegos online."
+            },
+            {
+              "id": 5,
+              "concept": "HTTP / HTTPS",
+              "definition": "Protocolo de comunicación web; HTTPS añade cifrado TLS para proteger confidencialidad e integridad."
+            },
+            {
+              "id": 6,
+              "concept": "API REST",
+              "definition": "Interfaz web que expone recursos mediante URLs y métodos HTTP estándar (GET, POST, PUT, DELETE)."
+            },
+            {
+              "id": 7,
+              "concept": "Router",
+              "definition": "Dispositivo de red que encamina paquetes de datos entre diferentes redes locales e Internet."
+            },
+            {
+              "id": 8,
+              "concept": "Firewall (Cortafuegos)",
+              "definition": "Sistema de seguridad que filtra tráfico de red entrante y saliente según reglas definidas."
+            },
+            {
+              "id": 9,
+              "concept": "VPN",
+              "definition": "Red Privada Virtual que crea un túnel cifrado sobre una red pública para proteger privacidad y acceso remoto."
+            },
+            {
+              "id": 10,
+              "concept": "Cifrado Simétrico",
+              "definition": "Criptografía que emplea la misma clave secreta para cifrar y descifrar los datos de forma muy veloz."
+            },
+            {
+              "id": 11,
+              "concept": "Cifrado Asimétrico",
+              "definition": "Criptografía con pareja de clave pública y clave privada usada en TLS, firmas digitales y SSH."
+            },
+            {
+              "id": 12,
+              "concept": "Hash Criptográfico",
+              "definition": "Función unidireccional (como SHA-256) que genera una huella fija única para comprobar integridad."
+            },
+            {
+              "id": 13,
+              "concept": "HMAC",
+              "definition": "Código de autenticación de mensajes basado en hash y clave secreta para detectar alteraciones."
+            },
+            {
+              "id": 14,
+              "concept": "Salt (Sal Criptográfica)",
+              "definition": "Valor aleatorio único añadido antes de derivar claves o hashes para neutralizar ataques con tablas precalculadas."
+            },
+            {
+              "id": 15,
+              "concept": "Phishing",
+              "definition": "Técnica de ingeniería social que suplanta identidades legítimas para robar contraseñas o datos bancarios."
+            },
+            {
+              "id": 16,
+              "concept": "Autenticación 2FA",
+              "definition": "Verificación en dos factores que exige algo que sabes (contraseña) más algo que tienes (código/app)."
+            },
+            {
+              "id": 17,
+              "concept": "Inyección SQL",
+              "definition": "Vulnerabilidad que permite insertar código SQL malicioso en consultas mal construidas sin parámetros."
+            },
+            {
+              "id": 18,
+              "concept": "Principio de Mínimo Privilegio",
+              "definition": "Regla de seguridad por la que cada usuario o proceso recibe únicamente los permisos estrictamente necesarios."
+            },
+            {
+              "id": 19,
+              "concept": "Copia de Seguridad (Backup)",
+              "definition": "Respaldo periódico de datos críticos (regla 3-2-1) para recuperarse ante fallos o ransomware."
+            },
+            {
+              "id": 20,
+              "concept": "Zero Trust",
+              "definition": "Modelo de seguridad basado en \"nunca confiar, siempre verificar\" cada acceso aunque provenga de la red interna."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cocina",
+      "title": "Cocina",
+      "description": "Técnicas de cocción, cortes profesionales, especias, salsas madre y ciencia culinaria.",
+      "icon": "book",
+      "colorHex": "#EA580C",
+      "isCustom": true,
+      "topics": [
+        {
+          "id": "coc_01_tecnicas_cortes",
+          "categoryId": "cocina",
+          "title": "01. Técnicas de Cocción y Cortes Básicos",
+          "isCustom": true,
+          "metadata": {
+            "course": "Cocina",
+            "section": "tecnicas-cortes",
+            "title": "01. Técnicas de Cocción y Cortes Básicos",
+            "description": "20 fundamentos esenciales de cuchillo, mise en place y métodos de calor en cocina."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Mise en Place",
+              "definition": "Expresión francesa (\"todo en su sitio\"): preparar, pesar y cortar todos los ingredientes antes de encender el fuego."
+            },
+            {
+              "id": 2,
+              "concept": "Juliana",
+              "definition": "Corte en tiras finas y alargadas de unos 2 mm de grosor, ideal para verduras salteadas y ensaladas."
+            },
+            {
+              "id": 3,
+              "concept": "Brunoise",
+              "definition": "Corte en cubos diminutos de 1 a 2 mm obtenido a partir de tiras en juliana; perfecto para sofritos finos."
+            },
+            {
+              "id": 4,
+              "concept": "Mirepoix",
+              "definition": "Corte en dados irregulares medianos de cebolla, zanahoria y apio usado como base aromática de caldos y guisos."
+            },
+            {
+              "id": 5,
+              "concept": "Chiffonade",
+              "definition": "Técnica de enrollar hojas (albahaca, espinaca) y cortarlas en cintas muy finas sin machacarlas."
+            },
+            {
+              "id": 6,
+              "concept": "Saltear",
+              "definition": "Cocinar ingredientes cortados a fuego alto con poca grasa y movimiento constante para dorar sin cocer en su jugo."
+            },
+            {
+              "id": 7,
+              "concept": "Pochar / Sofreír",
+              "definition": "Cocinar suavemente verduras a fuego bajo en aceite o mantequilla hasta ablandarlas y caramelizar sin quemarlas."
+            },
+            {
+              "id": 8,
+              "concept": "Sellar",
+              "definition": "Dorar rápidamente la superficie de una carne o pescado a fuego fuerte para crear costra sabrosa."
+            },
+            {
+              "id": 9,
+              "concept": "Estofar",
+              "definition": "Cocción lenta y tapada con poco líquido que ablanda cortes duros concentrando intensamente los jugos."
+            },
+            {
+              "id": 10,
+              "concept": "Brasear",
+              "definition": "Combinación de sellado inicial a fuego alto seguido de una cocción larga y tapada en líquido aromático."
+            },
+            {
+              "id": 11,
+              "concept": "Blanquear",
+              "definition": "Sumergir un alimento brevemente en agua hirviendo y enfriarlo en agua con hielo para fijar color y textura."
+            },
+            {
+              "id": 12,
+              "concept": "Escalfar",
+              "definition": "Cocinar suavemente en líquido caliente por debajo del punto de ebullición (80-90 °C), ideal para huevos y pescados."
+            },
+            {
+              "id": 13,
+              "concept": "Al Vapor",
+              "definition": "Cocción mediante vapor de agua sin inmersión directa que preserva al máximo vitaminas, color y textura."
+            },
+            {
+              "id": 14,
+              "concept": "Hornear",
+              "definition": "Cocinar mediante calor seco envolvente dentro de un horno, fundamental en masas, asados y gratinados."
+            },
+            {
+              "id": 15,
+              "concept": "Gratinar",
+              "definition": "Dorar rápidamente la capa superior de un plato con calor intenso desde arriba (grill) para formar costra crujiente."
+            },
+            {
+              "id": 16,
+              "concept": "Confitar",
+              "definition": "Cocinar un ingrediente lentamente a baja temperatura sumergido en grasa (aceite o manteca) o en almíbar."
+            },
+            {
+              "id": 17,
+              "concept": "Desglasar",
+              "definition": "Añadir vino, caldo o agua a una sartén caliente para disolver los jugos tostados pegados al fondo y crear salsa."
+            },
+            {
+              "id": 18,
+              "concept": "Reducir",
+              "definition": "Hervir a fuego suave una salsa o caldo destapado para evaporar agua, espesar y concentrar el sabor."
+            },
+            {
+              "id": 19,
+              "concept": "Baño María",
+              "definition": "Calentamiento suave e indirecto colocando un recipiente sobre otro con agua caliente; perfecto para chocolate y flanes."
+            },
+            {
+              "id": 20,
+              "concept": "Reposo de la Carne",
+              "definition": "Dejar descansar un asado unos minutos fuera del fuego antes de cortar para que los jugos se redistribuyan."
+            }
+          ]
+        },
+        {
+          "id": "coc_02_salsas_sabores",
+          "categoryId": "cocina",
+          "title": "02. Especias, Salsas Madre y Sabores",
+          "isCustom": true,
+          "metadata": {
+            "course": "Cocina",
+            "section": "salsas-sabores",
+            "title": "02. Especias, Salsas Madre y Sabores",
+            "description": "20 conceptos sobre los 5 sabores, salsas clásicas, emulsiones y armonía aromática."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Umami",
+              "definition": "Quinto sabor básico (\"sabroso\"), presente en tomates maduros, parmesano, setas, salsa de soja y caldos largos."
+            },
+            {
+              "id": 2,
+              "concept": "Equilibrio de Sabores",
+              "definition": "Arte de armonizar salado, ácido, dulce, amargo y umami para que un plato resulte vibrante y redondo."
+            },
+            {
+              "id": 3,
+              "concept": "Roux",
+              "definition": "Mezcla cocinada a partes iguales de mantequilla y harina empleada como base espesante de salsas clásicas."
+            },
+            {
+              "id": 4,
+              "concept": "Bechamel",
+              "definition": "Salsa madre blanca elaborada con roux claro y leche infusionada con nuez moscada y pimienta."
+            },
+            {
+              "id": 5,
+              "concept": "Velouté",
+              "definition": "Salsa madre aterciopelada preparada ligando un roux rubio con caldo claro de ave, pescado o ternera."
+            },
+            {
+              "id": 6,
+              "concept": "Salsa Española",
+              "definition": "Salsa madre oscura hecha a base de roux tostado, fondo oscuro de carne y mirepoix."
+            },
+            {
+              "id": 7,
+              "concept": "Salsa Holandesa",
+              "definition": "Emulsión templada de yemas de huevo, mantequilla clarificada y zumo de limón, reina de los huevos Benedict."
+            },
+            {
+              "id": 8,
+              "concept": "Salsa de Tomate Clásica",
+              "definition": "Salsa madre elaborada con tomates cocinados lentamente con aromáticos y aceite de oliva."
+            },
+            {
+              "id": 9,
+              "concept": "Emulsión",
+              "definition": "Mezcla estable de dos líquidos inmiscibles (agua/ácido y grasa) como la mayonesa o la vinagreta."
+            },
+            {
+              "id": 10,
+              "concept": "Vinagreta Clásica",
+              "definition": "Emulsión básica habitualmente en proporción 3 partes de aceite por 1 parte de vinagre o limón más sal."
+            },
+            {
+              "id": 11,
+              "concept": "Fondo (Caldo Base)",
+              "definition": "Líquido aromático obtenido al cocer lentamente huesos, espinas o verduras sin sal añadida para usarlo en recetas."
+            },
+            {
+              "id": 12,
+              "concept": "Bouquet Garni",
+              "definition": "Ramillete atado de hierbas aromáticas (laurel, tomillo, perejil) que perfuma guisos y se retira al final."
+            },
+            {
+              "id": 13,
+              "concept": "Sofrito Mediterráneo",
+              "definition": "Base culinaria lenta de aceite de oliva, cebolla, ajo y tomate que aporta profundidad a arroces y guisos."
+            },
+            {
+              "id": 14,
+              "concept": "Tostar Especias",
+              "definition": "Calentar especias enteras en sartén seca unos segundos para despertar sus aceites esenciales antes de molerlas."
+            },
+            {
+              "id": 15,
+              "concept": "Pimentón de la Vera",
+              "definition": "Especia ahumada obtenida de pimientos secados con humo de encina, clave en guisos y adobos."
+            },
+            {
+              "id": 16,
+              "concept": "Azafrán",
+              "definition": "Estigmas secos de la flor Crocus sativus que aportan color dorado intenso y aroma floral único."
+            },
+            {
+              "id": 17,
+              "concept": "Comino",
+              "definition": "Semilla aromática terrosa y cálida imprescindible en currys, hummus, chilis y adobos."
+            },
+            {
+              "id": 18,
+              "concept": "Acidez de Remate",
+              "definition": "Toque final de limón o vinagre antes de servir que ilumina un guiso pesado sin volverlo agrio."
+            },
+            {
+              "id": 19,
+              "concept": "Salmuera",
+              "definition": "Solución de agua con sal en la que se sumergen carnes o aves antes de cocinar para ganar jugosidad."
+            },
+            {
+              "id": 20,
+              "concept": "Marinado",
+              "definition": "Reposo de un alimento en una mezcla aromática con aceite, hierbas y ácido para aromatizar y ablandar."
+            }
+          ]
+        },
+        {
+          "id": "coc_03_ciencia_panaderia",
+          "categoryId": "cocina",
+          "title": "03. Ciencia Culinaria, Panadería e Higiene",
+          "isCustom": true,
+          "metadata": {
+            "course": "Cocina",
+            "section": "ciencia-panaderia",
+            "title": "03. Ciencia Culinaria, Panadería e Higiene",
+            "description": "20 conceptos sobre reacción de Maillard, fermentación, masas y seguridad alimentaria."
+          },
+          "cards": [
+            {
+              "id": 1,
+              "concept": "Reacción de Maillard",
+              "definition": "Transformación química entre aminoácidos y azúcares (>140 °C) que crea el color dorado y aromas tostados irresistibles."
+            },
+            {
+              "id": 2,
+              "concept": "Caramelización",
+              "definition": "Oscurecimiento y desarrollo de notas dulces complejas al calentar azúcares puros a alta temperatura."
+            },
+            {
+              "id": 3,
+              "concept": "Gluten",
+              "definition": "Red proteica formada al hidratar y amasar harina de trigo que atrapa gas y da elasticidad al pan."
+            },
+            {
+              "id": 4,
+              "concept": "Harina de Fuerza",
+              "definition": "Harina con alto porcentaje de proteína (>12%) ideal para panes de fermentación larga y brioches."
+            },
+            {
+              "id": 5,
+              "concept": "Fermentación Alcohólica",
+              "definition": "Proceso en el que las levaduras consumen azúcares produciendo CO2 (que leva la masa) y aromas."
+            },
+            {
+              "id": 6,
+              "concept": "Masa Madre",
+              "definition": "Fermento natural vivo de harina y agua con levaduras salvajes y bacterias lácticas que aporta sabor y conservación."
+            },
+            {
+              "id": 7,
+              "concept": "Autólisis",
+              "definition": "Reposo inicial solo de harina y agua antes de añadir sal o levadura para desarrollar gluten con menos amasado."
+            },
+            {
+              "id": 8,
+              "concept": "Hidratación de Masa",
+              "definition": "Porcentaje de agua respecto al peso total de harina; mayor hidratación genera migas más alveoladas."
+            },
+            {
+              "id": 9,
+              "concept": "Punto de Humo",
+              "definition": "Temperatura a la que un aceite empieza a descomponerse generando humo y sabores amargos."
+            },
+            {
+              "id": 10,
+              "concept": "Gelatinización del Almidón",
+              "definition": "Absorción de agua e hinchamiento de los gránulos de almidón al calentarse, espesando cremas y pastas."
+            },
+            {
+              "id": 11,
+              "concept": "Desnaturalización Proteica",
+              "definition": "Cambio estructural de las proteínas por calor o ácido (como al cuajar un huevo o preparar ceviche)."
+            },
+            {
+              "id": 12,
+              "concept": "Merengue",
+              "definition": "Espuma estable de claras de huevo batidas con azúcar; puede ser francés, suizo o italiano."
+            },
+            {
+              "id": 13,
+              "concept": "Templado del Chocolate",
+              "definition": "Control preciso de temperaturas de fundido y enfriado para cristalizar manteca de cacao con brillo y chasquido."
+            },
+            {
+              "id": 14,
+              "concept": "Zona de Peligro Térmico",
+              "definition": "Rango entre 5 °C y 60 °C donde las bacterias patógenas se multiplican rápidamente en alimentos."
+            },
+            {
+              "id": 15,
+              "concept": "Contaminación Cruzada",
+              "definition": "Transferencia accidental de bacterias o alérgenos desde alimentos crudos a alimentos listos para consumir."
+            },
+            {
+              "id": 16,
+              "concept": "Cadena de Frío",
+              "definition": "Mantenimiento ininterrumpido de temperaturas seguras de refrigeración o congelación desde compra hasta consumo."
+            },
+            {
+              "id": 17,
+              "concept": "Descongelación Segura",
+              "definition": "Descongelar alimentos siempre dentro del frigorífico y nunca a temperatura ambiente prolongada."
+            },
+            {
+              "id": 18,
+              "concept": "Temperatura Interna Segura",
+              "definition": "Medición con termómetro en el centro del alimento (ej. 74 °C en aves) para garantizar inocuidad."
+            },
+            {
+              "id": 19,
+              "concept": "Cocción al Vacío (Sous-Vide)",
+              "definition": "Cocinar alimentos sellados al vacío en baño de agua con temperatura exacta controlada al grado."
+            },
+            {
+              "id": 20,
+              "concept": "Ósmosis en Cocina",
+              "definition": "Salida de agua de verduras o carnes al espolvorear sal, útil para quitar amargor a berenjenas o curar alimentos."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "school_tutorial_welcome",
+      "categoryId": "tutorial_bienvenida",
+      "topicId": "tutorial_memorix_01",
+      "title": "01. ¡Bienvenido a Memorix!",
+      "description": "El Prof. Memo y Memi te guían paso a paso por todas las herramientas de tu cuenta.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "greeting",
+          "boardTitle": "¡BIENVENIDO A MEMORIX!",
+          "text": "¡Hola! Soy el Prof. Memo y junto a nuestra mascota Memi te damos la bienvenida a tu nuevo espacio de estudio."
+        },
+        {
+          "id": 2,
+          "animation": "megaphone",
+          "boardTitle": "5 ASIGNATURAS LISTAS",
+          "text": "Hemos preparado para ti el Tutorial más 4 asignaturas completas: Astronomía, Botánica, Informática y Cocina."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "TARJETAS Y EDICIÓN TOTAL",
+          "text": "Cada asignatura tiene temas con 20 tarjetas reales. Puedes estudiarlas en 3D, editarlas o borrar cualquier tarjeta suelta."
+        },
+        {
+          "id": 4,
+          "animation": "compass",
+          "boardTitle": "CREA TUS ASIGNATURAS",
+          "text": "En la pestaña Crear encontrarás una zona dedicada para crear o editar asignaturas, temas, tarjetas y clases mías."
+        },
+        {
+          "id": 5,
+          "animation": "coding",
+          "boardTitle": "MODO VISUAL Y MODO JSON",
+          "text": "Por defecto creas tarjetas visualmente sin código, pero si prefieres JSON, Memi te guiará para respetar el formato."
+        },
+        {
+          "id": 6,
+          "animation": "juggling",
+          "boardTitle": "4 MINIJUEGOS CON TUS JSON",
+          "text": "Conectar Conceptos, Cartas Boca Abajo, Quiz Contrarreloj y Verdadero o Falso usan directamente tus tarjetas."
+        },
+        {
+          "id": 7,
+          "animation": "magic",
+          "boardTitle": "40 ANIMACIONES EN ESCUELA",
+          "text": "Cada tema puede tener su propia clase en la Escuela. ¡Ahora tengo 40 animaciones distintas para explicar sin aburrir!"
+        },
+        {
+          "id": 8,
+          "animation": "celebrating",
+          "boardTitle": "¡A MEMORIZAR!",
+          "text": "¡Todo listo! Explora tus 4 asignaturas o crea la tuya propia cuando quieras."
+        }
+      ]
+    },
+    {
+      "id": "school_astro_01",
+      "categoryId": "astronomia",
+      "topicId": "astro_01_sistema_solar",
+      "title": "01. Viaje Guiado por el Sistema Solar",
+      "description": "Recorre desde el Sol hasta Neptuno con el Prof. Memo y descubre los secretos de cada planeta.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "telescope",
+          "boardTitle": "EL SISTEMA SOLAR",
+          "text": "¡Ajusta el ocular del telescopio! Hoy emprendemos un viaje express por nuestro vecindario cósmico."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "EL SOL: 99,86% DE LA MASA",
+          "text": "En el centro reina el Sol. Su gravedad mantiene en órbitas elípticas a los 8 planetas, asteroides y cometas."
+        },
+        {
+          "id": 3,
+          "animation": "warning",
+          "boardTitle": "VENUS > MERCURIO 🔥",
+          "text": "¡Ojo al dato trampa! Aunque Mercurio está más cerca del Sol, Venus es más caliente por su brutal efecto invernadero."
+        },
+        {
+          "id": 4,
+          "animation": "astronaut",
+          "boardTitle": "TIERRA Y MARTE",
+          "text": "La Tierra es nuestro oasis de agua líquida; justo después está Marte, el Planeta Rojo del gigante Monte Olimpo."
+        },
+        {
+          "id": 5,
+          "animation": "mindBlown",
+          "boardTitle": "GIGANTES GASEOSOS",
+          "text": "Pasando el cinturón de asteroides llegan Júpiter y los espectaculares anillos de hielo de Saturno."
+        },
+        {
+          "id": 6,
+          "animation": "thinking",
+          "boardTitle": "URANO TUMBADO (98°)",
+          "text": "¿Sabías que Urano gira casi de lado? Y más allá, Neptuno desata vientos supersónicos helados."
+        },
+        {
+          "id": 7,
+          "animation": "compass",
+          "boardTitle": "UNIDAD ASTRONÓMICA (UA)",
+          "text": "Para no usar números interminables, medimos distancias internas en UA: la distancia media Tierra-Sol."
+        },
+        {
+          "id": 8,
+          "animation": "rocket",
+          "boardTitle": "¡20 TARJETAS DEL SISTEMA SOLAR!",
+          "text": "¡Motores al máximo! Pasa a las 20 tarjetas y pon a prueba tu conocimiento espacial en los juegos."
+        }
+      ]
+    },
+    {
+      "id": "school_astro_02",
+      "categoryId": "astronomia",
+      "topicId": "astro_02_estrellas_galaxias",
+      "title": "02. Vida de las Estrellas y Agujeros Negros",
+      "description": "De nebulosas a supernovas, púlsares, la Vía Láctea y la misteriosa materia oscura.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "wizard",
+          "boardTitle": "FÁBRICAS DE ESTRELLAS",
+          "text": "Las estrellas nacen dentro de gigantescas nebulosas cuando la gravedad comprime el gas hasta encender la fusión nuclear."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "SECUENCIA PRINCIPAL",
+          "text": "Durante miles de millones de años fusionan hidrógeno en helio. Así brilla hoy nuestro Sol."
+        },
+        {
+          "id": 3,
+          "animation": "eureka",
+          "boardTitle": "ENANAS BLANCAS Y SUPERNOVAS",
+          "text": "Las estrellas medianas acaban como enanas blancas; las más masivas explotan en supernovas creando elementos pesados."
+        },
+        {
+          "id": 4,
+          "animation": "mindBlown",
+          "boardTitle": "HORIZONTE DE SUCESOS",
+          "text": "Cuando una estrella colosal colapsa nace un agujero negro: pasada la frontera del horizonte de sucesos ni la luz escapa."
+        },
+        {
+          "id": 5,
+          "animation": "detective",
+          "boardTitle": "MATERIA Y ENERGÍA OSCURA",
+          "text": "¡Misterio cósmico! Casi todo el universo está hecho de materia oscura y energía oscura que aún investigamos."
+        },
+        {
+          "id": 6,
+          "animation": "reading",
+          "boardTitle": "VÍA LÁCTEA Y ANDRÓMEDA",
+          "text": "Vivimos en la Vía Láctea, con Sagitario A* en el centro, y Andrómeda brilla a 2,5 millones de años luz."
+        },
+        {
+          "id": 7,
+          "animation": "photograph",
+          "boardTitle": "FOTO DEL UNIVERSO JOVEN",
+          "text": "El Fondo Cósmico de Microondas es la fotografía más antigua del universo tras el Big Bang."
+        },
+        {
+          "id": 8,
+          "animation": "fireworks",
+          "boardTitle": "¡SUPERNOVA DE CONOCIMIENTO!",
+          "text": "¡Brutal! Ahora repasa las 20 tarjetas de estrellas y galaxias."
+        }
+      ]
+    },
+    {
+      "id": "school_astro_03",
+      "categoryId": "astronomia",
+      "topicId": "astro_03_exploracion_espacial",
+      "title": "03. Misiones Espaciales y Telescopios",
+      "description": "Del Sputnik y Apolo 11 al telescopio James Webb, Perseverance y maniobras orbitales.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "astronaut",
+          "boardTitle": "LA ERA ESPACIAL",
+          "text": "Todo comenzó en 1957 con el pequeño pitido de Sputnik 1 y dio un salto gigante con Apolo 11 en 1969."
+        },
+        {
+          "id": 2,
+          "animation": "rocket",
+          "boardTitle": "VELOCIDAD DE ESCAPE",
+          "text": "Para escapar de la gravedad terrestre un cohete multietapa necesita alcanzar ~11,2 km/s soltando tanques vacíos."
+        },
+        {
+          "id": 3,
+          "animation": "telescope",
+          "boardTitle": "HUBBLE VS JAMES WEBB",
+          "text": "El Hubble nos regaló vistas en luz visible; el James Webb observa en infrarrojo desde el punto L2."
+        },
+        {
+          "id": 4,
+          "animation": "superhero",
+          "boardTitle": "VOYAGER 1 Y PERSEVERANCE",
+          "text": "Voyager 1 ya navega en el espacio interestelar mientras Perseverance busca huellas de vida antigua en Marte."
+        },
+        {
+          "id": 5,
+          "animation": "explaining",
+          "boardTitle": "LEO Y ÓRBITA GEOESTACIONARIA",
+          "text": "La ISS vuela en órbita baja (LEO), mientras satélites de comunicaciones orbitan sincronizados a 35.786 km."
+        },
+        {
+          "id": 6,
+          "animation": "magic",
+          "boardTitle": "ASISTENCIA GRAVITATORIA",
+          "text": "Las sondas usan la gravedad de planetas como tirachinas cósmico para acelerar sin gastar combustible."
+        },
+        {
+          "id": 7,
+          "animation": "warning",
+          "boardTitle": "BASURA ESPACIAL ⚠️",
+          "text": "¡Ojo allá arriba! Miles de fragmentos en órbita viajan a velocidades de bala y amenazan satélites activos."
+        },
+        {
+          "id": 8,
+          "animation": "trophy",
+          "boardTitle": "¡EXPLORADOR ESTELAR!",
+          "text": "¡Misión cumplida! A dominar las 20 tarjetas de exploración espacial."
+        }
+      ]
+    },
+    {
+      "id": "school_bot_01",
+      "categoryId": "botanica",
+      "topicId": "bot_01_anatomia_fotosintesis",
+      "title": "01. Fotosíntesis y Arquitectura de las Plantas",
+      "description": "Descubre cómo funciona el xilema, floema, estomas y el motor solar de la clorofila.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "botanist",
+          "boardTitle": "EL MOTOR VERDE",
+          "text": "¡Hola naturalista! Hoy abrimos una hoja al microscopio para ver la fábrica solar más eficiente del planeta."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "FOTOSÍNTESIS Y CLOROFILA",
+          "text": "En los cloroplastos, la clorofila capta luz para transformar agua y CO2 en glucosa y oxígeno."
+        },
+        {
+          "id": 3,
+          "animation": "scientist",
+          "boardTitle": "FASE LUMINOSA Y CALVIN",
+          "text": "Primero la fase luminosa fabrica ATP y libera O2; después el Ciclo de Calvin fija el CO2 en azúcares."
+        },
+        {
+          "id": 4,
+          "animation": "watering",
+          "boardTitle": "XILEMA Y FLOEMA",
+          "text": "El xilema sube agua y minerales desde la raíz; el floema reparte la savia elaborada con azúcares."
+        },
+        {
+          "id": 5,
+          "animation": "thinking",
+          "boardTitle": "¿RESPIRO POR ESTOMAS?",
+          "text": "Los estomas son compuertas microscópicas que abren y cierran para tomar CO2 sin perder demasiada agua."
+        },
+        {
+          "id": 6,
+          "animation": "warning",
+          "boardTitle": "LAS PLANTAS TAMBIÉN RESPIRAN",
+          "text": "¡No lo olvides! De día hacen fotosíntesis, pero respiran oxígeno en sus mitocondrias las 24 horas."
+        },
+        {
+          "id": 7,
+          "animation": "meditating",
+          "boardTitle": "TURGENCIA Y TROPISMOS",
+          "text": "Las vacuolas llenas mantienen firme la planta, mientras el fototropismo guía los tallos hacia el sol."
+        },
+        {
+          "id": 8,
+          "animation": "celebrating",
+          "boardTitle": "¡FOTOSÍNTESIS DOMINADA!",
+          "text": "¡Genial! Ahora consolida estos 20 conceptos en Flashcards o Quiz Contrarreloj."
+        }
+      ]
+    },
+    {
+      "id": "school_bot_02",
+      "categoryId": "botanica",
+      "topicId": "bot_02_flores_semillas",
+      "title": "02. El Viaje de la Flor a la Semilla",
+      "description": "Angiospermas, polinizadores, estructura floral y el despertar de la germinación.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "painting",
+          "boardTitle": "COLORES CON PROPÓSITO",
+          "text": "Los pétalos coloridos y el néctar no existen para decorar jardines: son anuncios irresistibles para polinizadores."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "ANGIOSPERMAS VS GIMNOSPERMAS",
+          "text": "Las angiospermas protegen sus semillas dentro de frutos; las gimnospermas (como pinos) las dejan desnudas."
+        },
+        {
+          "id": 3,
+          "animation": "detective",
+          "boardTitle": "ESTAMBRES Y PISTILO",
+          "text": "El estambre produce polen (parte masculina) y el pistilo alberga los óvulos en el ovario (parte femenina)."
+        },
+        {
+          "id": 4,
+          "animation": "music",
+          "boardTitle": "ABEJAS Y VIENTO",
+          "text": "La polinización entomófila depende de insectos como abejas; la anemófila confía el polen al viento."
+        },
+        {
+          "id": 5,
+          "animation": "eureka",
+          "boardTitle": "DE ÓVULO A SEMILLA",
+          "text": "Tras la fecundación nace la semilla con su embrión y endospermo nutritivo protegido por el fruto."
+        },
+        {
+          "id": 6,
+          "animation": "botanist",
+          "boardTitle": "MONO Y DICOTILEDÓNEAS",
+          "text": "Fíjate en las hojas: un cotiledón y nervios paralelos en monocotiledóneas; dos cotiledones y nervios en red en dicotiledóneas."
+        },
+        {
+          "id": 7,
+          "animation": "watering",
+          "boardTitle": "GERMINACIÓN",
+          "text": "Con agua, oxígeno y temperatura adecuada, la semilla despierta y lanza su primer brote."
+        },
+        {
+          "id": 8,
+          "animation": "trophy",
+          "boardTitle": "¡EXPERTO EN FLORES!",
+          "text": "¡Brillante! Ya estás listo para repasar las 20 tarjetas de flores y semillas."
+        }
+      ]
+    },
+    {
+      "id": "school_bot_03",
+      "categoryId": "botanica",
+      "topicId": "bot_03_ecosistemas_plantas",
+      "title": "03. Bosques, Simbiosis y Supervivencia Vegetal",
+      "description": "Micorrizas, cactus xerófitos, plantas carnívoras, medicinas naturales y bancos de semillas.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "pirate",
+          "boardTitle": "TESOROS DEL BOSQUE",
+          "text": "¡Al abordaje botánico! Las plantas han conquistado desde desiertos abrasadores hasta selvas lluviosas."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "CADUCIFOLIOS Y PERENNIFOLIOS",
+          "text": "Los caducifolios sueltan hojas en otoño para resistir el frío; los perennifolios permanecen verdes todo el año."
+        },
+        {
+          "id": 3,
+          "animation": "mindBlown",
+          "boardTitle": "INTERNET SUBTERRÁNEO: MICORRIZAS",
+          "text": "Las micorrizas conectan hongos y raíces en simbiosis intercambiando azúcares por agua y fósforo."
+        },
+        {
+          "id": 4,
+          "animation": "superhero",
+          "boardTitle": "ADAPTACIONES EXTREMAS",
+          "text": "Los cactus xerófitos transforman hojas en espinas y las plantas carnívoras capturan insectos en suelos pobres."
+        },
+        {
+          "id": 5,
+          "animation": "reading",
+          "boardTitle": "ANILLOS DEL TIEMPO",
+          "text": "Cada anillo del tronco guarda la historia climática de un año completo de lluvia o sequía."
+        },
+        {
+          "id": 6,
+          "animation": "coffee",
+          "boardTitle": "FARMACIA NATURAL ☕",
+          "text": "De la manzanilla y el aloe vera hasta la corteza de sauce (precursora de la aspirina), la botánica cura."
+        },
+        {
+          "id": 7,
+          "animation": "warning",
+          "boardTitle": "PROTEJAMOS LOS SUMIDEROS",
+          "text": "Los bosques son sumideros de carbono vitales; frenar la deforestación y mantener bancos de semillas es clave."
+        },
+        {
+          "id": 8,
+          "animation": "king",
+          "boardTitle": "¡REY DEL MUNDO VERDE!",
+          "text": "¡Magistral! Pasa ahora por las 20 tarjetas de ecosistemas y plantas útiles."
+        }
+      ]
+    },
+    {
+      "id": "school_inf_01",
+      "categoryId": "informatica",
+      "topicId": "inf_01_hardware_so",
+      "title": "01. Por Dentro de tu Ordenador y el SO",
+      "description": "CPU, RAM, caché, procesos, hilos y cómo el kernel coordina todo el hardware.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "robot",
+          "boardTitle": "0101 · HARDWARE AL DESCUBIERTO",
+          "text": "¡Saludos humano! En el fondo tu ordenador solo entiende ceros y unos, pero los procesa a miles de millones por segundo."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "CPU, ALU Y CACHÉ",
+          "text": "La CPU ejecuta instrucciones, la ALU calcula y la memoria caché L1-L3 evita esperar a la RAM."
+        },
+        {
+          "id": 3,
+          "animation": "stopwatch",
+          "boardTitle": "RAM VS SSD",
+          "text": "La RAM es rapidísima pero volátil al apagar; el SSD guarda tus archivos permanentemente con memoria flash."
+        },
+        {
+          "id": 4,
+          "animation": "coding",
+          "boardTitle": "EL KERNEL Y EL SO",
+          "text": "Tras arrancar UEFI/BIOS, el kernel del Sistema Operativo reparte CPU, memoria y drivers entre tus apps."
+        },
+        {
+          "id": 5,
+          "animation": "thinking",
+          "boardTitle": "PROCESOS E HILOS",
+          "text": "Un proceso tiene su memoria aislada; varios hilos dentro de él comparten memoria para trabajar en paralelo."
+        },
+        {
+          "id": 6,
+          "animation": "exercising",
+          "boardTitle": "GPU PARALELA",
+          "text": "Mientras la CPU es ágil con tareas complejas, la GPU entrena músculos con miles de núcleos para gráficos e IA."
+        },
+        {
+          "id": 7,
+          "animation": "eureka",
+          "boardTitle": "MEMORIA VIRTUAL Y VIRTUALIZACIÓN",
+          "text": "La memoria virtual aísla procesos y la virtualización permite correr sistemas operativos completos dentro de otros."
+        },
+        {
+          "id": 8,
+          "animation": "celebrating",
+          "boardTitle": "¡ARQUITECTURA SUPERADA!",
+          "text": "¡Crack! Practica las 20 tarjetas de hardware y sistemas operativos."
+        }
+      ]
+    },
+    {
+      "id": "school_inf_02",
+      "categoryId": "informatica",
+      "topicId": "inf_02_algoritmos_datos",
+      "title": "02. Algoritmos, Estructuras y Código Limpio",
+      "description": "Big-O, pilas, colas, tablas hash, recursividad, Git y pruebas unitarias.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "coding",
+          "boardTitle": "PENSAR COMO ALGORITMO",
+          "text": "Un algoritmo no es magia: es una receta precisa y finita. Y Big-O mide si resistirá cuando los datos crezcan."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "ARRAYS, PILAS Y COLAS",
+          "text": "Array accede directo en O(1); Pila es LIFO como platos apilados; Cola es FIFO como la fila del cine."
+        },
+        {
+          "id": 3,
+          "animation": "ninja",
+          "boardTitle": "BÚSQUEDA BINARIA O(log n)",
+          "text": "En una lista ordenada, la búsqueda binaria parte el problema por la mitad en cada paso ¡a velocidad ninja!"
+        },
+        {
+          "id": 4,
+          "animation": "magic",
+          "boardTitle": "TABLAS HASH Y GRAFOS",
+          "text": "Las tablas hash localizan claves casi al instante y los grafos trazan rutas de mapas y redes sociales."
+        },
+        {
+          "id": 5,
+          "animation": "bugHunter",
+          "boardTitle": "CAZANDO BUGS CON TESTS",
+          "text": "¡Que no se escape ni un bug! Las pruebas unitarias, la inmutabilidad y refactorizar salvan proyectos reales."
+        },
+        {
+          "id": 6,
+          "animation": "laughing",
+          "boardTitle": "RECURSIVIDAD SIN CASO BASE",
+          "text": "¡JAJA! Si olvidas el caso base en una función recursiva... disfrutarás de un glorioso Stack Overflow."
+        },
+        {
+          "id": 7,
+          "animation": "reading",
+          "boardTitle": "GIT Y JSON",
+          "text": "Git guarda tu historia en ramas y JSON mueve datos limpios entre apps (¡igual que en Memorix!)."
+        },
+        {
+          "id": 8,
+          "animation": "trophy",
+          "boardTitle": "¡DEV NIVEL PRO!",
+          "text": "¡Fantástico! Ahora domina las 20 tarjetas de algoritmos y programación."
+        }
+      ]
+    },
+    {
+      "id": "school_inf_03",
+      "categoryId": "informatica",
+      "topicId": "inf_03_redes_ciberseguridad",
+      "title": "03. Internet, Protocolos y Ciberseguridad",
+      "description": "IP, DNS, TCP vs UDP, HTTPS, cifrado, hashes, phishing y arquitectura Zero Trust.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "compass",
+          "boardTitle": "CÓMO VIAJA UN PAQUETE",
+          "text": "Cuando escribes una web, el DNS traduce el nombre a una IP y los routers guían cada paquete hasta destino."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "TCP VS UDP",
+          "text": "TCP asegura que llegue todo completo y en orden; UDP prioriza velocidad bruta para vídeo y juegos online."
+        },
+        {
+          "id": 3,
+          "animation": "superhero",
+          "boardTitle": "HTTPS Y CIFRADO",
+          "text": "HTTPS añade TLS para que nadie espíe tus datos. El cifrado simétrico es veloz; el asimétrico usa clave pública y privada."
+        },
+        {
+          "id": 4,
+          "animation": "scientist",
+          "boardTitle": "HASH, HMAC Y SALT",
+          "text": "Un hash comprueba integridad, HMAC valida autenticidad con clave y el salt bloquea tablas precalculadas."
+        },
+        {
+          "id": 5,
+          "animation": "warning",
+          "boardTitle": "CUIDADO CON EL PHISHING 🎣",
+          "text": "¡Alerta! Nunca introduzcas claves desde enlaces sospechosos y activa siempre autenticación en dos pasos (2FA)."
+        },
+        {
+          "id": 6,
+          "animation": "detective",
+          "boardTitle": "INYECCIÓN SQL Y MÍNIMO PRIVILEGIO",
+          "text": "Usa consultas parametrizadas contra inyección SQL y concede solo los permisos mínimos necesarios."
+        },
+        {
+          "id": 7,
+          "animation": "sleepy",
+          "boardTitle": "DUERME TRANQUILO CON BACKUPS",
+          "text": "Con copias de seguridad 3-2-1, firewall y enfoque Zero Trust podrás descansar sin pesadillas digitales."
+        },
+        {
+          "id": 8,
+          "animation": "fireworks",
+          "boardTitle": "¡ESCUDO CIBER ACTIVADO!",
+          "text": "¡Impecable! Pon a prueba tus reflejos con las 20 tarjetas de redes y seguridad."
+        }
+      ]
+    },
+    {
+      "id": "school_coc_01",
+      "categoryId": "cocina",
+      "topicId": "coc_01_tecnicas_cortes",
+      "title": "01. Mise en Place, Cortes y Técnicas de Fuego",
+      "description": "Domina el cuchillo (juliana, brunoise), salteado, braseado, desglasado y reposo.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "chef",
+          "boardTitle": "¡BIENVENIDOS A LOS FOGONES!",
+          "text": "¡Gorro puesto y delantal listo! Antes de encender un solo fuego aplica la regla #1: Mise en Place."
+        },
+        {
+          "id": 2,
+          "animation": "ninja",
+          "boardTitle": "JULIANA, BRUNOISE Y CHIFFONADE",
+          "text": "Cortar uniforme no es estética: hace que todo se cocine al mismo tiempo. Juliana en tiras, brunoise en daditos."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "SALTEAR, POCHAR Y SELLAR",
+          "text": "Saltear usa fuego alto y movimiento; pochar ablanda suave a fuego lento; sellar crea costra dorada rápida."
+        },
+        {
+          "id": 4,
+          "animation": "watering",
+          "boardTitle": "BLANQUEAR Y ESCALFAR",
+          "text": "Blanquea verduras en agua hirviendo y hielo para verde brillante; escalfa por debajo del hervor para huevos sedosos."
+        },
+        {
+          "id": 5,
+          "animation": "eureka",
+          "boardTitle": "¡DESGLASAR ES ORO PURO!",
+          "text": "¿Ves eso tostado pegado al fondo de la sartén? No es suciedad: desglasa con vino o caldo y nace una salsa brutal."
+        },
+        {
+          "id": 6,
+          "animation": "coffee",
+          "boardTitle": "ESTOFADO Y BRASEADO SIN PRISA",
+          "text": "Los cortes duros se rinden ante el tiempo y el calor suave tapado, concentrando jugos irresistibles."
+        },
+        {
+          "id": 7,
+          "animation": "stopwatch",
+          "boardTitle": "REPOSA LA CARNE 5 MINUTOS",
+          "text": "¡No cortes el asado recién salido! Déjalo reposar unos minutos para que los jugos no se escapen a la tabla."
+        },
+        {
+          "id": 8,
+          "animation": "tasting",
+          "boardTitle": "¡A LA MESA, CHEF!",
+          "text": "¡Delicioso! Repasa las 20 tarjetas de cortes y técnicas de cocción."
+        }
+      ]
+    },
+    {
+      "id": "school_coc_02",
+      "categoryId": "cocina",
+      "topicId": "coc_02_salsas_sabores",
+      "title": "02. Salsas Madre, Especias y Magia del Umami",
+      "description": "Equilibra los 5 sabores, domina el roux, las emulsiones y los secretos aromáticos.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "tasting",
+          "boardTitle": "LOS 5 SABORES Y EL UMAMI",
+          "text": "Un plato memorable equilibra salado, dulce, ácido, amargo y umami (el sabor profundo de tomates, setas y quesos curados)."
+        },
+        {
+          "id": 2,
+          "animation": "explaining",
+          "boardTitle": "EL ROUX Y LAS SALSAS MADRE",
+          "text": "Con mantequilla y harina (roux) nacen la bechamel, la velouté y la española; suma tomate y holandesa y tienes las 5 clásicas."
+        },
+        {
+          "id": 3,
+          "animation": "juggling",
+          "boardTitle": "EMULSIONES EN EQUILIBRIO",
+          "text": "Aceite y agua no quieren mezclarse, pero batiendo bien con yema o mostaza creas mayonesas y vinagretas sedosas."
+        },
+        {
+          "id": 4,
+          "animation": "chef",
+          "boardTitle": "TOSTAR ESPECIAS EN SECO",
+          "text": "Tuesta comino o pimienta 30 segundos en sartén seca antes de moler: ¡el aroma se multiplica por diez!"
+        },
+        {
+          "id": 5,
+          "animation": "magic",
+          "boardTitle": "ACIDEZ DE REMATE ✨",
+          "text": "¿Un guiso sabe plano aunque tenga sal? Prueba unas gotas de limón o vinagre justo al final y verás cómo despierta."
+        },
+        {
+          "id": 6,
+          "animation": "reading",
+          "boardTitle": "SOFRITO Y BOUQUET GARNI",
+          "text": "Un buen fondo sin sal, un bouquet garni y un sofrito paciente son los cimientos invisibles de la alta cocina."
+        },
+        {
+          "id": 7,
+          "animation": "laughing",
+          "boardTitle": "SALMUERA Y MARINADOS",
+          "text": "Una salmuera hace maravillas con carnes magras para que nunca más queden secas como una suela."
+        },
+        {
+          "id": 8,
+          "animation": "celebrating",
+          "boardTitle": "¡PALADAR DE ESTRELLA!",
+          "text": "¡Bravo! Ahora memoriza las 20 tarjetas de salsas, especias y sabores."
+        }
+      ]
+    },
+    {
+      "id": "school_coc_03",
+      "categoryId": "cocina",
+      "topicId": "coc_03_ciencia_panaderia",
+      "title": "03. Ciencia Culinaria, Panadería y Seguridad",
+      "description": "Reacción de Maillard, gluten, masa madre, templado del chocolate e higiene alimentaria.",
+      "professorName": "Prof. Memo",
+      "isCustom": true,
+      "dialogues": [
+        {
+          "id": 1,
+          "animation": "scientist",
+          "boardTitle": "COCINAR ES QUÍMICA DELICIOSA",
+          "text": "Cada vez que cocinas ocurren reacciones fascinantes: hoy descubrimos la ciencia detrás del sabor y la textura."
+        },
+        {
+          "id": 2,
+          "animation": "mindBlown",
+          "boardTitle": "REACCIÓN DE MAILLARD (>140 °C)",
+          "text": "Proteínas + azúcares al calor seco crean cientos de moléculas aromáticas en la corteza del pan y las carnes doradas."
+        },
+        {
+          "id": 3,
+          "animation": "explaining",
+          "boardTitle": "GLUTEN, AUTÓLISIS Y MASA MADRE",
+          "text": "El gluten forma una red elástica que atrapa el CO2 de las levaduras o masa madre creando migas esponjosas."
+        },
+        {
+          "id": 4,
+          "animation": "eureka",
+          "boardTitle": "PUNTO DE HUMO Y ALMIDÓN",
+          "text": "Vigila el punto de humo de cada aceite para no amargar, y usa la gelatinización del almidón para espesar cremas."
+        },
+        {
+          "id": 5,
+          "animation": "painting",
+          "boardTitle": "MERENGUE Y CHOCOLATE TEMPLADO",
+          "text": "Controlar la temperatura al templar chocolate cristaliza la manteca de cacao logrando brillo espejo y chasquido."
+        },
+        {
+          "id": 6,
+          "animation": "warning",
+          "boardTitle": "ZONA DE PELIGRO (5 °C - 60 °C)",
+          "text": "¡Regla sagrada de higiene! Descongela siempre en nevera, evita contaminación cruzada y respeta la cadena de frío."
+        },
+        {
+          "id": 7,
+          "animation": "photograph",
+          "boardTitle": "TERMÓMETRO Y SOUS-VIDE",
+          "text": "Medir la temperatura interna (ej. 74 °C en aves) elimina adivinanzas y garantiza platos jugosos y seguros."
+        },
+        {
+          "id": 8,
+          "animation": "king",
+          "boardTitle": "¡MAESTRO DE LA CIENCIA CULINARIA!",
+          "text": "¡Espectacular! Pon a prueba estas 20 tarjetas en cualquiera de los 4 minijuegos."
+        }
+      ]
+    }
+  ]
+}
