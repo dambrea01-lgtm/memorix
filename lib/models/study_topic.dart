@@ -90,6 +90,13 @@ class StudyTopic {
   /// Indica si el temario fue guardado localmente por el usuario.
   final bool isCustom;
 
+  /// Título limpio sin prefijos numéricos heredados (como `"01. "` o `"2. "`)
+  /// para que el número del temario sea siempre dinámico e independiente del nombre.
+  String get displayTitle {
+    final cleaned = title.replaceFirst(RegExp(r'^\s*\d+\s*[\.\-\)]\s*'), '').trim();
+    return cleaned.isEmpty ? title.trim() : cleaned;
+  }
+
   /// Genera el formato JSON portable compatible con los prototipos web/escritorio.
   Map<String, dynamic> toPortableJson() => {
         'metadata': metadata.toJson(),

@@ -204,6 +204,28 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
     }
   }
 
+  /// Elimina TODAS las tarjetas del temario tras doble confirmación, conservando
+  /// el temario vacío para poder añadir nuevas tarjetas cuando se desee.
+  Future<void> _deleteAllCards(StudyTopic topic) async {
+    if (topic.cards.isEmpty) return;
+    final confirmed = await showDoubleConfirmDeleteDialog(
+      context,
+      itemLabel: 'todas las tarjetas de "${topic.displayTitle}"',
+      warningDetail:
+          'Se eliminarán las ${topic.cards.length} tarjetas de este temario. El temario seguirá existiendo vacío para que puedas añadir nuevas tarjetas.',
+    );
+    if (confirmed && mounted) {
+      await widget.store.updateTopicCards(topic.id, const []);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Se han eliminado todas las tarjetas del temario.'),
+          ),
+        );
+      }
+    }
+  }
+
   /// Elimina el temario entero con doble confirmación y regresa a la pantalla previa.
   Future<void> _deleteEntireTopic(StudyTopic topic) async {
     final confirmed = await showDoubleConfirmDeleteDialog(
@@ -245,7 +267,9 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              _vaultOnly ? 'Baúl · ${topic.title}' : topic.title,
+              _vaultOnly
+                  ? 'Baúl · ${topic.displayTitle}'
+                  : topic.displayTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -277,6 +301,109 @@ class _TopicCardsManagerScreenState extends State<TopicCardsManagerScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 children: [
+                  // Cabecera resumen del mazo con botón directo "Borrar todas".
+                  Container(
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF0369A1), Color(0xFF0284C7)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.style_rounded,
+                                color: Color(0xFFFDE047),
+                                size: 21,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    topic.displayTitle,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    topic.cards.isEmpty
+                                        ? 'Sin tarjetas · añade la primera'
+                                        : '${topic.cards.length} tarjetas · ${vaultCards.length} en Baúl',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFDE047),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (topic.cards.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.icon(
+                                onPressed: () => _showCardEditorDialog(topic),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: const Color(0xFF0369A1),
+                                ),
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: const Text(
+                                  'Añadir tarjeta',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: () => _deleteAllCards(topic),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFFFECACA),
+                                  side: BorderSide(
+                                    color: const Color(0xFFFCA5A5)
+                                        .withValues(alpha: 0.7),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.delete_sweep_outlined,
+                                  size: 18,
+                                ),
+                                label: const Text('Borrar todas'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
                   // Selector rápido en una fila entre Todas las tarjetas y el Baúl de revisión.
                   Container(
                     padding: const EdgeInsets.all(4),

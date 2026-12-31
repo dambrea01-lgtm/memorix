@@ -232,6 +232,34 @@ void main() {
         expect(store.profile.isLessonCompleted(astroLesson.id), isTrue);
         expect(store.profile.gamesCompletedCountForTopic(astroTopic.id), 2);
 
+        // Verificar que displayTitle quita prefijos numéricos heredados y es independiente del número.
+        const legacyNumbered = StudyTopic(
+          id: 'legacy_1',
+          categoryId: 'tutorial_bienvenida',
+          title: '02. Tema Independiente',
+          metadata: TopicMetadata(
+            course: 'Test',
+            section: 'test',
+            title: '02. Tema Independiente',
+            description: '',
+          ),
+          cards: [],
+        );
+        expect(legacyNumbered.displayTitle, 'Tema Independiente');
+
+        // Borrar temario 1 del Tutorial -> el antiguo temario 2 pasa automáticamente a posición 1.
+        await tester.runAsync(
+          () => store.deleteCustomTopic('tutorial_memorix_01'),
+        );
+        expect(
+          store.categoryById('tutorial_bienvenida')!.topics.first.id,
+          'tutorial_memorix_02',
+        );
+        expect(
+          store.categoryById('tutorial_bienvenida')!.topics.first.displayTitle,
+          'Tarjetas 3D, Clasificación y Baúl',
+        );
+
         // Borrar todas las asignaturas -> juegos bloqueados.
         for (final cat in List.of(store.categories)) {
           await tester.runAsync(() => store.deleteCategory(cat.id));
@@ -293,6 +321,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
+
+        // Verificar insignia creativa independiente de número de temario (TEMA 01).
+        expect(find.text('TEMA'), findsWidgets);
+        expect(find.text('01'), findsWidgets);
 
         // Verificar los iconos creativos de gestión (tarjetas y diálogos) y alineación derecha.
         await tester.scrollUntilVisible(
@@ -375,6 +407,15 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.text('Borrar todas'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Sacar del baúl'),
+          240,
+          scrollable: find.descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          ).first,
+        );
         expect(find.text('Sacar del baúl'), findsOneWidget);
 
         // Volver del Baúl a la asignatura y abrir el gestor profesional de diálogos.

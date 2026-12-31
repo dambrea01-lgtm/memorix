@@ -406,7 +406,9 @@ class CategoryDetailScreen extends StatelessWidget {
                       ),
                     )
                   else
-                    ...category.topics.map((topic) {
+                    ...List.generate(category.topics.length, (topicIndex) {
+                      final topic = category.topics[topicIndex];
+                      final topicNumber = topicIndex + 1;
                       final linkedLesson = store.lessonForTopic(topic.id);
                       final cardsDone =
                           store.profile.isFlashcardsCompleted(topic.id);
@@ -427,17 +429,22 @@ class CategoryDetailScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Título del tema y menú de acciones.
+                                // Icono creativo del número dinámico del temario + nombre independiente.
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    _CreativeTopicNumberBadge(
+                                      number: topicNumber,
+                                      accent: accent,
+                                    ),
+                                    const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            topic.title,
+                                            topic.displayTitle,
                                             style: const TextStyle(
                                               fontSize: 17,
                                               fontWeight: FontWeight.w900,
@@ -666,6 +673,95 @@ class CategoryDetailScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Insignia creativa e independiente para el número dinámico de cada temario.
+///
+/// Calcula su numeración (`01`, `02`, `03`...) según la posición real del tema
+/// dentro de la asignatura: si se borra el tema 1, el tema 2 pasa automáticamente
+/// a lucir el número `01` sin tocar su nombre.
+class _CreativeTopicNumberBadge extends StatelessWidget {
+  const _CreativeTopicNumberBadge({
+    required this.number,
+    required this.accent,
+  });
+
+  final int number;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = Color.lerp(accent, const Color(0xFF0F172A), 0.32)!;
+    final formatted = number.toString().padLeft(2, '0');
+
+    return Tooltip(
+      message: 'Temario #$number',
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [accent, secondary],
+          ),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.45),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.28),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 4,
+              right: 5,
+              child: Container(
+                width: 5,
+                height: 5,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFDE047),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'TEMA',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 7.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.7,
+                    height: 1.0,
+                  ),
+                ),
+                Text(
+                  formatted,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

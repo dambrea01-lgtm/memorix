@@ -12,12 +12,12 @@
         {
           "id": "tutorial_memorix_01",
           "categoryId": "tutorial_bienvenida",
-          "title": "01. Primeros Pasos y Asignaturas",
+          "title": "Primeros Pasos y Asignaturas",
           "isCustom": true,
           "metadata": {
             "course": "Tutorial",
             "section": "primeros-pasos",
-            "title": "01. Primeros Pasos y Asignaturas",
+            "title": "Primeros Pasos y Asignaturas",
             "description": "Cómo organizarte en Asignaturas y Temas, usar el buscador, los 30 sprites y tu barra de nivel."
           },
           "cards": [
@@ -56,12 +56,12 @@
         {
           "id": "tutorial_memorix_02",
           "categoryId": "tutorial_bienvenida",
-          "title": "02. Tarjetas 3D, Clasificación y Baúl",
+          "title": "Tarjetas 3D, Clasificación y Baúl",
           "isCustom": true,
           "metadata": {
             "course": "Tutorial",
             "section": "tarjetas-baul",
-            "title": "02. Tarjetas 3D, Clasificación y Baúl",
+            "title": "Tarjetas 3D, Clasificación y Baúl",
             "description": "Domina el visor 3D, las 4 etiquetas de color en una fila y el Baúl de revisión en cuarentena."
           },
           "cards": [
@@ -100,12 +100,12 @@
         {
           "id": "tutorial_memorix_03",
           "categoryId": "tutorial_bienvenida",
-          "title": "03. Los 4 Minijuegos Educativos",
+          "title": "Los 4 Minijuegos Educativos",
           "isCustom": true,
           "metadata": {
             "course": "Tutorial",
             "section": "minijuegos",
-            "title": "03. Los 4 Minijuegos Educativos",
+            "title": "Los 4 Minijuegos Educativos",
             "description": "Conoce los 4 juegos que se generan automáticamente a partir de tus tarjetas para fijar la memoria."
           },
           "cards": [
@@ -144,12 +144,12 @@
         {
           "id": "tutorial_memorix_04",
           "categoryId": "tutorial_bienvenida",
-          "title": "04. Clases del Profesor Memo y 50 Animaciones",
+          "title": "Clases del Profesor Memo y 50 Animaciones",
           "isCustom": true,
           "metadata": {
             "course": "Tutorial",
             "section": "profesor-memo",
-            "title": "04. Clases del Profesor Memo y 50 Animaciones",
+            "title": "Clases del Profesor Memo y 50 Animaciones",
             "description": "Cómo disfrutar del aula animada en Flutter Flame, sus 50 animaciones y el editor de diálogos."
           },
           "cards": [
@@ -188,12 +188,12 @@
         {
           "id": "tutorial_memorix_05",
           "categoryId": "tutorial_bienvenida",
-          "title": "05. Crear Contenido, Modo Avanzado y Seguridad",
+          "title": "Crear Contenido, Modo Avanzado y Seguridad",
           "isCustom": true,
           "metadata": {
             "course": "Tutorial",
             "section": "crear-seguridad",
-            "title": "05. Crear Contenido, Modo Avanzado y Seguridad",
+            "title": "Crear Contenido, Modo Avanzado y Seguridad",
             "description": "Crea tus propias asignaturas, temas y clases en Modo Fácil o Modo Avanzado con tu cuenta cifrada."
           },
           "cards": [
@@ -242,12 +242,12 @@
         {
           "id": "astro_01_sistema_solar",
           "categoryId": "astronomia",
-          "title": "01. El Sistema Solar y sus Planetas",
+          "title": "El Sistema Solar y sus Planetas",
           "isCustom": true,
           "metadata": {
             "course": "Astronomía",
             "section": "sistema-solar",
-            "title": "01. El Sistema Solar y sus Planetas",
+            "title": "El Sistema Solar y sus Planetas",
             "description": "20 conceptos esenciales sobre el Sol, los 8 planetas, lunas, cometas y órbitas."
           },
           "cards": [
@@ -356,12 +356,12 @@
         {
           "id": "astro_02_estrellas_galaxias",
           "categoryId": "astronomia",
-          "title": "02. Estrellas, Galaxias y Agujeros Negros",
+          "title": "Estrellas, Galaxias y Agujeros Negros",
           "isCustom": true,
           "metadata": {
             "course": "Astronomía",
             "section": "estrellas-galaxias",
-            "title": "02. Estrellas, Galaxias y Agujeros Negros",
+            "title": "Estrellas, Galaxias y Agujeros Negros",
             "description": "20 conceptos clave sobre evolución estelar, tipos de galaxias y cosmología."
           },
           "cards": [
@@ -470,12 +470,12 @@
         {
           "id": "astro_03_exploracion_espacial",
           "categoryId": "astronomia",
-          "title": "03. Exploración Espacial y Telescopios",
+          "title": "Exploración Espacial y Telescopios",
           "isCustom": true,
           "metadata": {
             "course": "Astronomía",
             "section": "exploracion-espacial",
-            "title": "03. Exploración Espacial y Telescopios",
+            "title": "Exploración Espacial y Telescopios",
             "description": "20 conceptos sobre misiones históricas, telescopios espaciales y tecnología aeroespacial."
           },
           "cards": [
@@ -594,12 +594,12 @@
         {
           "id": "bot_01_anatomia_fotosintesis",
           "categoryId": "botanica",
-          "title": "01. Anatomía Vegetal y Fotosíntesis",
+          "title": "Anatomía Vegetal y Fotosíntesis",
           "isCustom": true,
           "metadata": {
             "course": "Botánica",
             "section": "anatomia-fotosintesis",
-            "title": "01. Anatomía Vegetal y Fotosíntesis",
+            "title": "Anatomía Vegetal y Fotosíntesis",
             "description": "20 conceptos sobre células vegetales, tejidos conductores, hojas y fotosíntesis."
           },
           "cards": [
@@ -708,12 +708,12 @@
         {
           "id": "bot_02_flores_semillas",
           "categoryId": "botanica",
-          "title": "02. Flores, Polinización y Semillas",
+          "title": "Flores, Polinización y Semillas",
           "isCustom": true,
           "metadata": {
             "course": "Botánica",
             "section": "flores-semillas",
-            "title": "02. Flores, Polinización y Semillas",
+            "title": "Flores, Polinización y Semillas",
             "description": "20 conceptos sobre reproducción vegetal, polinizadores, frutos y germinación."
           },
           "cards": [
@@ -822,12 +822,12 @@
         {
           "id": "bot_03_ecosistemas_plantas",
           "categoryId": "botanica",
-          "title": "03. Árboles, Ecosistemas y Plantas Útiles",
+          "title": "Árboles, Ecosistemas y Plantas Útiles",
           "isCustom": true,
           "metadata": {
             "course": "Botánica",
             "section": "ecosistemas-plantas",
-            "title": "03. Árboles, Ecosistemas y Plantas Útiles",
+            "title": "Árboles, Ecosistemas y Plantas Útiles",
             "description": "20 conceptos sobre bosques, adaptaciones extremas, simbiosis y botánica aplicada."
           },
           "cards": [
@@ -946,12 +946,12 @@
         {
           "id": "inf_01_hardware_so",
           "categoryId": "informatica",
-          "title": "01. Hardware, CPU y Sistemas Operativos",
+          "title": "Hardware, CPU y Sistemas Operativos",
           "isCustom": true,
           "metadata": {
             "course": "Informática",
             "section": "hardware-so",
-            "title": "01. Hardware, CPU y Sistemas Operativos",
+            "title": "Hardware, CPU y Sistemas Operativos",
             "description": "20 conceptos clave sobre CPU, memoria, almacenamiento y el papel del sistema operativo."
           },
           "cards": [
@@ -1060,12 +1060,12 @@
         {
           "id": "inf_02_algoritmos_datos",
           "categoryId": "informatica",
-          "title": "02. Algoritmos, Estructuras de Datos y Programación",
+          "title": "Algoritmos, Estructuras de Datos y Programación",
           "isCustom": true,
           "metadata": {
             "course": "Informática",
             "section": "algoritmos-programacion",
-            "title": "02. Algoritmos, Estructuras de Datos y Programación",
+            "title": "Algoritmos, Estructuras de Datos y Programación",
             "description": "20 conceptos fundamentales de programación, complejidad, estructuras y buenas prácticas."
           },
           "cards": [
@@ -1174,12 +1174,12 @@
         {
           "id": "inf_03_redes_ciberseguridad",
           "categoryId": "informatica",
-          "title": "03. Redes, Internet y Ciberseguridad",
+          "title": "Redes, Internet y Ciberseguridad",
           "isCustom": true,
           "metadata": {
             "course": "Informática",
             "section": "redes-seguridad",
-            "title": "03. Redes, Internet y Ciberseguridad",
+            "title": "Redes, Internet y Ciberseguridad",
             "description": "20 conceptos sobre protocolos de Internet, arquitectura web y protección de sistemas."
           },
           "cards": [
@@ -1298,12 +1298,12 @@
         {
           "id": "coc_01_tecnicas_cortes",
           "categoryId": "cocina",
-          "title": "01. Técnicas de Cocción y Cortes Básicos",
+          "title": "Técnicas de Cocción y Cortes Básicos",
           "isCustom": true,
           "metadata": {
             "course": "Cocina",
             "section": "tecnicas-cortes",
-            "title": "01. Técnicas de Cocción y Cortes Básicos",
+            "title": "Técnicas de Cocción y Cortes Básicos",
             "description": "20 fundamentos esenciales de cuchillo, mise en place y métodos de calor en cocina."
           },
           "cards": [
@@ -1412,12 +1412,12 @@
         {
           "id": "coc_02_salsas_sabores",
           "categoryId": "cocina",
-          "title": "02. Especias, Salsas Madre y Sabores",
+          "title": "Especias, Salsas Madre y Sabores",
           "isCustom": true,
           "metadata": {
             "course": "Cocina",
             "section": "salsas-sabores",
-            "title": "02. Especias, Salsas Madre y Sabores",
+            "title": "Especias, Salsas Madre y Sabores",
             "description": "20 conceptos sobre los 5 sabores, salsas clásicas, emulsiones y armonía aromática."
           },
           "cards": [
@@ -1526,12 +1526,12 @@
         {
           "id": "coc_03_ciencia_panaderia",
           "categoryId": "cocina",
-          "title": "03. Ciencia Culinaria, Panadería e Higiene",
+          "title": "Ciencia Culinaria, Panadería e Higiene",
           "isCustom": true,
           "metadata": {
             "course": "Cocina",
             "section": "ciencia-panaderia",
-            "title": "03. Ciencia Culinaria, Panadería e Higiene",
+            "title": "Ciencia Culinaria, Panadería e Higiene",
             "description": "20 conceptos sobre reacción de Maillard, fermentación, masas y seguridad alimentaria."
           },
           "cards": [
@@ -1645,7 +1645,7 @@
       "id": "school_tutorial_welcome",
       "categoryId": "tutorial_bienvenida",
       "topicId": "tutorial_memorix_01",
-      "title": "01. ¡Bienvenido a Memorix!",
+      "title": "¡Bienvenido a Memorix!",
       "description": "El Profesor Memo y Memi te presentan tus asignaturas, sprites y tu barra de progreso.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -1704,7 +1704,7 @@
       "id": "school_tutorial_02_cards",
       "categoryId": "tutorial_bienvenida",
       "topicId": "tutorial_memorix_02",
-      "title": "02. Tarjetas 3D y el Baúl de Revisión",
+      "title": "Tarjetas 3D y el Baúl de Revisión",
       "description": "Aprende a clasificar tus tarjetas por color e icono y a enviarlas al Baúl en cuarentena.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -1763,7 +1763,7 @@
       "id": "school_tutorial_03_games",
       "categoryId": "tutorial_bienvenida",
       "topicId": "tutorial_memorix_03",
-      "title": "03. Entrena con los 4 Minijuegos",
+      "title": "Entrena con los 4 Minijuegos",
       "description": "Descubre cómo tus tarjetas se transforman automáticamente en 4 minijuegos educativos.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -1822,7 +1822,7 @@
       "id": "school_tutorial_04_classroom",
       "categoryId": "tutorial_bienvenida",
       "topicId": "tutorial_memorix_04",
-      "title": "04. El Aula del Profesor Memo (50 Animaciones)",
+      "title": "El Aula del Profesor Memo (50 Animaciones)",
       "description": "Todo sobre mis 50 animaciones en Flutter Flame, las apariciones de Memi y la edición de diálogos.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -1881,7 +1881,7 @@
       "id": "school_tutorial_05_editor",
       "categoryId": "tutorial_bienvenida",
       "topicId": "tutorial_memorix_05",
-      "title": "05. Crear Temarios, Modo Avanzado y Seguridad",
+      "title": "Crear Temarios, Modo Avanzado y Seguridad",
       "description": "Domina el Estudio de Creación (Modo Fácil y Modo Avanzado) y la protección local de tu cuenta.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -1940,7 +1940,7 @@
       "id": "school_astro_01",
       "categoryId": "astronomia",
       "topicId": "astro_01_sistema_solar",
-      "title": "01. Viaje Guiado por el Sistema Solar",
+      "title": "Viaje Guiado por el Sistema Solar",
       "description": "Recorre desde el Sol hasta Neptuno con el Profesor Memo y descubre los secretos de cada planeta.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -1999,7 +1999,7 @@
       "id": "school_astro_02",
       "categoryId": "astronomia",
       "topicId": "astro_02_estrellas_galaxias",
-      "title": "02. Vida de las Estrellas y Agujeros Negros",
+      "title": "Vida de las Estrellas y Agujeros Negros",
       "description": "De nebulosas a supernovas, púlsares, la Vía Láctea y la misteriosa materia oscura.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2058,7 +2058,7 @@
       "id": "school_astro_03",
       "categoryId": "astronomia",
       "topicId": "astro_03_exploracion_espacial",
-      "title": "03. Misiones Espaciales y Telescopios",
+      "title": "Misiones Espaciales y Telescopios",
       "description": "Del Sputnik y Apolo 11 al telescopio James Webb, Perseverance y maniobras orbitales.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2117,7 +2117,7 @@
       "id": "school_bot_01",
       "categoryId": "botanica",
       "topicId": "bot_01_anatomia_fotosintesis",
-      "title": "01. Fotosíntesis y Arquitectura de las Plantas",
+      "title": "Fotosíntesis y Arquitectura de las Plantas",
       "description": "Descubre cómo funciona el xilema, floema, estomas y el motor solar de la clorofila.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2176,7 +2176,7 @@
       "id": "school_bot_02",
       "categoryId": "botanica",
       "topicId": "bot_02_flores_semillas",
-      "title": "02. El Viaje de la Flor a la Semilla",
+      "title": "El Viaje de la Flor a la Semilla",
       "description": "Angiospermas, polinizadores, estructura floral y el despertar de la germinación.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2235,7 +2235,7 @@
       "id": "school_bot_03",
       "categoryId": "botanica",
       "topicId": "bot_03_ecosistemas_plantas",
-      "title": "03. Bosques, Simbiosis y Supervivencia Vegetal",
+      "title": "Bosques, Simbiosis y Supervivencia Vegetal",
       "description": "Micorrizas, cactus xerófitos, plantas carnívoras, medicinas naturales y bancos de semillas.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2294,7 +2294,7 @@
       "id": "school_inf_01",
       "categoryId": "informatica",
       "topicId": "inf_01_hardware_so",
-      "title": "01. Por Dentro de tu Ordenador y el SO",
+      "title": "Por Dentro de tu Ordenador y el SO",
       "description": "CPU, RAM, caché, procesos, hilos y cómo el kernel coordina todo el hardware.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2353,7 +2353,7 @@
       "id": "school_inf_02",
       "categoryId": "informatica",
       "topicId": "inf_02_algoritmos_datos",
-      "title": "02. Algoritmos, Estructuras y Código Limpio",
+      "title": "Algoritmos, Estructuras y Código Limpio",
       "description": "Big-O, pilas, colas, tablas hash, recursividad, Git y pruebas unitarias.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2412,7 +2412,7 @@
       "id": "school_inf_03",
       "categoryId": "informatica",
       "topicId": "inf_03_redes_ciberseguridad",
-      "title": "03. Internet, Protocolos y Ciberseguridad",
+      "title": "Internet, Protocolos y Ciberseguridad",
       "description": "IP, DNS, TCP vs UDP, HTTPS, cifrado, hashes, phishing y arquitectura Zero Trust.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2471,7 +2471,7 @@
       "id": "school_coc_01",
       "categoryId": "cocina",
       "topicId": "coc_01_tecnicas_cortes",
-      "title": "01. Mise en Place, Cortes y Técnicas de Fuego",
+      "title": "Mise en Place, Cortes y Técnicas de Fuego",
       "description": "Domina el cuchillo (juliana, brunoise), salteado, braseado, desglasado y reposo.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2530,7 +2530,7 @@
       "id": "school_coc_02",
       "categoryId": "cocina",
       "topicId": "coc_02_salsas_sabores",
-      "title": "02. Salsas Madre, Especias y Magia del Umami",
+      "title": "Salsas Madre, Especias y Magia del Umami",
       "description": "Equilibra los 5 sabores, domina el roux, las emulsiones y los secretos aromáticos.",
       "professorName": "Profesor Memo",
       "isCustom": true,
@@ -2589,7 +2589,7 @@
       "id": "school_coc_03",
       "categoryId": "cocina",
       "topicId": "coc_03_ciencia_panaderia",
-      "title": "03. Ciencia Culinaria, Panadería y Seguridad",
+      "title": "Ciencia Culinaria, Panadería y Seguridad",
       "description": "Reacción de Maillard, gluten, masa madre, templado del chocolate e higiene alimentaria.",
       "professorName": "Profesor Memo",
       "isCustom": true,

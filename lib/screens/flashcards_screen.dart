@@ -293,7 +293,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                     StudentTopStatusBar(
                       profile: widget.store.profile,
                       category: category,
-                      subtitle: topic.title,
+                      subtitle: topic.displayTitle,
                     ),
                     const SizedBox(height: 14),
 
@@ -318,17 +318,21 @@ class _FlashcardsScreenState extends State<FlashcardsScreen>
                                         vertical: 10,
                                       ),
                                     ),
-                                    items: category.topics
-                                        .map(
-                                          (t) => DropdownMenuItem(
-                                            value: t.id,
-                                            child: Text(
-                                              t.title,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                                    items: List.generate(
+                                      category.topics.length,
+                                      (i) {
+                                        final t = category.topics[i];
+                                        final numLabel =
+                                            (i + 1).toString().padLeft(2, '0');
+                                        return DropdownMenuItem(
+                                          value: t.id,
+                                          child: Text(
+                                            '$numLabel · ${t.displayTitle}',
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                        )
-                                        .toList(),
+                                        );
+                                      },
+                                    ),
                                     onChanged: (topicId) {
                                       if (topicId == null) return;
                                       final selected = category.topics
