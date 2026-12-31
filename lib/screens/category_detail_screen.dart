@@ -29,12 +29,12 @@ import 'topic_cards_manager_screen.dart';
 /// ([StudentTopStatusBar]) con la asignatura actual, el nick del estudiante, su
 /// barra de progreso y la medalla creativa de nivel.
 ///
-/// Dentro de cada tema presenta **3 bloques creativos integrados**:
-/// 1. **Tarjetas de estudio** (acceso directo al visor 3D y gestor de tarjetas).
-/// 2. **Juegos del tema** (contador `0/4`..`4/4` y selector de los 4 minijuegos).
-/// 3. **Clase del Profesor Memo** (acceso directo al aula animada si existe, o
-///    botón para crearla enlazada a ese tema).
-class CategoryDetailScreen extends StatelessWidget {
+/// Permite **contraer y desplegar** cada tema individualmente o todos a la vez
+/// (*Contraer todo / Desplegar todo*): al contraer se muestra únicamente la
+/// lista compacta de temas con su insignia numérica y un conjunto de iconos
+/// creativos que indican qué categorías (*Tarjetas*, *Juegos*, *Profesor Memo*)
+/// están activadas en ese tema.
+class CategoryDetailScreen extends StatefulWidget {
   /// Crea la vista unificada de la asignatura identificada por [categoryId].
   const CategoryDetailScreen({
     super.key,
@@ -59,6 +59,50 @@ class CategoryDetailScreen extends StatelessWidget {
     String? categoryId,
     String? topicId,
   }) onCreateOrEditLesson;
+
+  /// Cantidad mínima de tarjetas necesarias en un tema para habilitar los 4 minijuegos.
+  static const int minCardsForGames = 4;
+
+  @override
+  State<CategoryDetailScreen> createState() => _CategoryDetailScreenState();
+}
+
+/// Estado interno de [CategoryDetailScreen] que gestiona qué temas están contraídos.
+class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
+  /// Identificadores de temas actualmente contraídos en vista compacta.
+  final Set<String> _collapsedTopicIds = {};
+
+  /// Acceso directo al almacén global.
+  MemorixStore get store => widget.store;
+
+  /// Identificador de la asignatura activa.
+  String get categoryId => widget.categoryId;
+
+  /// Alterna el estado contraído/desplegado de un tema concreto [topicId].
+  void _toggleTopicCollapsed(String topicId) {
+    setState(() {
+      if (_collapsedTopicIds.contains(topicId)) {
+        _collapsedTopicIds.remove(topicId);
+      } else {
+        _collapsedTopicIds.add(topicId);
+      }
+    });
+  }
+
+  /// Contrae todos los temas de [topics], o los despliega todos si ya estaban contraídos.
+  void _toggleAllTopics(List<StudyTopic> topics) {
+    final allCollapsed =
+        topics.isNotEmpty && topics.every((t) => _collapsedTopicIds.contains(t.id));
+    setState(() {
+      if (allCollapsed) {
+        _collapsedTopicIds.clear();
+      } else {
+        _collapsedTopicIds
+          ..clear()
+          ..addAll(topics.map((t) => t.id));
+      }
+    });
+  }
 
   /// Abre un diálogo con el código del temario y botón de copia rápida.
   void _showTopicCodePreview(BuildContext context, StudyTopic topic) {
@@ -252,9 +296,6 @@ class CategoryDetailScreen extends StatelessWidget {
     );
   }
 
-  /// Cantidad mínima de tarjetas necesarias en un tema para habilitar los 4 minijuegos.
-  static const int minCardsForGames = 4;
-
   /// Abre el aula animada de Flutter Flame manteniendo visible el menú inferior.
   void _openClassroom(BuildContext context, SchoolLesson lesson) {
     Navigator.of(context).push(
@@ -318,7 +359,7 @@ class CategoryDetailScreen extends StatelessWidget {
                 tooltip: 'Añadir tema',
                 onPressed: () {
                   store.selectCategory(category.id);
-                  onEditTopic(null, categoryId: category.id);
+                  widget.onEditTopic(null, categoryId: category.id);
                 },
                 icon: const Icon(Icons.add_circle_outline_rounded),
               ),
@@ -396,7 +437,7 @@ class CategoryDetailScreen extends StatelessWidget {
                             FilledButton.icon(
                               onPressed: () {
                                 store.selectCategory(category.id);
-                                onEditTopic(null, categoryId: category.id);
+                                widget.onEditTopic(null, categoryId: category.id);
                               },
                               icon: const Icon(Icons.edit_note_rounded),
                               label: const Text('Crear primer tema'),
@@ -405,11 +446,71 @@ class CategoryDetailScreen extends StatelessWidget {
                         ),
                       ),
                     )
-                  else
+                  else ...[
+                    // Barra de control para contraer o desplegar todos los temarios de golpe.
+                    Builder(
+                      builder: (context) {
+                        final allCollapsed = category.topics.every(
+                          (t) => _collapsedTopicIds.contains(t.id),
+                        );
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Temarios (${category.topics.length})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 16.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton.tonalIcon(
+                                onPressed: () =>
+                                    _toggleAllTopics(category.topics),
+                                style: FilledButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                ),
+                                icon: Icon(
+                                  allCollapsed
+                                      ? Icons.unfold_more_rounded
+                                      : Icons.unfold_less_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  allCollapsed
+                                      ? 'Desplegar todo'
+                                      : 'Contraer todo',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     ...List.generate(category.topics.length, (topicIndex) {
                       final topic = category.topics[topicIndex];
                       final topicNumber = topicIndex + 1;
+                      final isCollapsed = _collapsedTopicIds.contains(topic.id);
                       final linkedLesson = store.lessonForTopic(topic.id);
+                      final hasCards = topic.cards.isNotEmpty;
+                      final canPlayGames =
+                          topic.cards.length >= CategoryDetailScreen.minCardsForGames;
+                      final hasLesson = linkedLesson != null &&
+                          linkedLesson.dialogues.isNotEmpty;
                       final cardsDone =
                           store.profile.isFlashcardsCompleted(topic.id);
                       final beatenGames =
@@ -422,54 +523,227 @@ class CategoryDetailScreen extends StatelessWidget {
                           topic.cards.where((c) => c.isInVault).length;
 
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: EdgeInsets.only(bottom: isCollapsed ? 10 : 16),
                         child: Card(
+                          clipBehavior: Clip.antiAlias,
                           child: Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.all(isCollapsed ? 12 : 16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Icono creativo del número dinámico del temario + nombre independiente.
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _CreativeTopicNumberBadge(
-                                      number: topicNumber,
-                                      accent: accent,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            topic.displayTitle,
-                                            style: const TextStyle(
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.w900,
-                                              color: AppTheme.textPrimary,
-                                            ),
-                                          ),
-                                          if (topic.metadata.description
-                                              .isNotEmpty) ...[
-                                            const SizedBox(height: 4),
+                                // Cabecera interactiva: toca para contraer/desplegar este temario.
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: () => _toggleTopicCollapsed(topic.id),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      _CreativeTopicNumberBadge(
+                                        number: topicNumber,
+                                        accent: accent,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
                                             Text(
-                                              topic.metadata.description,
-                                              maxLines: 2,
+                                              topic.displayTitle,
+                                              maxLines: isCollapsed ? 1 : 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                color: AppTheme.textMuted,
+                                              style: TextStyle(
+                                                fontSize:
+                                                    isCollapsed ? 15.5 : 17,
+                                                fontWeight: FontWeight.w900,
+                                                color: AppTheme.textPrimary,
                                               ),
                                             ),
+                                            if (isCollapsed) ...[
+                                              const SizedBox(height: 6),
+                                              // Iconos creativos de qué categorías están activadas en este tema.
+                                              _TopicActiveCategoryIcons(
+                                                hasCards: hasCards,
+                                                cardsDone: cardsDone,
+                                                canPlayGames: canPlayGames,
+                                                allGamesDone:
+                                                    beatenGames.length >= 4,
+                                                hasLesson: hasLesson,
+                                                lessonDone: lessonDone,
+                                                vaultCount: vaultCardsCount,
+                                              ),
+                                            ] else if (topic.metadata.description
+                                                .isNotEmpty) ...[
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                topic.metadata.description,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                  color: AppTheme.textMuted,
+                                                ),
+                                              ),
+                                            ],
                                           ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: isCollapsed
+                                            ? 'Desplegar tema'
+                                            : 'Contraer tema',
+                                        visualDensity: VisualDensity.compact,
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 32,
+                                          minHeight: 32,
+                                        ),
+                                        onPressed: () =>
+                                            _toggleTopicCollapsed(topic.id),
+                                        icon: AnimatedRotation(
+                                          turns: isCollapsed ? 0.0 : 0.5,
+                                          duration:
+                                              const Duration(milliseconds: 200),
+                                          child: const Icon(
+                                            Icons.keyboard_arrow_down_rounded,
+                                            color: AppTheme.textMuted,
+                                          ),
+                                        ),
+                                      ),
+                                      PopupMenuButton<String>(
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 32,
+                                          minHeight: 32,
+                                        ),
+                                        onSelected: (action) async {
+                                          if (action == 'manage') {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    TopicCardsManagerScreen(
+                                                  store: store,
+                                                  topicId: topic.id,
+                                                ),
+                                              ),
+                                            );
+                                          } else if (action == 'view_code') {
+                                            _showTopicCodePreview(
+                                              context,
+                                              topic,
+                                            );
+                                          } else if (action == 'edit') {
+                                            widget.onEditTopic(
+                                              topic,
+                                              categoryId: category.id,
+                                            );
+                                          } else if (action == 'edit_lesson') {
+                                            _openDialoguesManager(
+                                              context,
+                                              categoryId: category.id,
+                                              topicId: topic.id,
+                                              lessonId: linkedLesson?.id,
+                                            );
+                                          } else if (action == 'delete') {
+                                            final ok =
+                                                await showDoubleConfirmDeleteDialog(
+                                              context,
+                                              itemLabel: topic.displayTitle,
+                                              warningDetail:
+                                                  'Se eliminarán las ${topic.cards.length} tarjetas de este temario.',
+                                            );
+                                            if (ok) {
+                                              await store
+                                                  .deleteCustomTopic(topic.id);
+                                            }
+                                          }
+                                        },
+                                        itemBuilder: (_) => const [
+                                          PopupMenuItem(
+                                            value: 'manage',
+                                            child: Text(
+                                              'Revisar / editar tarjetas',
+                                            ),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'edit',
+                                            child: Text(
+                                              'Editar temario completo',
+                                            ),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'edit_lesson',
+                                            child: Text(
+                                              'Gestionar diálogos del Profesor Memo',
+                                            ),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'view_code',
+                                            child: Text(
+                                              'Ver / copiar archivo avanzado',
+                                            ),
+                                          ),
+                                          PopupMenuItem(
+                                            value: 'delete',
+                                            child: Text(
+                                              'Eliminar tema',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ),
                                         ],
                                       ),
-                                    ),
-                                    PopupMenuButton<String>(
-                                      onSelected: (action) async {
-                                        if (action == 'manage') {
+                                    ],
+                                  ),
+                                ),
+
+                                // Cuerpo desplegable con insignias y los 3 bloques creativos.
+                                AnimatedCrossFade(
+                                  duration: const Duration(milliseconds: 220),
+                                  crossFadeState: isCollapsed
+                                      ? CrossFadeState.showFirst
+                                      : CrossFadeState.showSecond,
+                                  firstChild: const SizedBox.shrink(),
+                                  secondChild: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const SizedBox(height: 10),
+                                      TopicProgressBadges(
+                                        profile: store.profile,
+                                        topicId: topic.id,
+                                        lessonId: linkedLesson?.id,
+                                      ),
+                                      const SizedBox(height: 14),
+
+                                      // BLOQUE CREATIVO 1: TARJETAS DE ESTUDIO (+ BAÚL)
+                                      _CreativeCardsStrip(
+                                        cardCount: topic.cards.length,
+                                        taggedCount: taggedCardsCount,
+                                        vaultCount: vaultCardsCount,
+                                        completed: cardsDone,
+                                        accent: accent,
+                                        onStudy: !hasCards
+                                            ? null
+                                            : () {
+                                                store.selectTopic(
+                                                  topic.categoryId,
+                                                  topic.id,
+                                                );
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        FlashcardsScreen(
+                                                      store: store,
+                                                      category: category,
+                                                      initialTopic: topic,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                        onManage: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
                                               builder: (_) =>
@@ -479,154 +753,52 @@ class CategoryDetailScreen extends StatelessWidget {
                                               ),
                                             ),
                                           );
-                                        } else if (action == 'view_code') {
-                                          _showTopicCodePreview(context, topic);
-                                        } else if (action == 'edit') {
-                                          onEditTopic(
-                                            topic,
-                                            categoryId: category.id,
-                                          );
-                                        } else if (action == 'edit_lesson') {
-                                          _openDialoguesManager(
-                                            context,
-                                            categoryId: category.id,
-                                            topicId: topic.id,
-                                            lessonId: linkedLesson?.id,
-                                          );
-                                        } else if (action == 'delete') {
-                                          final ok =
-                                              await showDoubleConfirmDeleteDialog(
-                                            context,
-                                            itemLabel: topic.title,
-                                            warningDetail:
-                                                'Se eliminarán las ${topic.cards.length} tarjetas de este temario.',
-                                          );
-                                          if (ok) {
-                                            await store
-                                                .deleteCustomTopic(topic.id);
-                                          }
-                                        }
-                                      },
-                                      itemBuilder: (_) => [
-                                        const PopupMenuItem(
-                                          value: 'manage',
-                                          child: Text(
-                                            'Revisar / editar tarjetas',
-                                          ),
-                                        ),
-                                        const PopupMenuItem(
-                                          value: 'edit',
-                                          child: Text('Editar temario completo'),
-                                        ),
-                                        const PopupMenuItem(
-                                          value: 'edit_lesson',
-                                          child: Text(
-                                            'Gestionar diálogos del Profesor Memo',
-                                          ),
-                                        ),
-                                        const PopupMenuItem(
-                                          value: 'view_code',
-                                          child: Text(
-                                            'Ver / copiar archivo avanzado',
-                                          ),
-                                        ),
-                                        const PopupMenuItem(
-                                          value: 'delete',
-                                          child: Text(
-                                            'Eliminar tema',
-                                            style: TextStyle(color: Colors.red),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-
-                                // Resumen compacto de estado (Tarjetas, Juegos, Clase).
-                                TopicProgressBadges(
-                                  profile: store.profile,
-                                  topicId: topic.id,
-                                  lessonId: linkedLesson?.id,
-                                ),
-                                const SizedBox(height: 14),
-
-                                // BLOQUE CREATIVO 1: TARJETAS DE ESTUDIO (+ BAÚL DE REVISIÓN)
-                                _CreativeCardsStrip(
-                                  cardCount: topic.cards.length,
-                                  taggedCount: taggedCardsCount,
-                                  vaultCount: vaultCardsCount,
-                                  completed: cardsDone,
-                                  accent: accent,
-                                  onStudy: topic.cards.isEmpty
-                                      ? null
-                                      : () {
-                                          store.selectTopic(
-                                            topic.categoryId,
-                                            topic.id,
-                                          );
-                                          // Navegamos dentro del Navigator anidado para mantener
-                                          // siempre visible el menú inferior.
+                                        },
+                                        onOpenVault: () {
                                           Navigator.of(context).push(
                                             MaterialPageRoute(
-                                              builder: (_) => FlashcardsScreen(
+                                              builder: (_) =>
+                                                  TopicCardsManagerScreen(
                                                 store: store,
-                                                category: category,
-                                                initialTopic: topic,
+                                                topicId: topic.id,
+                                                initialVaultOnly: true,
                                               ),
                                             ),
                                           );
                                         },
-                                  onManage: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => TopicCardsManagerScreen(
-                                          store: store,
+                                      ),
+                                      const SizedBox(height: 10),
+
+                                      // BLOQUE CREATIVO 2: JUEGOS DEL TEMA
+                                      _CreativeGamesStrip(
+                                        cardCount: topic.cards.length,
+                                        minCardsRequired: CategoryDetailScreen
+                                            .minCardsForGames,
+                                        beatenGames: beatenGames,
+                                        onPlay: () =>
+                                            _showGamePicker(context, topic),
+                                      ),
+                                      const SizedBox(height: 10),
+
+                                      // BLOQUE CREATIVO 3: CLASE DEL PROFESOR MEMO
+                                      _CreativeProfessorClassStrip(
+                                        lesson: linkedLesson,
+                                        completed: lessonDone,
+                                        onOpenClass: hasLesson
+                                            ? () => _openClassroom(
+                                                  context,
+                                                  linkedLesson,
+                                                )
+                                            : null,
+                                        onManageDialogues: () =>
+                                            _openDialoguesManager(
+                                          context,
+                                          categoryId: category.id,
                                           topicId: topic.id,
+                                          lessonId: linkedLesson?.id,
                                         ),
                                       ),
-                                    );
-                                  },
-                                  onOpenVault: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => TopicCardsManagerScreen(
-                                          store: store,
-                                          topicId: topic.id,
-                                          initialVaultOnly: true,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                const SizedBox(height: 10),
-
-                                // BLOQUE CREATIVO 2: JUEGOS DEL TEMA
-                                _CreativeGamesStrip(
-                                  cardCount: topic.cards.length,
-                                  minCardsRequired: minCardsForGames,
-                                  beatenGames: beatenGames,
-                                  onPlay: () => _showGamePicker(context, topic),
-                                ),
-                                const SizedBox(height: 10),
-
-                                // BLOQUE CREATIVO 3: CLASE DEL PROFESOR MEMO
-                                // Siempre visible en su gama índigo: activo si hay diálogos o
-                                // desactivado con botón colorido de edición si aún no tiene clase.
-                                _CreativeProfessorClassStrip(
-                                  lesson: linkedLesson,
-                                  completed: lessonDone,
-                                  onOpenClass: linkedLesson != null &&
-                                          linkedLesson.dialogues.isNotEmpty
-                                      ? () =>
-                                          _openClassroom(context, linkedLesson)
-                                      : null,
-                                  onManageDialogues: () =>
-                                      _openDialoguesManager(
-                                    context,
-                                    categoryId: category.id,
-                                    topicId: topic.id,
-                                    lessonId: linkedLesson?.id,
+                                    ],
                                   ),
                                 ),
                               ],
@@ -635,6 +807,7 @@ class CategoryDetailScreen extends StatelessWidget {
                         ),
                       );
                     }),
+                  ],
 
                   // Clases generales adicionales de la asignatura no enlazadas a un tema.
                   if (extraLessons.isNotEmpty) ...[
@@ -673,6 +846,138 @@ class CategoryDetailScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Fila compacta de iconos creativos mostrada cuando un temario está contraído,
+/// indicando visualmente qué categorías (*Tarjetas*, *Juegos*, *Profesor Memo*
+/// y *Baúl*) están activadas o desactivadas en ese tema.
+class _TopicActiveCategoryIcons extends StatelessWidget {
+  const _TopicActiveCategoryIcons({
+    required this.hasCards,
+    required this.cardsDone,
+    required this.canPlayGames,
+    required this.allGamesDone,
+    required this.hasLesson,
+    required this.lessonDone,
+    required this.vaultCount,
+  });
+
+  final bool hasCards;
+  final bool cardsDone;
+  final bool canPlayGames;
+  final bool allGamesDone;
+  final bool hasLesson;
+  final bool lessonDone;
+  final int vaultCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        _CompactCategoryIconChip(
+          icon: Icons.style_rounded,
+          active: hasCards,
+          completed: cardsDone,
+          activeColor: const Color(0xFF0284C7),
+          tooltip: hasCards
+              ? (cardsDone ? 'Tarjetas activas (repasadas)' : 'Tarjetas activas')
+              : 'Sin tarjetas todavía',
+        ),
+        _CompactCategoryIconChip(
+          icon: Icons.sports_esports_rounded,
+          active: canPlayGames,
+          completed: allGamesDone,
+          activeColor: const Color(0xFFE11D48),
+          tooltip: canPlayGames
+              ? (allGamesDone ? 'Juegos activos (4/4)' : 'Juegos disponibles')
+              : 'Juegos bloqueados (faltan tarjetas)',
+        ),
+        _CompactCategoryIconChip(
+          icon: Icons.school_rounded,
+          active: hasLesson,
+          completed: lessonDone,
+          activeColor: const Color(0xFF4F46E5),
+          tooltip: hasLesson
+              ? (lessonDone
+                  ? 'Clase del Profesor Memo (leída)'
+                  : 'Clase del Profesor Memo activa')
+              : 'Sin clase del Profesor Memo',
+        ),
+        if (vaultCount > 0)
+          _CompactCategoryIconChip(
+            icon: Icons.inventory_2_rounded,
+            active: true,
+            completed: false,
+            activeColor: const Color(0xFFD97706),
+            tooltip: 'Baúl de revisión ($vaultCount)',
+          ),
+      ],
+    );
+  }
+}
+
+/// Icono individual compacto usado en [_TopicActiveCategoryIcons] para señalar
+/// con color vivo si la categoría está activada (y check verde si está completada)
+/// o en gris suave si está desactivada.
+class _CompactCategoryIconChip extends StatelessWidget {
+  const _CompactCategoryIconChip({
+    required this.icon,
+    required this.active,
+    required this.completed,
+    required this.activeColor,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final bool active;
+  final bool completed;
+  final Color activeColor;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = !active
+        ? AppTheme.textMuted.withValues(alpha: 0.45)
+        : completed
+            ? AppTheme.accentMint
+            : activeColor;
+
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        width: 28,
+        height: 24,
+        decoration: BoxDecoration(
+          color: active ? color.withValues(alpha: 0.14) : AppTheme.background,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: active ? color.withValues(alpha: 0.5) : AppTheme.border,
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(icon, size: 14, color: color),
+            if (active && completed)
+              Positioned(
+                right: 1.5,
+                bottom: 1.5,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.accentMint,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

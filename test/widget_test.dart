@@ -322,9 +322,28 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
 
-        // Verificar insignia creativa independiente de número de temario (TEMA 01).
+        // Verificar insignia creativa independiente de número de temario (TEMA 01)
+        // y contraer / desplegar todos los temarios mostrando los iconos de categorías activas.
         expect(find.text('TEMA'), findsWidgets);
         expect(find.text('01'), findsWidgets);
+        await tester.scrollUntilVisible(
+          find.text('Contraer todo'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Contraer todo'));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.text('Contraer todo'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Desplegar todo'), findsOneWidget);
+        expect(find.byTooltip('Tarjetas activas'), findsWidgets);
+        expect(find.byTooltip('Juegos disponibles'), findsWidgets);
+        expect(find.byTooltip('Clase del Profesor Memo activa'), findsWidgets);
+
+        await tester.tap(find.text('Desplegar todo'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Contraer todo'), findsOneWidget);
 
         // Verificar los iconos creativos de gestión (tarjetas y diálogos) y alineación derecha.
         await tester.scrollUntilVisible(
