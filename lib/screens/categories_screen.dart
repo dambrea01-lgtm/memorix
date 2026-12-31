@@ -58,29 +58,29 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
 
-  /// Identificadores de asignaturas actualmente contraídas en vista compacta.
-  final Set<String> _collapsedCategoryIds = {};
+  /// Identificadores de asignaturas actualmente desplegadas (por defecto todas contraídas).
+  final Set<String> _expandedCategoryIds = {};
 
   /// Alterna el estado contraído/desplegado de una asignatura concreta [categoryId].
   void _toggleCategoryCollapsed(String categoryId) {
     setState(() {
-      if (_collapsedCategoryIds.contains(categoryId)) {
-        _collapsedCategoryIds.remove(categoryId);
+      if (_expandedCategoryIds.contains(categoryId)) {
+        _expandedCategoryIds.remove(categoryId);
       } else {
-        _collapsedCategoryIds.add(categoryId);
+        _expandedCategoryIds.add(categoryId);
       }
     });
   }
 
-  /// Contrae todas las asignaturas visibles o las despliega todas si ya estaban contraídas.
+  /// Despliega todas las asignaturas visibles o las contrae todas si ya estaban desplegadas.
   void _toggleAllCategories(List<StudyCategory> categories) {
-    final allCollapsed = categories.isNotEmpty &&
-        categories.every((c) => _collapsedCategoryIds.contains(c.id));
+    final allExpanded = categories.isNotEmpty &&
+        categories.every((c) => _expandedCategoryIds.contains(c.id));
     setState(() {
-      if (allCollapsed) {
-        _collapsedCategoryIds.clear();
+      if (allExpanded) {
+        _expandedCategoryIds.clear();
       } else {
-        _collapsedCategoryIds
+        _expandedCategoryIds
           ..clear()
           ..addAll(categories.map((c) => c.id));
       }
@@ -350,9 +350,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 const SizedBox(width: 8),
                                 Builder(
                                   builder: (context) {
-                                    final allCollapsed = filtered.every(
+                                    final allExpanded = filtered.every(
                                       (c) =>
-                                          _collapsedCategoryIds.contains(c.id),
+                                          _expandedCategoryIds.contains(c.id),
                                     );
                                     return FilledButton.tonalIcon(
                                       onPressed: () =>
@@ -365,15 +365,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                         ),
                                       ),
                                       icon: Icon(
-                                        allCollapsed
-                                            ? Icons.unfold_more_rounded
-                                            : Icons.unfold_less_rounded,
+                                        allExpanded
+                                            ? Icons.unfold_less_rounded
+                                            : Icons.unfold_more_rounded,
                                         size: 17,
                                       ),
                                       label: Text(
-                                        allCollapsed
-                                            ? 'Desplegar todo'
-                                            : 'Contraer todo',
+                                        allExpanded
+                                            ? 'Contraer todo'
+                                            : 'Desplegar todo',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w800,
                                           fontSize: 12,
@@ -463,7 +463,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 final category = filtered[index];
                                 final catLessons =
                                     store.lessonsForCategory(category.id);
-                                final isCollapsed = _collapsedCategoryIds
+                                final isCollapsed = !_expandedCategoryIds
                                     .contains(category.id);
 
                                 return SizedBox(

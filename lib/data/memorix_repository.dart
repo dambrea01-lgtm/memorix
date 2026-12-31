@@ -5,6 +5,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/security/local_crypto_service.dart';
+import '../core/security/local_vault_storage.dart';
 import '../models/flashcard.dart';
 import '../models/school_lesson.dart';
 import '../models/study_category.dart';
@@ -82,7 +84,13 @@ class MemorixRepository {
 
   static const String _accountsKey = 'memorix_accounts_v1';
   static const String _activeAccountIdKey = 'memorix_active_account_id_v1';
+  static const String _accountsVaultFileName = 'memorix_accounts.vault.json';
 
+  String _userVaultKey(String accountId) => 'memorix_user_${accountId}_vault_v3';
+  String _userVaultFileName(String accountId) =>
+      'memorix_user_$accountId.vault.json';
+
+  // Claves heredadas (v0.2 inicial) usadas solo para migrar a bóveda cifrada.
   String _categoriesKey(String accountId) => 'memorix_user_${accountId}_categories_v2';
   String _topicsKey(String accountId) => 'memorix_user_${accountId}_topics_v2';
   String _lessonsKey(String accountId) => 'memorix_user_${accountId}_lessons_v2';
@@ -90,13 +98,20 @@ class MemorixRepository {
 
   // ==================== CUENTAS CIFRADAS EN JSON LOCAL ====================
 
-  /// Recupera todas las cuentas locales registradas con sus claves cifradas.
+  /// Recupera todas las cuentas locales registradas (priorizando el archivo
+  /// local `.vault.json` en disco y usando `SharedPreferences` como respaldo).
   Future<List<UserAccount>> loadAccounts() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_accountsKey);
+    var raw = await LocalVaultFileStorage.readVaultFile(_accountsVaultFileName);
+    raw ??= prefs.getString(_accountsKey);
     if (raw == null || raw.isEmpty) return [];
     try {
-      final list = jsonDecode(raw) as List<dynamic>;
+      final decoded = jsonDecode(raw);
+      final list = decoded is List
+          ? decoded
+          : (decoded is Map<String, dynamic>
+              ? (decoded['accounts'] as List<dynamic>? ?? const [])
+              : const []);
       return list
           .whereType<Map<String, dynamic>>()
           .map(UserAccount.fromJson)
@@ -106,22 +121,73 @@ class MemorixRepository {
     }
   }
 
-  /// Guarda la lista de cuentas locales en formato JSON cifrado.
+  /// Guarda la lista de cuentas locales en formato JSON cifrado tanto en el
+  /// archivo `memorix_accounts.vault.json` como en `SharedPreferences`.
   Future<void> saveAccounts(List<UserAccount> accounts) async {
     final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(accounts.map((a) => a.toJson()).toList());
-    await prefs.setString(_accountsKey, encoded);
+    const encoder = JsonEncoder.withIndent('  ');
+    final prettyVault = encoder.convert({
+      'version': '0.2.0',
+      'encryption': 'MEMORIX-SHA256-CTR-HMAC-V3',
+      'accounts': accounts.map((a) => a.toJson()).toList(),
+    });
+    await prefs.setString(_accountsKey, prettyVault);
+    await LocalVaultFileStorage.writeVaultFile(
+      _accountsVaultFileName,
+      prettyVault,
+    );
   }
 
-  /// Devuelve el JSON local de cuentas formateado (para verificar que está cifrado).
-  Future<String> loadRawAccountsPrettyJson() async {
+  /// Devuelve la vista legible del archivo `.json` cifrado del usuario [accountId]
+  /// (o del registro de cuentas si [accountId] es `null`), demostrando que
+  /// todos los datos se almacenan completamente cifrados e ilegibles sin la clave.
+  Future<String> loadRawAccountsPrettyJson({String? accountId}) async {
+    if (accountId != null) {
+      final prefs = await SharedPreferences.getInstance();
+      final fileName = _userVaultFileName(accountId);
+      final raw = await LocalVaultFileStorage.readVaultFile(fileName) ??
+          prefs.getString(_userVaultKey(accountId));
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          final cipher = (decoded['payload']?['cipher'] ?? '').toString();
+          final previewPayload = Map<String, dynamic>.from(
+            decoded['payload'] as Map<String, dynamic>? ?? const {},
+          );
+          if (cipher.length > 180) {
+            previewPayload['cipher'] =
+                '${cipher.substring(0, 180)}... (${cipher.length} chars cifrados)';
+          }
+          const encoder = JsonEncoder.withIndent('  ');
+          return encoder.convert({
+            'file': LocalVaultFileStorage.describeVaultPath(fileName),
+            'version': decoded['version'] ?? '0.2.0',
+            'accountId': accountId,
+            'encryptedWith': 'Contraseña personal del usuario (SHA-256-CTR + HMAC)',
+            'payload': previewPayload,
+          });
+        } catch (_) {}
+      }
+    }
+
     final accounts = await loadAccounts();
     const encoder = JsonEncoder.withIndent('  ');
     return encoder.convert({
+      'file': LocalVaultFileStorage.describeVaultPath(_accountsVaultFileName),
       'version': '0.2.0',
-      'encryption': 'MEMORIX-SHA256-CTR-HMAC-V2',
+      'encryption': 'MEMORIX-SHA256-CTR-HMAC-V3',
       'accounts': accounts.map((a) => a.toJson()).toList(),
     });
+  }
+
+  /// Devuelve la cadena sin procesar guardada en la bóveda cifrada de [accountId]
+  /// (útil para auditoría y pruebas de cifrado).
+  Future<String?> loadRawEncryptedUserVaultString(String accountId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return await LocalVaultFileStorage.readVaultFile(
+          _userVaultFileName(accountId),
+        ) ??
+        prefs.getString(_userVaultKey(accountId));
   }
 
   /// Lee el identificador de la última cuenta con sesión abierta, si existe.
@@ -316,23 +382,116 @@ class MemorixRepository {
     );
   }
 
-  /// Carga todo el espacio aislado de un usuario concreto [accountId].
+  /// Carga y descifra todo el espacio aislado de [account] usando [password]
+  /// desde su archivo `.json` cifrado (`memorix_user_<id>.vault.json`).
+  ///
+  /// Si existían datos de una versión anterior sin cifrar, los migra
+  /// automáticamente al archivo cifrado y limpia las claves antiguas.
   Future<AccountWorkspaceData> loadAccountWorkspace(
-    UserAccount account,
-  ) async {
+    UserAccount account, {
+    required String password,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
+    final vaultFileName = _userVaultFileName(account.id);
+    final rawVault = await LocalVaultFileStorage.readVaultFile(vaultFileName) ??
+        prefs.getString(_userVaultKey(account.id));
+
+    if (rawVault != null && rawVault.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawVault) as Map<String, dynamic>;
+        final payloadJson = decoded['payload'] as Map<String, dynamic>?;
+        if (payloadJson != null) {
+          final payload = EncryptedSecretPayload.fromJson(payloadJson);
+          final decryptedJson = LocalCryptoService.decryptDataWithPassword(
+            payload: payload,
+            userPassword: password,
+          );
+          if (decryptedJson != null) {
+            return _decodeWorkspaceFromJson(
+              decryptedJson,
+              fallbackUsername: account.username,
+            );
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Migración transparente desde claves heredadas (si el usuario existía antes).
     final rawCats = prefs.getString(_categoriesKey(account.id));
     final rawTopics = prefs.getString(_topicsKey(account.id));
     final rawLessons = prefs.getString(_lessonsKey(account.id));
     final rawProfile = prefs.getString(_profileKey(account.id));
 
-    // Si es la primera vez que se accede y no hay datos inicializados, sembramos el currículum inicial.
-    if (rawCats == null && rawTopics == null && rawLessons == null) {
-      final seed = await loadNewUserStarterWorkspace(username: account.username);
-      await saveAccountWorkspace(account.id, seed);
-      return seed;
+    if (rawCats != null || rawTopics != null || rawLessons != null) {
+      final migrated = _loadLegacyUnencryptedWorkspace(
+        username: account.username,
+        rawCats: rawCats,
+        rawTopics: rawTopics,
+        rawLessons: rawLessons,
+        rawProfile: rawProfile,
+      );
+      await saveAccountWorkspace(account.id, migrated, password: password);
+      await prefs.remove(_categoriesKey(account.id));
+      await prefs.remove(_topicsKey(account.id));
+      await prefs.remove(_lessonsKey(account.id));
+      await prefs.remove(_profileKey(account.id));
+      return migrated;
     }
 
+    // Usuario nuevo sin bóveda previa: sembramos y ciframos el currículum inicial.
+    final seed = await loadNewUserStarterWorkspace(username: account.username);
+    await saveAccountWorkspace(account.id, seed, password: password);
+    return seed;
+  }
+
+  /// Decodifica el JSON descifrado de un espacio de trabajo completo.
+  AccountWorkspaceData _decodeWorkspaceFromJson(
+    String plainJson, {
+    required String fallbackUsername,
+  }) {
+    final map = jsonDecode(plainJson) as Map<String, dynamic>;
+    final rawCats = map['categories'] as List<dynamic>? ?? const [];
+    final rawTopics = map['topics'] as List<dynamic>? ?? const [];
+    final rawLessons = map['lessons'] as List<dynamic>? ?? const [];
+    final rawProfile = map['profile'] as Map<String, dynamic>?;
+
+    final categoriesBase = rawCats
+        .whereType<Map<String, dynamic>>()
+        .map(StudyCategory.fromStorageJson)
+        .toList();
+    final topics = rawTopics
+        .whereType<Map<String, dynamic>>()
+        .map(StudyTopic.fromStorageJson)
+        .toList();
+    final hydratedCategories = categoriesBase.map((cat) {
+      final catTopics = topics.where((t) => t.categoryId == cat.id).toList();
+      return cat.copyWith(topics: catTopics);
+    }).toList();
+
+    final lessons = rawLessons
+        .whereType<Map<String, dynamic>>()
+        .map(SchoolLesson.fromStorageJson)
+        .toList();
+
+    final profile = rawProfile != null
+        ? UserProfile.fromJson(rawProfile)
+        : UserProfile(username: fallbackUsername);
+
+    return AccountWorkspaceData(
+      categories: hydratedCategories,
+      schoolLessons: lessons,
+      profile: profile,
+    );
+  }
+
+  /// Reconstruye datos heredados de una cuenta anterior para migrarlos a cifrado.
+  AccountWorkspaceData _loadLegacyUnencryptedWorkspace({
+    required String username,
+    required String? rawCats,
+    required String? rawTopics,
+    required String? rawLessons,
+    required String? rawProfile,
+  }) {
     final categoriesBase = <StudyCategory>[];
     if (rawCats != null && rawCats.isNotEmpty) {
       try {
@@ -353,7 +512,6 @@ class MemorixRepository {
       } catch (_) {}
     }
 
-    // Asociamos cada temario con su temática correspondiente.
     final hydratedCategories = categoriesBase.map((cat) {
       final catTopics = topics.where((t) => t.categoryId == cat.id).toList();
       return cat.copyWith(topics: catTopics);
@@ -369,7 +527,7 @@ class MemorixRepository {
       } catch (_) {}
     }
 
-    UserProfile profile = UserProfile(username: account.username);
+    UserProfile profile = UserProfile(username: username);
     if (rawProfile != null && rawProfile.isNotEmpty) {
       try {
         profile = UserProfile.fromJson(
@@ -385,39 +543,52 @@ class MemorixRepository {
     );
   }
 
-  /// Guarda el estado completo del espacio de trabajo de [accountId].
+  /// Cifra TODOS los datos del espacio de trabajo de [accountId] con [password]
+  /// y guarda el archivo `.json` cifrado en disco y en `SharedPreferences`.
   Future<void> saveAccountWorkspace(
     String accountId,
-    AccountWorkspaceData data,
-  ) async {
+    AccountWorkspaceData data, {
+    required String password,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final allTopics = data.categories.expand((c) => c.topics).toList();
 
-    await prefs.setString(
-      _categoriesKey(accountId),
-      jsonEncode(data.categories.map((c) => c.toStorageJson()).toList()),
+    final plainWorkspaceJson = jsonEncode({
+      'categories': data.categories.map((c) => c.toStorageJson()).toList(),
+      'topics': allTopics.map((t) => t.toStorageJson()).toList(),
+      'lessons': data.schoolLessons.map((l) => l.toStorageJson()).toList(),
+      'profile': data.profile.toJson(),
+    });
+
+    final encryptedPayload = LocalCryptoService.encryptDataWithPassword(
+      plainJson: plainWorkspaceJson,
+      userPassword: password,
     );
-    await prefs.setString(
-      _topicsKey(accountId),
-      jsonEncode(allTopics.map((t) => t.toStorageJson()).toList()),
-    );
-    await prefs.setString(
-      _lessonsKey(accountId),
-      jsonEncode(data.schoolLessons.map((l) => l.toStorageJson()).toList()),
-    );
-    await prefs.setString(
-      _profileKey(accountId),
-      jsonEncode(data.profile.toJson()),
+
+    const encoder = JsonEncoder.withIndent('  ');
+    final vaultFileJson = encoder.convert({
+      'version': '0.2.0',
+      'accountId': accountId,
+      'updatedAt': DateTime.now().toIso8601String(),
+      'payload': encryptedPayload.toJson(),
+    });
+
+    await prefs.setString(_userVaultKey(accountId), vaultFileJson);
+    await LocalVaultFileStorage.writeVaultFile(
+      _userVaultFileName(accountId),
+      vaultFileJson,
     );
   }
 
-  /// Borra permanentemente todos los datos locales asociados a [accountId].
+  /// Borra permanentemente el archivo `.json` cifrado y cualquier dato local de [accountId].
   Future<void> deleteAccountWorkspace(String accountId) async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_userVaultKey(accountId));
     await prefs.remove(_categoriesKey(accountId));
     await prefs.remove(_topicsKey(accountId));
     await prefs.remove(_lessonsKey(accountId));
     await prefs.remove(_profileKey(accountId));
+    await LocalVaultFileStorage.deleteVaultFile(_userVaultFileName(accountId));
   }
 
   // ==================== PAQUETE DE EJEMPLO OPCIONAL (ASSETS) ====================

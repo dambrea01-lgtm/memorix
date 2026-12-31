@@ -67,10 +67,11 @@ class CategoryDetailScreen extends StatefulWidget {
   State<CategoryDetailScreen> createState() => _CategoryDetailScreenState();
 }
 
-/// Estado interno de [CategoryDetailScreen] que gestiona qué temas están contraídos.
+/// Estado interno de [CategoryDetailScreen] que gestiona qué temas están desplegados
+/// (por defecto todos arrancan contraídos en vista compacta).
 class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
-  /// Identificadores de temas actualmente contraídos en vista compacta.
-  final Set<String> _collapsedTopicIds = {};
+  /// Identificadores de temas actualmente desplegados (por defecto vacío = todo contraído).
+  final Set<String> _expandedTopicIds = {};
 
   /// Acceso directo al almacén global.
   MemorixStore get store => widget.store;
@@ -81,23 +82,23 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
   /// Alterna el estado contraído/desplegado de un tema concreto [topicId].
   void _toggleTopicCollapsed(String topicId) {
     setState(() {
-      if (_collapsedTopicIds.contains(topicId)) {
-        _collapsedTopicIds.remove(topicId);
+      if (_expandedTopicIds.contains(topicId)) {
+        _expandedTopicIds.remove(topicId);
       } else {
-        _collapsedTopicIds.add(topicId);
+        _expandedTopicIds.add(topicId);
       }
     });
   }
 
-  /// Contrae todos los temas de [topics], o los despliega todos si ya estaban contraídos.
+  /// Despliega todos los temas de [topics], o los contrae todos si ya estaban desplegados.
   void _toggleAllTopics(List<StudyTopic> topics) {
-    final allCollapsed =
-        topics.isNotEmpty && topics.every((t) => _collapsedTopicIds.contains(t.id));
+    final allExpanded =
+        topics.isNotEmpty && topics.every((t) => _expandedTopicIds.contains(t.id));
     setState(() {
-      if (allCollapsed) {
-        _collapsedTopicIds.clear();
+      if (allExpanded) {
+        _expandedTopicIds.clear();
       } else {
-        _collapsedTopicIds
+        _expandedTopicIds
           ..clear()
           ..addAll(topics.map((t) => t.id));
       }
@@ -447,11 +448,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                       ),
                     )
                   else ...[
-                    // Barra de control para contraer o desplegar todos los temarios de golpe.
+                    // Barra de control para desplegar o contraer todos los temarios de golpe.
                     Builder(
                       builder: (context) {
-                        final allCollapsed = category.topics.every(
-                          (t) => _collapsedTopicIds.contains(t.id),
+                        final allExpanded = category.topics.every(
+                          (t) => _expandedTopicIds.contains(t.id),
                         );
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -481,15 +482,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                                   ),
                                 ),
                                 icon: Icon(
-                                  allCollapsed
-                                      ? Icons.unfold_more_rounded
-                                      : Icons.unfold_less_rounded,
+                                  allExpanded
+                                      ? Icons.unfold_less_rounded
+                                      : Icons.unfold_more_rounded,
                                   size: 18,
                                 ),
                                 label: Text(
-                                  allCollapsed
-                                      ? 'Desplegar todo'
-                                      : 'Contraer todo',
+                                  allExpanded
+                                      ? 'Contraer todo'
+                                      : 'Desplegar todo',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 12,
@@ -504,7 +505,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     ...List.generate(category.topics.length, (topicIndex) {
                       final topic = category.topics[topicIndex];
                       final topicNumber = topicIndex + 1;
-                      final isCollapsed = _collapsedTopicIds.contains(topic.id);
+                      final isCollapsed = !_expandedTopicIds.contains(topic.id);
                       final linkedLesson = store.lessonForTopic(topic.id);
                       final hasCards = topic.cards.isNotEmpty;
                       final canPlayGames =

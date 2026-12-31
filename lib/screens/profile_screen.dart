@@ -29,7 +29,7 @@ class ProfileScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('JSON local de cuentas cifradas'),
+        title: const Text('Archivo JSON cifrado del usuario'),
         content: SizedBox(
           width: 620,
           height: 360,
@@ -409,7 +409,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Tu contraseña se guarda cifrada automáticamente en el archivo JSON local para que nadie pueda leerla.',
+                        'Todos tus datos (asignaturas, tarjetas, clases del Profesor Memo y progreso) se guardan en un archivo JSON local cifrado con tu propia contraseña segura para que nadie pueda descifrarlo.',
                         style: TextStyle(
                           fontSize: 13,
                           color: AppTheme.textMuted,
@@ -449,8 +449,8 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           OutlinedButton.icon(
                             onPressed: () => store.logout(),
-                            icon: const Icon(Icons.logout_rounded, size: 18),
-                            label: const Text('Cerrar sesión'),
+                            icon: const Icon(Icons.switch_account_rounded, size: 18),
+                            label: const Text('Cambiar usuario / Salir'),
                           ),
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(

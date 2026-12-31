@@ -38,6 +38,9 @@ class MemorixStore extends ChangeNotifier {
 
   List<UserAccount> _accounts = [];
   UserAccount? _activeAccount;
+  /// Contraseña en memoria exclusiva de la sesión abierta para cifrar y
+  /// descifrar el archivo `.vault.json` del usuario (se limpia al cerrar sesión).
+  String? _activeSessionPassword;
 
   List<StudyCategory> _categories = [];
   List<SchoolLesson> _schoolLessons = [];
@@ -180,7 +183,11 @@ class MemorixStore extends ChangeNotifier {
 
   // ==================== INICIALIZACIÓN Y AUTENTICACIÓN ====================
 
-  /// Inicializa el almacén cargando cuentas locales y restaurando sesión si existe.
+  /// Inicializa el almacén cargando el listado de usuarios locales.
+  ///
+  /// Como cada bóveda de usuario está cifrada con su propia contraseña, al
+  /// arrancar se muestra la pantalla de inicio multiusuario para que cada
+  /// persona elija su perfil y desbloquee su archivo `.json` cifrado.
   Future<void> initialize() async {
     _isLoading = true;
     _errorMessage = null;
@@ -188,16 +195,6 @@ class MemorixStore extends ChangeNotifier {
 
     try {
       _accounts = await _repository.loadAccounts();
-      final savedActiveId = await _repository.loadActiveAccountId();
-
-      if (savedActiveId != null) {
-        for (final acc in _accounts) {
-          if (acc.id == savedActiveId) {
-            await _activateAccount(acc);
-            break;
-          }
-        }
-      }
     } catch (e) {
       _errorMessage = 'No se pudieron cargar los datos locales: $e';
     } finally {
@@ -206,8 +203,9 @@ class MemorixStore extends ChangeNotifier {
     }
   }
 
-  /// Crea un nuevo perfil local cifrando [password] en el JSON local, inicia
-  /// desde 0 con el temario Tutorial de bienvenida y abre sesión automáticamente.
+  /// Crea un nuevo perfil local exigiendo una **contraseña segura** (mín. 8
+  /// caracteres, mayúscula, minúscula y número), cifra todos sus datos en un
+  /// archivo `.json` local exclusivo y abre sesión automáticamente.
   Future<AuthActionResult> registerAccount({
     required String username,
     required String password,
@@ -219,10 +217,11 @@ class MemorixStore extends ChangeNotifier {
         error: 'Introduce un nick para tu usuario.',
       );
     }
-    if (password.trim().length < 4) {
-      return const AuthActionResult(
+    final strength = LocalCryptoService.evaluatePassword(password);
+    if (!strength.isValid) {
+      return AuthActionResult(
         success: false,
-        error: 'La contraseña debe tener al menos 4 caracteres.',
+        error: strength.validationError,
       );
     }
     final duplicate = _accounts.any(
@@ -235,11 +234,11 @@ class MemorixStore extends ChangeNotifier {
       );
     }
 
-    // Ciframos la contraseña automáticamente antes de guardarla en el JSON local.
+    // Ciframos la contraseña y generamos un ID único (apto para varios usuarios).
     final encrypted = LocalCryptoService.encryptPassword(password);
 
     final newAccount = UserAccount(
-      id: 'usr_${DateTime.now().millisecondsSinceEpoch}',
+      id: 'usr_${DateTime.now().microsecondsSinceEpoch}_${_accounts.length + 1}',
       username: cleanName,
       encryptedPassword: encrypted,
       createdAtIso: DateTime.now().toIso8601String(),
@@ -248,18 +247,22 @@ class MemorixStore extends ChangeNotifier {
     _accounts = [..._accounts, newAccount];
     await _repository.saveAccounts(_accounts);
 
-    // Sembramos el currículum inicial (Tutorial + 4 asignaturas completas).
+    // Sembramos y ciframos el currículum inicial con la contraseña personal del usuario.
     final starterWorkspace =
         await _repository.loadNewUserStarterWorkspace(username: cleanName);
-    await _repository.saveAccountWorkspace(newAccount.id, starterWorkspace);
+    await _repository.saveAccountWorkspace(
+      newAccount.id,
+      starterWorkspace,
+      password: password,
+    );
 
-    await _activateAccount(newAccount);
+    await _activateAccount(newAccount, password: password);
     await _repository.saveActiveAccountId(newAccount.id);
     notifyListeners();
     return const AuthActionResult(success: true);
   }
 
-  /// Descifra y verifica [password] contra el JSON local y abre la sesión del usuario.
+  /// Verifica [password] y descifra el archivo `.json` personal del usuario [accountId].
   Future<AuthActionResult> loginAccount({
     required String accountId,
     required String password,
@@ -289,15 +292,16 @@ class MemorixStore extends ChangeNotifier {
       );
     }
 
-    await _activateAccount(target);
+    await _activateAccount(target, password: password);
     await _repository.saveActiveAccountId(target.id);
     notifyListeners();
     return const AuthActionResult(success: true);
   }
 
-  /// Cierra la sesión actual regresando a la pantalla de inicio de sesión.
+  /// Cierra la sesión actual, limpia la clave de memoria y vuelve a la pantalla multiusuario.
   Future<void> logout() async {
     _activeAccount = null;
+    _activeSessionPassword = null;
     _categories = [];
     _schoolLessons = [];
     _profile = const UserProfile();
@@ -351,14 +355,27 @@ class MemorixStore extends ChangeNotifier {
     return const AuthActionResult(success: true);
   }
 
-  /// Devuelve el JSON local de cuentas con contraseñas cifradas (solo lectura).
+  /// Devuelve la vista previa del archivo `.json` cifrado del usuario activo
+  /// (demostrando que sus datos locales están completamente cifrados).
   Future<String> getEncryptedAccountsJsonPreview() {
-    return _repository.loadRawAccountsPrettyJson();
+    return _repository.loadRawAccountsPrettyJson(accountId: _activeAccount?.id);
   }
 
-  Future<void> _activateAccount(UserAccount account) async {
+  /// Devuelve el contenido sin procesar de la bóveda cifrada de [accountId] (para pruebas).
+  Future<String?> getRawEncryptedVaultForTesting(String accountId) {
+    return _repository.loadRawEncryptedUserVaultString(accountId);
+  }
+
+  Future<void> _activateAccount(
+    UserAccount account, {
+    required String password,
+  }) async {
     _activeAccount = account;
-    final workspace = await _repository.loadAccountWorkspace(account);
+    _activeSessionPassword = password;
+    final workspace = await _repository.loadAccountWorkspace(
+      account,
+      password: password,
+    );
     _categories = workspace.categories;
     _schoolLessons = workspace.schoolLessons;
     _profile = workspace.profile;
@@ -367,7 +384,8 @@ class MemorixStore extends ChangeNotifier {
 
   Future<void> _persistActiveWorkspace() async {
     final acc = _activeAccount;
-    if (acc == null) return;
+    final pass = _activeSessionPassword;
+    if (acc == null || pass == null) return;
     await _repository.saveAccountWorkspace(
       acc.id,
       AccountWorkspaceData(
@@ -375,6 +393,7 @@ class MemorixStore extends ChangeNotifier {
         schoolLessons: _schoolLessons,
         profile: _profile,
       ),
+      password: pass,
     );
   }
 

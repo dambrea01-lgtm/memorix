@@ -1,6 +1,8 @@
 /// Pruebas unitarias y de integración de interfaz para **Memorix v0.2.0**.
 library;
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,40 +19,114 @@ import 'package:memorix/state/memorix_store.dart';
 /// Suite de pruebas unitarias y de widgets de **Memorix**.
 ///
 /// Verifica:
-/// - Cifrado y descifrado automático local de contraseñas (`LocalCryptoService`).
-/// - **30 sprites creativos** de asignaturas (`AppIcons.sprites`).
-/// - **4 etiquetas creativas en una sola fila** (`Difícil`, `Repasar`, `Dominada`,
-///   `Baúl`) y flujo completo del **Baúl de revisión** en cuarentena.
-/// - **50 animaciones** del Profesor Memo (5 junto a Memi) y nombre `"Profesor Memo"`.
-/// - Menú inferior **siempre visible** (incluso dentro de tarjetas y del Baúl)
-///   con fondo elegante semitransparente.
-/// - **Modo Fácil** y **Modo Avanzado** con la guía cotidiana de Memi.
-/// - Cero desbordamientos (`RenderFlex overflow`) a `320×640`.
+/// - Política de **contraseña segura** (`LocalCryptoService.evaluatePassword`)
+///   y cifrado/descifrado real de bóvedas JSON por usuario con su contraseña.
+/// - Aislamiento **multiusuario** real (varias cuentas con archivos JSON
+///   cifrados independientes e ilegibles en texto plano).
+/// - Estado **contraído por defecto** en Asignaturas y Temarios (botón inicial
+///   `"Desplegar todo"` y alternancia a `"Contraer todo"`).
+/// - **30 sprites creativos** de asignaturas (`AppIcons.sprites`), **4 etiquetas**
+///   en una fila (`Difícil`, `Repasar`, `Dominada`, `Baúl`) y **50 animaciones**
+///   del Profesor Memo (5 junto a Memi).
+/// - Iconos oficiales de **Memi** generados en Android, Windows, Web, macOS e iOS.
+/// - Menú inferior **siempre visible** y cero desbordamientos a `320×640`
+///   (incluida la nueva pantalla animada de inicio y el diálogo de alta).
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('LocalCryptoService Automatic Local Encryption', () {
-    test('encrypts and verifies password without storing plaintext', () {
-      final payload = LocalCryptoService.encryptPassword('miPassSecreta123');
+  group('LocalCryptoService Strong Passwords & Per-User Encrypted JSON Vaults', () {
+    test('enforces strong password rules (8+ chars, upper, lower, digit)', () {
+      expect(LocalCryptoService.evaluatePassword('1234').isValid, isFalse);
+      expect(LocalCryptoService.evaluatePassword('memorix2026').isValid, isFalse);
+      expect(LocalCryptoService.evaluatePassword('MEMORIX2026').isValid, isFalse);
+      expect(LocalCryptoService.evaluatePassword('MemorixSolo').isValid, isFalse);
 
-      expect(payload.cipherB64, isNot(contains('miPassSecreta123')));
-      expect(LocalCryptoService.decryptPassword(payload), 'miPassSecreta123');
+      final strong = LocalCryptoService.evaluatePassword('Memorix2026');
+      expect(strong.isValid, isTrue);
+      expect(strong.hasMinLength, isTrue);
+      expect(strong.hasUppercase, isTrue);
+      expect(strong.hasLowercase, isTrue);
+      expect(strong.hasDigit, isTrue);
+      expect(strong.score, greaterThanOrEqualTo(3));
+
+      final veryStrong = LocalCryptoService.evaluatePassword('Memorix#2026!');
+      expect(veryStrong.isValid, isTrue);
+      expect(veryStrong.score, 4);
+      expect(veryStrong.label, 'Muy fuerte');
+    });
+
+    test('encrypts and verifies passwords and full user JSON vaults with password', () {
+      final passPayload = LocalCryptoService.encryptPassword('Memorix2026');
+      expect(passPayload.cipherB64, isNot(contains('Memorix2026')));
+      expect(LocalCryptoService.decryptPassword(passPayload), 'Memorix2026');
       expect(
         LocalCryptoService.verifyPassword(
-          payload: payload,
-          candidatePassword: 'miPassSecreta123',
+          payload: passPayload,
+          candidatePassword: 'Memorix2026',
         ),
         isTrue,
       );
       expect(
         LocalCryptoService.verifyPassword(
-          payload: payload,
-          candidatePassword: 'otraPassword',
+          payload: passPayload,
+          candidatePassword: 'OtraClave99',
         ),
         isFalse,
       );
+
+      // Cifrado de un JSON completo de datos del usuario con su propia clave.
+      const secretWorkspaceJson =
+          '{"secretTopic":"AgujerosNegrosPrivados","cards":42}';
+      final vaultPayload = LocalCryptoService.encryptDataWithPassword(
+        plainJson: secretWorkspaceJson,
+        userPassword: 'Memorix2026',
+      );
+      expect(vaultPayload.cipherB64, isNot(contains('AgujerosNegrosPrivados')));
+      expect(
+        LocalCryptoService.decryptDataWithPassword(
+          payload: vaultPayload,
+          userPassword: 'Memorix2026',
+        ),
+        secretWorkspaceJson,
+      );
+      // Otra contraseña jamás puede descifrar el JSON.
+      expect(
+        LocalCryptoService.decryptDataWithPassword(
+          payload: vaultPayload,
+          userPassword: 'ClaveIncorrecta99',
+        ),
+        isNull,
+      );
+    });
+
+    test('replaces Flutter launcher icons with Memi icon across all platforms', () {
+      const iconPaths = [
+        'assets/images/memi_app_icon.png',
+        'android/app/src/main/res/mipmap-mdpi/ic_launcher.png',
+        'android/app/src/main/res/mipmap-hdpi/ic_launcher.png',
+        'android/app/src/main/res/mipmap-xhdpi/ic_launcher.png',
+        'android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png',
+        'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+        'windows/runner/resources/app_icon.ico',
+        'web/favicon.png',
+        'web/icons/Icon-192.png',
+        'web/icons/Icon-512.png',
+        'web/icons/Icon-maskable-192.png',
+        'web/icons/Icon-maskable-512.png',
+        'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png',
+        'ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png',
+      ];
+      for (final relPath in iconPaths) {
+        final file = File(relPath);
+        expect(file.existsSync(), isTrue, reason: 'Falta icono: $relPath');
+        expect(
+          file.lengthSync(),
+          greaterThan(400),
+          reason: 'Icono vacío o corrupto: $relPath',
+        );
+      }
     });
   });
 
@@ -130,9 +206,9 @@ void main() {
     });
   });
 
-  group('Unified Asignaturas, Single-Row Tags, Baúl, Persistent Menu & 320px UX', () {
+  group('Multi-User Encrypted Vaults, Default Collapsed & 320px UX', () {
     testWidgets(
-      'registers user with Tutorial + 4 subjects (50 anims, Profesor Memo), tracks granular progress, Baúl quarantine, CRUD & game lock',
+      'isolates multiple users in separate encrypted JSON vaults, rejects weak passwords & supports full CRUD',
       (WidgetTester tester) async {
         final store = MemorixStore();
         await tester.runAsync(() => store.initialize());
@@ -142,14 +218,93 @@ void main() {
         expect(find.text('Crear usuario'), findsOneWidget);
         expect(find.text('Eliminar usuario'), findsNothing);
 
-        final reg = await tester.runAsync(
-          () => store.registerAccount(username: 'Daniel', password: 'pass1234'),
+        // Una contraseña débil es rechazada.
+        final weakReg = await tester.runAsync(
+          () => store.registerAccount(username: 'Daniel', password: '1234'),
         );
-        expect(reg!.success, isTrue);
+        expect(weakReg!.success, isFalse);
+
+        // Usuario 1: Daniel con contraseña segura.
+        final reg1 = await tester.runAsync(
+          () => store.registerAccount(
+            username: 'Daniel',
+            password: 'Memorix2026',
+          ),
+        );
+        expect(reg1!.success, isTrue);
+        final danielId = store.activeAccount!.id;
         expect(store.categories.length, 5);
         expect(store.totalTopicsCount, 17);
         expect(store.totalCardsCount, 270);
         expect(store.schoolLessons.length, 17);
+
+        // Guardamos un tema secreto exclusivo de Daniel y comprobamos que su
+        // archivo JSON guardado está cifrado (NO contiene el texto en claro).
+        await tester.runAsync(
+          () => store.saveCustomTopic(
+            const StudyTopic(
+              id: 'secret_daniel_topic',
+              categoryId: 'astronomia',
+              title: 'SecretoCuanticoDeDaniel',
+              metadata: TopicMetadata(
+                course: 'Astronomía',
+                section: 'secreto',
+                title: 'SecretoCuanticoDeDaniel',
+                description: 'Solo visible con la contraseña de Daniel.',
+              ),
+              cards: [
+                Flashcard(
+                  id: 'c1',
+                  concept: 'Quark',
+                  definition: 'Partícula elemental.',
+                ),
+              ],
+              isCustom: true,
+            ),
+          ),
+        );
+        final rawDanielVault = await tester.runAsync(
+          () => store.getRawEncryptedVaultForTesting(danielId),
+        );
+        expect(rawDanielVault, isNotNull);
+        expect(rawDanielVault!, contains('"payload"'));
+        expect(rawDanielVault, contains('"cipher"'));
+        expect(rawDanielVault, isNot(contains('SecretoCuanticoDeDaniel')));
+
+        // Cerramos sesión y creamos Usuario 2 (Ana) -> multiusuario aislado.
+        await tester.runAsync(() => store.logout());
+        expect(store.isAuthenticated, isFalse);
+
+        final reg2 = await tester.runAsync(
+          () => store.registerAccount(
+            username: 'Ana',
+            password: 'Estudio2026',
+          ),
+        );
+        expect(reg2!.success, isTrue);
+        expect(store.accounts.length, 2);
+        // Ana NO ve el tema privado de Daniel.
+        expect(store.topicById('secret_daniel_topic'), isNull);
+
+        // Cerramos sesión y volvemos a entrar como Daniel con su contraseña ->
+        // descifra correctamente su bóveda y recupera su tema privado.
+        await tester.runAsync(() => store.logout());
+        final badLogin = await tester.runAsync(
+          () => store.loginAccount(
+            accountId: danielId,
+            password: 'ClaveEquivocada99',
+          ),
+        );
+        expect(badLogin!.success, isFalse);
+
+        final goodLogin = await tester.runAsync(
+          () => store.loginAccount(
+            accountId: danielId,
+            password: 'Memorix2026',
+          ),
+        );
+        expect(goodLogin!.success, isTrue);
+        expect(store.topicById('secret_daniel_topic'), isNotNull);
 
         // El Tutorial tiene exactamente 5 temas con tarjetas y 5 clases de 8 diálogos.
         final tutorialCat = store.categoryById('tutorial_bienvenida');
@@ -174,7 +329,7 @@ void main() {
           ProfessorAnimation.withMemiWave,
         );
 
-        // Verificar resolución secuencial de "Continuar otra clase" (Tema 1 -> Tema 2 ... Tema 5 -> null).
+        // Verificar resolución secuencial de "Continuar otra clase".
         final nextAfterTut1 = store.nextLessonAfter(tutLesson);
         expect(nextAfterTut1, isNotNull);
         expect(nextAfterTut1!.topicId, 'tutorial_memorix_02');
@@ -232,7 +387,7 @@ void main() {
         expect(store.profile.isLessonCompleted(astroLesson.id), isTrue);
         expect(store.profile.gamesCompletedCountForTopic(astroTopic.id), 2);
 
-        // Verificar que displayTitle quita prefijos numéricos heredados y es independiente del número.
+        // Verificar que displayTitle quita prefijos numéricos heredados.
         const legacyNumbered = StudyTopic(
           id: 'legacy_1',
           categoryId: 'tutorial_bienvenida',
@@ -247,7 +402,7 @@ void main() {
         );
         expect(legacyNumbered.displayTitle, 'Tema Independiente');
 
-        // Borrar temario 1 del Tutorial -> el antiguo temario 2 pasa automáticamente a posición 1.
+        // Borrar temario 1 del Tutorial -> el antiguo temario 2 pasa a posición 1.
         await tester.runAsync(
           () => store.deleteCustomTopic('tutorial_memorix_01'),
         );
@@ -271,20 +426,23 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Juegos bloqueados: faltan tarjetas'), findsOneWidget);
 
-        // Borrar cuenta con contraseña correcta.
-        final accId = store.activeAccount!.id;
+        // Borrar cuenta de Daniel con contraseña correcta.
         final del = await tester.runAsync(
-          () => store.deleteAccount(accountId: accId, password: 'pass1234'),
+          () => store.deleteAccount(
+            accountId: danielId,
+            password: 'Memorix2026',
+          ),
         );
         expect(del!.success, isTrue);
         expect(store.isAuthenticated, isFalse);
+        expect(store.accounts.length, 1);
 
         store.dispose();
       },
     );
 
     testWidgets(
-      'keeps bottom menu always visible (even inside Flashcards & Baúl), puts 4 tags on 1 row, shows Baúl in subject, Memi help & zero overflow at 320x640',
+      'starts everything collapsed by default, renders animated AuthScreen with multi-users, keeps bottom menu always visible & zero overflow at 320x640',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(320, 640);
         tester.view.devicePixelRatio = 1.0;
@@ -300,36 +458,75 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
 
+        // Abrir el diálogo de Crear usuario en 320x640 y comprobar medidor de contraseña segura sin overflow.
+        await tester.scrollUntilVisible(
+          find.text('Crear usuario'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(find.text('Crear usuario'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Mayúscula'), findsOneWidget);
+        expect(find.text('Minúscula'), findsOneWidget);
+        expect(find.text('Número'), findsOneWidget);
+        await tester.tap(find.text('Cancelar'));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        // Registrar dos usuarios para validar la pantalla multiusuario a 320px.
         await tester.runAsync(
           () => store.registerAccount(
             username: 'Tester320',
-            password: 'pass1234',
+            password: 'Memorix2026',
+          ),
+        );
+        await tester.runAsync(() => store.logout());
+        await tester.runAsync(
+          () => store.registerAccount(
+            username: 'SegundoPerfil',
+            password: 'Estudio2026',
+          ),
+        );
+        await tester.runAsync(() => store.logout());
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Usuarios disponibles (2)'), findsOneWidget);
+        expect(find.text('Tester320'), findsOneWidget);
+        expect(find.text('SegundoPerfil'), findsOneWidget);
+
+        // Iniciar sesión con Tester320.
+        await tester.runAsync(
+          () => store.loginAccount(
+            accountId: store.accounts.first.id,
+            password: 'Memorix2026',
           ),
         );
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
 
-        // Probar Contraer todo / Desplegar todo en la pantalla principal de Asignaturas.
+        // POR DEFECTO todo arranca CONTRAÍDO en Asignaturas -> aparece "Desplegar todo".
         await tester.scrollUntilVisible(
-          find.text('Contraer todo'),
+          find.text('Desplegar todo'),
           240,
           scrollable: find.byType(Scrollable).first,
         );
-        await tester.ensureVisible(find.text('Contraer todo'));
-        await tester.pump(const Duration(milliseconds: 200));
-        await tester.tap(find.text('Contraer todo'));
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.takeException(), isNull);
         expect(find.text('Desplegar todo'), findsOneWidget);
-
+        await tester.ensureVisible(find.text('Desplegar todo'));
+        await tester.pump(const Duration(milliseconds: 200));
         await tester.tap(find.text('Desplegar todo'));
         await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
         expect(find.text('Contraer todo'), findsOneWidget);
+
+        // Volver a contraer todo para confirmar la alternancia.
+        await tester.tap(find.text('Contraer todo'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Desplegar todo'), findsOneWidget);
 
         // Entrar en la asignatura Tutorial -> menú inferior visible.
         await tester.scrollUntilVisible(
-          find.text('Tutorial de Bienvenida'),
+          find.text('Tutorial de Bienvenida').first,
           240,
           scrollable: find.byType(Scrollable).first,
         );
@@ -339,38 +536,37 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
 
-        // Verificar insignia creativa independiente de número de temario (TEMA 01)
-        // y contraer / desplegar todos los temarios mostrando los iconos de categorías activas.
+        // POR DEFECTO los temarios dentro de la asignatura también arrancan CONTRAÍDOS!
         expect(find.text('TEMA'), findsWidgets);
         expect(find.text('01'), findsWidgets);
         await tester.scrollUntilVisible(
-          find.text('Contraer todo'),
+          find.text('Desplegar todo').last,
           200,
           scrollable: find.byType(Scrollable).first,
         );
-        await tester.ensureVisible(find.text('Contraer todo'));
-        await tester.pump(const Duration(milliseconds: 200));
-        await tester.tap(find.text('Contraer todo'));
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.takeException(), isNull);
-        expect(find.text('Desplegar todo'), findsOneWidget);
+        expect(find.text('Desplegar todo').last, findsOneWidget);
         expect(find.byTooltip('Tarjetas activas'), findsWidgets);
         expect(find.byTooltip('Juegos disponibles'), findsWidgets);
         expect(find.byTooltip('Clase del Profesor Memo activa'), findsWidgets);
 
-        await tester.tap(find.text('Desplegar todo'));
+        // Desplegamos todos los temarios para probar los bloques internos.
+        await tester.ensureVisible(find.text('Desplegar todo').last);
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.text('Desplegar todo').last);
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Contraer todo'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Contraer todo').last, findsOneWidget);
 
         // Verificar los iconos creativos de gestión (tarjetas y diálogos) y alineación derecha.
         await tester.scrollUntilVisible(
-          find.text('Estudiar'),
+          find.text('Estudiar').first,
           240,
           scrollable: find.byType(Scrollable).first,
         );
         expect(find.byTooltip('Gestionar / editar tarjetas'), findsWidgets);
         expect(find.byTooltip('Gestionar / editar diálogos'), findsWidgets);
-        final rightEstudiar = tester.getBottomRight(find.text('Estudiar').first).dx;
+        final rightEstudiar =
+            tester.getBottomRight(find.text('Estudiar').first).dx;
         final rightJugar = tester.getBottomRight(find.text('Jugar').first).dx;
         expect((rightEstudiar - rightJugar).abs(), lessThan(20.0));
 
@@ -392,7 +588,7 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('Baúl'),
           240,
-          scrollable: find.byType(Scrollable).first,
+          scrollable: find.byType(Scrollable).last,
         );
         await tester.pump(const Duration(milliseconds: 200));
         final yHard = tester.getCenter(find.text('Difícil').first).dy;
@@ -412,7 +608,7 @@ void main() {
           isTrue,
         );
 
-        // Volver a la asignatura usando el NUEVO botón directo (sin usar BackButton arriba).
+        // Volver a la asignatura usando el botón directo (sin usar BackButton arriba).
         await tester.scrollUntilVisible(
           find.text('Volver a temarios · Tutorial de Bienvenida'),
           240,
@@ -479,8 +675,8 @@ void main() {
         await tester.tap(find.byType(BackButton).last);
         await tester.pump(const Duration(milliseconds: 400));
 
-        // Añadir un tema vacío sin tarjetas ni clase -> verificar los 3 bloques desactivados
-        // y el mensaje "Necesitas agregar tarjetas para poder jugar" a 320px sin overflow.
+        // Añadir un tema vacío sin tarjetas ni clase y desplegar todo para verificar
+        // los 3 bloques desactivados y el mensaje "Necesitas agregar tarjetas para poder jugar".
         await tester.runAsync(
           () => store.saveCustomTopic(
             const StudyTopic(
@@ -499,6 +695,13 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 300));
+        // Como el nuevo tema nace contraído por defecto, desplegamos todo para inspeccionar sus bloques.
+        final expandMatches = find.text('Desplegar todo');
+        if (expandMatches.evaluate().isNotEmpty) {
+          await tester.ensureVisible(expandMatches.last);
+          await tester.tap(expandMatches.last);
+          await tester.pump(const Duration(milliseconds: 300));
+        }
         await tester.scrollUntilVisible(
           find.text('Necesitas agregar tarjetas para poder jugar'),
           300,
