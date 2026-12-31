@@ -11,6 +11,7 @@ import 'package:memorix/data/memorix_repository.dart';
 import 'package:memorix/main.dart';
 import 'package:memorix/models/flashcard.dart';
 import 'package:memorix/models/school_lesson.dart';
+import 'package:memorix/models/study_topic.dart';
 import 'package:memorix/state/memorix_store.dart';
 
 /// Suite de pruebas unitarias y de widgets de **Memorix**.
@@ -375,6 +376,70 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
         expect(find.text('Sacar del baúl'), findsOneWidget);
+
+        // Volver del Baúl a la asignatura y abrir el gestor profesional de diálogos.
+        await tester.tap(find.byType(BackButton).last);
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.ensureVisible(
+          find.byTooltip('Gestionar / editar diálogos').first,
+        );
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.byTooltip('Gestionar / editar diálogos').first);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.text('Añadir diálogo'), findsOneWidget);
+        expect(find.text('Probar en el aula'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('#1'),
+          240,
+          scrollable: find.descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          ).first,
+        );
+        expect(find.text('#1'), findsOneWidget);
+        await tester.tap(find.byType(BackButton).last);
+        await tester.pump(const Duration(milliseconds: 400));
+
+        // Añadir un tema vacío sin tarjetas ni clase -> verificar los 3 bloques desactivados
+        // y el mensaje "Necesitas agregar tarjetas para poder jugar" a 320px sin overflow.
+        await tester.runAsync(
+          () => store.saveCustomTopic(
+            const StudyTopic(
+              id: 'empty_draft_topic',
+              categoryId: 'tutorial_bienvenida',
+              title: '06. Borrador Vacío',
+              metadata: TopicMetadata(
+                course: 'Tutorial',
+                section: 'borrador',
+                title: '06. Borrador Vacío',
+                description: 'Tema vacío para verificar bloques desactivados.',
+              ),
+              cards: [],
+              isCustom: true,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.scrollUntilVisible(
+          find.text('Necesitas agregar tarjetas para poder jugar'),
+          300,
+          scrollable: find.descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          ).first,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Tarjetas de estudio · Sin tarjetas'), findsOneWidget);
+        expect(
+          find.text('Necesitas agregar tarjetas para poder jugar'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Clase del Profesor Memo · Sin diálogos'),
+          findsOneWidget,
+        );
 
         // Probar Juegos, Perfil y Crear (Modo Avanzado + guía de Memi) a 320px.
         for (final tabLabel in ['Juegos', 'Perfil', 'Crear']) {

@@ -19,6 +19,7 @@ import 'games/match_connect_game_screen.dart';
 import 'games/memory_flip_game_screen.dart';
 import 'games/quiz_speed_game_screen.dart';
 import 'games/true_false_game_screen.dart';
+import 'lesson_dialogues_manager_screen.dart';
 import 'professor_classroom_screen.dart';
 import 'topic_cards_manager_screen.dart';
 
@@ -251,6 +252,9 @@ class CategoryDetailScreen extends StatelessWidget {
     );
   }
 
+  /// Cantidad mínima de tarjetas necesarias en un tema para habilitar los 4 minijuegos.
+  static const int minCardsForGames = 4;
+
   /// Abre el aula animada de Flutter Flame manteniendo visible el menú inferior.
   void _openClassroom(BuildContext context, SchoolLesson lesson) {
     Navigator.of(context).push(
@@ -258,6 +262,25 @@ class CategoryDetailScreen extends StatelessWidget {
         builder: (_) => ProfessorClassroomScreen(
           store: store,
           lesson: lesson,
+        ),
+      ),
+    );
+  }
+
+  /// Abre el gestor visual de diálogos del Profesor Memo manteniendo visible el menú inferior.
+  void _openDialoguesManager(
+    BuildContext context, {
+    required String categoryId,
+    String? topicId,
+    String? lessonId,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => LessonDialoguesManagerScreen(
+          store: store,
+          categoryId: categoryId,
+          topicId: topicId,
+          lessonId: lessonId,
         ),
       ),
     );
@@ -456,9 +479,13 @@ class CategoryDetailScreen extends StatelessWidget {
                                             topic,
                                             categoryId: category.id,
                                           );
-                                        } else if (action == 'edit_lesson' &&
-                                            linkedLesson != null) {
-                                          onCreateOrEditLesson(linkedLesson);
+                                        } else if (action == 'edit_lesson') {
+                                          _openDialoguesManager(
+                                            context,
+                                            categoryId: category.id,
+                                            topicId: topic.id,
+                                            lessonId: linkedLesson?.id,
+                                          );
                                         } else if (action == 'delete') {
                                           final ok =
                                               await showDoubleConfirmDeleteDialog(
@@ -484,13 +511,12 @@ class CategoryDetailScreen extends StatelessWidget {
                                           value: 'edit',
                                           child: Text('Editar temario completo'),
                                         ),
-                                        if (linkedLesson != null)
-                                          const PopupMenuItem(
-                                            value: 'edit_lesson',
-                                            child: Text(
-                                              'Editar clase del Profesor Memo',
-                                            ),
+                                        const PopupMenuItem(
+                                          value: 'edit_lesson',
+                                          child: Text(
+                                            'Gestionar diálogos del Profesor Memo',
                                           ),
+                                        ),
                                         const PopupMenuItem(
                                           value: 'view_code',
                                           child: Text(
@@ -570,30 +596,32 @@ class CategoryDetailScreen extends StatelessWidget {
 
                                 // BLOQUE CREATIVO 2: JUEGOS DEL TEMA
                                 _CreativeGamesStrip(
+                                  cardCount: topic.cards.length,
+                                  minCardsRequired: minCardsForGames,
                                   beatenGames: beatenGames,
-                                  canPlay: topic.cards.isNotEmpty,
                                   onPlay: () => _showGamePicker(context, topic),
                                 ),
                                 const SizedBox(height: 10),
 
                                 // BLOQUE CREATIVO 3: CLASE DEL PROFESOR MEMO
-                                if (linkedLesson != null)
-                                  _CreativeProfessorClassStrip(
-                                    lesson: linkedLesson,
-                                    completed: lessonDone,
-                                    onOpenClass: () =>
-                                        _openClassroom(context, linkedLesson),
-                                    onManageDialogues: () =>
-                                        onCreateOrEditLesson(linkedLesson),
-                                  )
-                                else
-                                  _CreateProfessorClassStrip(
-                                    onCreateClass: () => onCreateOrEditLesson(
-                                      null,
-                                      categoryId: category.id,
-                                      topicId: topic.id,
-                                    ),
+                                // Siempre visible en su gama índigo: activo si hay diálogos o
+                                // desactivado con botón colorido de edición si aún no tiene clase.
+                                _CreativeProfessorClassStrip(
+                                  lesson: linkedLesson,
+                                  completed: lessonDone,
+                                  onOpenClass: linkedLesson != null &&
+                                          linkedLesson.dialogues.isNotEmpty
+                                      ? () =>
+                                          _openClassroom(context, linkedLesson)
+                                      : null,
+                                  onManageDialogues: () =>
+                                      _openDialoguesManager(
+                                    context,
+                                    categoryId: category.id,
+                                    topicId: topic.id,
+                                    lessonId: linkedLesson?.id,
                                   ),
+                                ),
                               ],
                             ),
                           ),
@@ -620,8 +648,14 @@ class CategoryDetailScreen extends StatelessWidget {
                         child: _CreativeProfessorClassStrip(
                           lesson: lesson,
                           completed: done,
-                          onOpenClass: () => _openClassroom(context, lesson),
-                          onManageDialogues: () => onCreateOrEditLesson(lesson),
+                          onOpenClass: lesson.dialogues.isNotEmpty
+                              ? () => _openClassroom(context, lesson)
+                              : null,
+                          onManageDialogues: () => _openDialoguesManager(
+                            context,
+                            categoryId: category.id,
+                            lessonId: lesson.id,
+                          ),
                         ),
                       );
                     }),
@@ -637,38 +671,64 @@ class CategoryDetailScreen extends StatelessWidget {
 }
 
 /// Botón de icono creativo con insignia de lápiz dorada en la esquina inferior
-/// derecha para identificar al instante acciones de gestión/edición
-/// (tarjetas o diálogos del Profesor Memo).
+/// derecha para identificar al instante acciones de gestión/edición.
+///
+/// Cuando [highlighted] es `true` (por ejemplo, cuando el tema todavía no tiene
+/// tarjetas o diálogos), se pinta con un degradado colorido llamativo y sombra
+/// para incitar al usuario a entrar y crear contenido.
 class _CreativeManageIconButton extends StatelessWidget {
   const _CreativeManageIconButton({
     required this.baseIcon,
     required this.tooltip,
     required this.onPressed,
+    this.highlighted = false,
+    this.highlightColors = const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
   });
 
   final IconData baseIcon;
   final String tooltip;
   final VoidCallback onPressed;
+  final bool highlighted;
+  final List<Color> highlightColors;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: onPressed,
           child: Container(
-            width: 38,
+            width: 40,
             height: 36,
             decoration: BoxDecoration(
+              gradient: highlighted
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: highlightColors,
+                    )
+                  : null,
+              color: highlighted ? null : Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.34),
-                width: 1,
+                color: highlighted
+                    ? const Color(0xFFFDE047)
+                    : Colors.white.withValues(alpha: 0.34),
+                width: highlighted ? 1.6 : 1,
               ),
+              boxShadow: highlighted
+                  ? [
+                      BoxShadow(
+                        color: highlightColors.first.withValues(alpha: 0.42),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -735,7 +795,11 @@ class _RightAlignedStripRow extends StatelessWidget {
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerRight,
-              child: actions,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: actions,
+              ),
             ),
           ],
         );
@@ -769,9 +833,17 @@ class _CreativeCardsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradientColors = completed
-        ? const [Color(0xFF065F46), Color(0xFF059669)]
-        : const [Color(0xFF0369A1), Color(0xFF0284C7)];
+    final hasCards = cardCount > 0;
+    final gradientColors = !hasCards
+        ? const [Color(0xFFDCE7F2), Color(0xFFE7EFF7)]
+        : completed
+            ? const [Color(0xFF065F46), Color(0xFF059669)]
+            : const [Color(0xFF0369A1), Color(0xFF0284C7)];
+    final titleColor =
+        hasCards ? const Color(0xFFFDE047) : const Color(0xFF475569);
+    final subtitleColor = hasCards
+        ? Colors.white.withValues(alpha: 0.94)
+        : const Color(0xFF64748B);
 
     return Container(
       width: double.infinity,
@@ -783,6 +855,11 @@ class _CreativeCardsStrip extends StatelessWidget {
           colors: gradientColors,
         ),
         borderRadius: BorderRadius.circular(15),
+        border: hasCards
+            ? null
+            : Border.all(
+                color: const Color(0xFF0284C7).withValues(alpha: 0.28),
+              ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -794,12 +871,18 @@ class _CreativeCardsStrip extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
+                    color: hasCards
+                        ? Colors.white.withValues(alpha: 0.18)
+                        : const Color(0xFF0284C7).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Icon(
-                    completed ? Icons.verified_rounded : Icons.style_rounded,
-                    color: const Color(0xFFFDE047),
+                    completed && hasCards
+                        ? Icons.verified_rounded
+                        : Icons.style_rounded,
+                    color: hasCards
+                        ? const Color(0xFFFDE047)
+                        : const Color(0xFF64748B),
                     size: 20,
                   ),
                 ),
@@ -809,25 +892,29 @@ class _CreativeCardsStrip extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        completed
-                            ? 'Tarjetas de estudio · Repasadas ✔'
-                            : 'Tarjetas de estudio',
+                        !hasCards
+                            ? 'Tarjetas de estudio · Sin tarjetas'
+                            : completed
+                                ? 'Tarjetas de estudio · Repasadas ✔'
+                                : 'Tarjetas de estudio',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFFDE047),
+                        style: TextStyle(
+                          color: titleColor,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       Text(
-                        taggedCount > 0
-                            ? '$cardCount tarjetas · $taggedCount clasificadas'
-                            : '$cardCount tarjetas 3D interactivas',
+                        !hasCards
+                            ? 'Pulsa el botón de editar para agregar tarjetas'
+                            : taggedCount > 0
+                                ? '$cardCount tarjetas · $taggedCount clasificadas'
+                                : '$cardCount tarjetas 3D interactivas',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.94),
+                          color: subtitleColor,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -843,16 +930,24 @@ class _CreativeCardsStrip extends StatelessWidget {
                 _CreativeManageIconButton(
                   baseIcon: Icons.style_rounded,
                   tooltip: 'Gestionar / editar tarjetas',
+                  highlighted: !hasCards,
+                  highlightColors: const [
+                    Color(0xFF0284C7),
+                    Color(0xFF06B6D4),
+                  ],
                   onPressed: onManage,
                 ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
-                  onPressed: onStudy,
+                  onPressed: hasCards ? onStudy : null,
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: completed
                         ? const Color(0xFF065F46)
                         : const Color(0xFF0369A1),
+                    disabledBackgroundColor:
+                        Colors.white.withValues(alpha: 0.55),
+                    disabledForegroundColor: const Color(0xFF94A3B8),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -861,7 +956,7 @@ class _CreativeCardsStrip extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.play_arrow_rounded, size: 18),
                   label: Text(
-                    completed ? 'Repasar' : 'Estudiar',
+                    completed && hasCards ? 'Repasar' : 'Estudiar',
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 12.5,
@@ -940,23 +1035,31 @@ class _CreativeCardsStrip extends StatelessWidget {
 }
 
 /// Bloque creativo de **Juegos del tema** dentro de cada tema con progreso `0/4`..`4/4`.
+///
+/// Si no hay suficientes tarjetas ([minCardsRequired]), aparece en su misma
+/// gama cálida pero desactivado indicando que necesitas agregar tarjetas para jugar.
 class _CreativeGamesStrip extends StatelessWidget {
   const _CreativeGamesStrip({
+    required this.cardCount,
+    required this.minCardsRequired,
     required this.beatenGames,
-    required this.canPlay,
     required this.onPlay,
   });
 
+  final int cardCount;
+  final int minCardsRequired;
   final List<String> beatenGames;
-  final bool canPlay;
   final VoidCallback onPlay;
 
   @override
   Widget build(BuildContext context) {
-    final allBeaten = beatenGames.length >= 4;
-    final gradientColors = allBeaten
-        ? const [Color(0xFF065F46), Color(0xFF10B981)]
-        : const [Color(0xFFB45309), Color(0xFFE11D48)];
+    final canPlay = cardCount >= minCardsRequired;
+    final allBeaten = canPlay && beatenGames.length >= 4;
+    final gradientColors = !canPlay
+        ? const [Color(0xFFF3E6E3), Color(0xFFF6ECEE)]
+        : allBeaten
+            ? const [Color(0xFF065F46), Color(0xFF10B981)]
+            : const [Color(0xFFB45309), Color(0xFFE11D48)];
 
     const miniIcons = <(String, IconData)>[
       ('match', Icons.hub_rounded),
@@ -975,6 +1078,11 @@ class _CreativeGamesStrip extends StatelessWidget {
           colors: gradientColors,
         ),
         borderRadius: BorderRadius.circular(15),
+        border: canPlay
+            ? null
+            : Border.all(
+                color: const Color(0xFFE11D48).withValues(alpha: 0.24),
+              ),
       ),
       child: _RightAlignedStripRow(
         horizontalThreshold: 300,
@@ -984,14 +1092,20 @@ class _CreativeGamesStrip extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.18),
+                color: canPlay
+                    ? Colors.white.withValues(alpha: 0.18)
+                    : const Color(0xFFE11D48).withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Icon(
-                allBeaten
-                    ? Icons.emoji_events_rounded
-                    : Icons.sports_esports_rounded,
-                color: const Color(0xFFFDE047),
+                !canPlay
+                    ? Icons.lock_outline_rounded
+                    : allBeaten
+                        ? Icons.emoji_events_rounded
+                        : Icons.sports_esports_rounded,
+                color: canPlay
+                    ? const Color(0xFFFDE047)
+                    : const Color(0xFF881337).withValues(alpha: 0.55),
                 size: 20,
               ),
             ),
@@ -1001,43 +1115,61 @@ class _CreativeGamesStrip extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    allBeaten
-                        ? 'Juegos del tema · 4/4 Superados ✔'
-                        : 'Juegos del tema · ${beatenGames.length}/4 superados',
+                    !canPlay
+                        ? 'Juegos del tema · Bloqueado'
+                        : allBeaten
+                            ? 'Juegos del tema · 4/4 Superados ✔'
+                            : 'Juegos del tema · ${beatenGames.length}/4 superados',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFFDE047),
+                    style: TextStyle(
+                      color: canPlay
+                          ? const Color(0xFFFDE047)
+                          : const Color(0xFF6B4F4F),
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: miniIcons.map((entry) {
-                      final ok = beatenGames.contains(entry.$1);
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 5),
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: ok
-                                ? const Color(0xFFFDE047)
-                                : Colors.white.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(6),
+                  if (!canPlay)
+                    Text(
+                      cardCount == 0
+                          ? 'Necesitas agregar tarjetas para poder jugar'
+                          : 'Necesitas agregar tarjetas para poder jugar ($cardCount/$minCardsRequired)',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF7F5A5A),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: miniIcons.map((entry) {
+                        final ok = beatenGames.contains(entry.$1);
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 5),
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: ok
+                                  ? const Color(0xFFFDE047)
+                                  : Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Icon(
+                              entry.$2,
+                              size: 12,
+                              color: ok
+                                  ? const Color(0xFF451A03)
+                                  : Colors.white.withValues(alpha: 0.85),
+                            ),
                           ),
-                          child: Icon(
-                            entry.$2,
-                            size: 12,
-                            color: ok
-                                ? const Color(0xFF451A03)
-                                : Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                        );
+                      }).toList(),
+                    ),
                 ],
               ),
             ),
@@ -1050,13 +1182,18 @@ class _CreativeGamesStrip extends StatelessWidget {
             foregroundColor: allBeaten
                 ? const Color(0xFF065F46)
                 : const Color(0xFFBE123C),
+            disabledBackgroundColor: Colors.white.withValues(alpha: 0.55),
+            disabledForegroundColor: const Color(0xFF9E7B7B),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             minimumSize: const Size(0, 36),
           ),
-          icon: const Icon(Icons.play_arrow_rounded, size: 18),
-          label: Text(
-            canPlay ? 'Jugar' : 'Sin tarjetas',
-            style: const TextStyle(
+          icon: Icon(
+            canPlay ? Icons.play_arrow_rounded : Icons.lock_outline_rounded,
+            size: 18,
+          ),
+          label: const Text(
+            'Jugar',
+            style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 12.5,
             ),
@@ -1067,8 +1204,11 @@ class _CreativeGamesStrip extends StatelessWidget {
   }
 }
 
-/// Bloque creativo de la **Clase del Profesor Memo** integrado en cada tema
-/// que dispone de lección animada, con botón creativo para gestionar diálogos.
+/// Bloque creativo de la **Clase del Profesor Memo** integrado en cada tema.
+///
+/// Cuando el tema aún no dispone de diálogos, aparece en su misma tonalidad
+/// índigo pero desactivado y con el botón de gestionar diálogos colorido para
+/// animar al estudiante a crear la clase.
 class _CreativeProfessorClassStrip extends StatelessWidget {
   const _CreativeProfessorClassStrip({
     required this.lesson,
@@ -1077,13 +1217,20 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
     required this.onManageDialogues,
   });
 
-  final SchoolLesson lesson;
+  final SchoolLesson? lesson;
   final bool completed;
-  final VoidCallback onOpenClass;
+  final VoidCallback? onOpenClass;
   final VoidCallback onManageDialogues;
 
   @override
   Widget build(BuildContext context) {
+    final hasLesson = lesson != null && lesson!.dialogues.isNotEmpty;
+    final gradientColors = !hasLesson
+        ? const [Color(0xFFE5E4F4), Color(0xFFECEBF8)]
+        : completed
+            ? const [Color(0xFF065F46), Color(0xFF059669)]
+            : const [Color(0xFF1E1B4B), Color(0xFF4338CA)];
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
@@ -1091,11 +1238,14 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: completed
-              ? const [Color(0xFF065F46), Color(0xFF059669)]
-              : const [Color(0xFF1E1B4B), Color(0xFF4338CA)],
+          colors: gradientColors,
         ),
         borderRadius: BorderRadius.circular(15),
+        border: hasLesson
+            ? null
+            : Border.all(
+                color: const Color(0xFF4338CA).withValues(alpha: 0.26),
+              ),
       ),
       child: _RightAlignedStripRow(
         info: Row(
@@ -1104,12 +1254,18 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
+                color: hasLesson
+                    ? Colors.white.withValues(alpha: 0.16)
+                    : const Color(0xFF4338CA).withValues(alpha: 0.11),
                 borderRadius: BorderRadius.circular(11),
               ),
               child: Icon(
-                completed ? Icons.verified_rounded : Icons.school_rounded,
-                color: const Color(0xFFFDE047),
+                completed && hasLesson
+                    ? Icons.verified_rounded
+                    : Icons.school_rounded,
+                color: hasLesson
+                    ? const Color(0xFFFDE047)
+                    : const Color(0xFF5B5A7A),
                 size: 20,
               ),
             ),
@@ -1119,23 +1275,31 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    completed
-                        ? 'Clase del Profesor Memo · Leída ✔'
-                        : 'Clase del Profesor Memo',
+                    !hasLesson
+                        ? 'Clase del Profesor Memo · Sin diálogos'
+                        : completed
+                            ? 'Clase del Profesor Memo · Leída ✔'
+                            : 'Clase del Profesor Memo',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFFDE047),
+                    style: TextStyle(
+                      color: hasLesson
+                          ? const Color(0xFFFDE047)
+                          : const Color(0xFF4E4C6E),
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   Text(
-                    '${lesson.dialogues.length} diálogos animados',
+                    hasLesson
+                        ? '${lesson!.dialogues.length} diálogos animados'
+                        : 'Pulsa el botón de editar para añadir diálogos',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.92),
+                      color: hasLesson
+                          ? Colors.white.withValues(alpha: 0.92)
+                          : const Color(0xFF6B6A88),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1151,16 +1315,23 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
             _CreativeManageIconButton(
               baseIcon: Icons.chat_bubble_rounded,
               tooltip: 'Gestionar / editar diálogos',
+              highlighted: !hasLesson,
+              highlightColors: const [
+                Color(0xFF4F46E5),
+                Color(0xFF7C3AED),
+              ],
               onPressed: onManageDialogues,
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
-              onPressed: onOpenClass,
+              onPressed: hasLesson ? onOpenClass : null,
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: completed
                     ? const Color(0xFF065F46)
                     : AppTheme.primaryDark,
+                disabledBackgroundColor: Colors.white.withValues(alpha: 0.55),
+                disabledForegroundColor: const Color(0xFF9190AD),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
@@ -1169,7 +1340,7 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
               ),
               icon: const Icon(Icons.play_arrow_rounded, size: 18),
               label: Text(
-                completed ? 'Repasar' : 'Ir a clase',
+                completed && hasLesson ? 'Repasar' : 'Ir a clase',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 12.5,
@@ -1178,62 +1349,6 @@ class _CreativeProfessorClassStrip extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Aviso sutil con acceso rápido para crear una clase del Profesor Memo cuando
-/// un tema todavía no dispone de ella.
-class _CreateProfessorClassStrip extends StatelessWidget {
-  const _CreateProfessorClassStrip({required this.onCreateClass});
-
-  final VoidCallback onCreateClass;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.background,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 8,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.school_outlined,
-                size: 18,
-                color: AppTheme.textMuted,
-              ),
-              SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  'Sin clase del Profesor Memo aún',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.textMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          OutlinedButton.icon(
-            onPressed: onCreateClass,
-            icon: const Icon(Icons.add_rounded, size: 17),
-            label: const Text('Crear clase'),
-          ),
-        ],
       ),
     );
   }
