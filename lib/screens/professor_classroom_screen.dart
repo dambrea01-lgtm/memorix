@@ -18,8 +18,8 @@ import 'games/memory_flip_game_screen.dart';
 /// Pantalla interactiva del **Aula del Profesor** (Flutter Flame + Diálogos RPG).
 ///
 /// Divide la experiencia en dos zonas complementarias:
-/// - **Superior**: escenario 60 FPS en [ProfessorClassroomGame] con las 20
-///   animaciones expresivas del *Profesor Memo* y su pizarra inteligente.
+/// - **Superior**: escenario 60 FPS en [ProfessorClassroomGame] con las 50
+///   animaciones expresivas del *Profesor Memo* (5 junto a Memi) y su pizarra.
 /// - **Inferior**: cuadrante de diálogo moderno estilo RPG con efecto máquina
 ///   de escribir, placa de personaje, flecha pulsante para avanzar y soporte de teclado.
 class ProfessorClassroomScreen extends StatefulWidget {
@@ -597,13 +597,15 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
     );
   }
 
-  /// Construye el panel de cierre al completar la clase con accesos a repaso y juegos.
+  /// Construye el panel de cierre al completar la clase con opción de continuar
+  /// a la siguiente clase del Profesor Memo (si existe), repasar flashcards o jugar.
   Widget _buildCompletionBox(StudyTopic? linkedTopic) {
     final linkedCat = widget.store.categoryById(widget.lesson.categoryId);
+    final nextLesson = widget.store.nextLessonAfter(widget.lesson);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -644,77 +646,105 @@ class _ProfessorClassroomScreenState extends State<ProfessorClassroomScreen>
                   ),
                 ],
               ),
-          const SizedBox(height: 8),
-          Text(
-            'Has terminado la explicación de ${widget.lesson.professorName}. ¿Cómo quieres continuar?',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.8),
-              fontSize: 13.5,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.center,
-            children: [
-              if (linkedTopic != null && linkedCat != null)
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (_) => FlashcardsScreen(
-                          store: widget.store,
-                          category: linkedCat,
-                          initialTopic: linkedTopic,
-                        ),
-                      ),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.accentMint,
-                  ),
-                  icon: const Icon(Icons.style_rounded, size: 18),
-                  label: const Text('Repasar Flashcards'),
+              const SizedBox(height: 8),
+              Text(
+                nextLesson != null
+                    ? 'Siguiente clase disponible: "${nextLesson.title}". ¿Cómo quieres continuar?'
+                    : 'Has terminado la explicación de ${widget.lesson.professorName}. ¿Cómo quieres continuar?',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.86),
+                  fontSize: 13.5,
                 ),
-              if (linkedTopic != null)
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (_) => MemoryFlipGameScreen(
-                          store: widget.store,
-                          topic: linkedTopic,
-                        ),
-                      ),
-                    );
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                  ),
-                  icon: const Icon(Icons.grid_view_rounded, size: 18),
-                  label: const Text('Jugar Cartas Boca Abajo'),
-                ),
-              OutlinedButton.icon(
-                onPressed: _restartLesson,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
-                ),
-                icon: const Icon(Icons.replay_rounded, size: 18),
-                label: const Text('Repetir clase'),
               ),
-              OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.35)),
-                ),
-                child: const Text('Volver a Escuela'),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: [
+                  if (nextLesson != null)
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => ProfessorClassroomScreen(
+                              store: widget.store,
+                              lesson: nextLesson,
+                            ),
+                          ),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFF59E0B),
+                        foregroundColor: const Color(0xFF451A03),
+                      ),
+                      icon: const Icon(Icons.skip_next_rounded, size: 20),
+                      label: const Text(
+                        'Continuar otra clase',
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  if (linkedTopic != null && linkedCat != null)
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => FlashcardsScreen(
+                              store: widget.store,
+                              category: linkedCat,
+                              initialTopic: linkedTopic,
+                            ),
+                          ),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.accentMint,
+                      ),
+                      icon: const Icon(Icons.style_rounded, size: 18),
+                      label: const Text('Repasar Flashcards'),
+                    ),
+                  if (linkedTopic != null)
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => MemoryFlipGameScreen(
+                              store: widget.store,
+                              topic: linkedTopic,
+                            ),
+                          ),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primary,
+                      ),
+                      icon: const Icon(Icons.grid_view_rounded, size: 18),
+                      label: const Text('Jugar Cartas Boca Abajo'),
+                    ),
+                  OutlinedButton.icon(
+                    onPressed: _restartLesson,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    icon: const Icon(Icons.replay_rounded, size: 18),
+                    label: const Text('Repetir clase'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: const Text('Volver a temarios'),
+                  ),
+                ],
               ),
-            ],
-          ),
             ],
           ),
         ),

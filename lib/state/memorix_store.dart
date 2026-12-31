@@ -101,12 +101,40 @@ class MemorixStore extends ChangeNotifier {
     return _schoolLessons.where((l) => l.categoryId == categoryId).toList();
   }
 
-  /// Busca la primera clase de Escuela vinculada directamente al tema [topicId].
+  /// Busca la primera clase del Profesor Memo vinculada directamente al tema [topicId].
   SchoolLesson? lessonForTopic(String topicId) {
     for (final lesson in _schoolLessons) {
       if (lesson.topicId == topicId) return lesson;
     }
     return null;
+  }
+
+  /// Devuelve la siguiente clase del Profesor Memo disponible dentro de la
+  /// misma asignatura siguiendo el orden de sus temarios (saltando temas sin
+  /// clase), o `null` si [current] ya es la última clase de esa asignatura.
+  SchoolLesson? nextLessonAfter(SchoolLesson current) {
+    final ordered = <SchoolLesson>[];
+    final seenIds = <String>{};
+
+    final cat = categoryById(current.categoryId);
+    if (cat != null) {
+      for (final topic in cat.topics) {
+        final linked = lessonForTopic(topic.id);
+        if (linked != null && seenIds.add(linked.id)) {
+          ordered.add(linked);
+        }
+      }
+    }
+
+    for (final lesson in lessonsForCategory(current.categoryId)) {
+      if (seenIds.add(lesson.id)) {
+        ordered.add(lesson);
+      }
+    }
+
+    final idx = ordered.indexWhere((l) => l.id == current.id);
+    if (idx < 0 || idx + 1 >= ordered.length) return null;
+    return ordered[idx + 1];
   }
 
   /// Temática actualmente seleccionada (por defecto la primera disponible).

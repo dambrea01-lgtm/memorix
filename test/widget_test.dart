@@ -173,6 +173,13 @@ void main() {
           ProfessorAnimation.withMemiWave,
         );
 
+        // Verificar resolución secuencial de "Continuar otra clase" (Tema 1 -> Tema 2 ... Tema 5 -> null).
+        final nextAfterTut1 = store.nextLessonAfter(tutLesson);
+        expect(nextAfterTut1, isNotNull);
+        expect(nextAfterTut1!.topicId, 'tutorial_memorix_02');
+        final lastTutLesson = store.lessonForTopic('tutorial_memorix_05')!;
+        expect(store.nextLessonAfter(lastTutLesson), isNull);
+
         final usedAnims = store.schoolLessons
             .expand((l) => l.dialogues.map((d) => d.animation))
             .toSet();

@@ -27,7 +27,7 @@ Todos los cambios notables de **Memorix** se documentan en este archivo.
   - **30 sprites creativos de colores para asignaturas** (`AppIcons.sprites` y `SubjectSpriteIcon`) seleccionables al crear o editar asignaturas para distinguirlas al instante.
   - **Sistema visual de progreso granular** (`TopicProgressBadges` y `LessonStatusBadge`): iconos y colores diferenciados para clases leídas/pendientes, tarjetas repasadas y juegos superados (`0/4` a `4/4`) en toda la app.
   - Escenario interactivo (toca para lanzar chispas/reacción) con pizarra inteligente reactiva y boca sincronizada con el texto.
-  - **Cuadrante de diálogo moderno estilo RPG** debajo de la animación con efecto máquina de escribir, flecha animada pulsante para continuar, botón Anterior, atajos de teclado (`Espacio`, `Enter`, `←`, `→`) y acceso directo a Flashcards/Juegos al finalizar.
+  - **Cuadrante de diálogo moderno estilo RPG** debajo de la animación con efecto máquina de escribir, flecha animada pulsante para continuar, botón Anterior, atajos de teclado (`Espacio`, `Enter`, `←`, `→`) y acceso directo al finalizar a **"Continuar otra clase"** (siguiente tema con clase del Profesor Memo en la asignatura), Flashcards y Juegos.
 - **2 nuevos minijuegos educativos conectados a los JSON locales**:
   - **Quiz Contrarreloj**: test de 4 opciones con reloj de 20s, bonificación por rapidez, rachas, cambio de dirección (Concepto ↔ Definición) y repaso de fallos.
   - **Verdadero o Falso Express**: ráfaga rápida con 3 vidas (corazones), rachas y corrección educativa mostrando la definición real.
