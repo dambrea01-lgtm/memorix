@@ -53,10 +53,39 @@ class CategoriesScreen extends StatefulWidget {
   State<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
-/// Estado interno de [CategoriesScreen] encargado del buscador y creación de asignaturas.
+/// Estado interno de [CategoriesScreen] encargado del buscador, contraer/desplegar y creación.
 class _CategoriesScreenState extends State<CategoriesScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
+
+  /// Identificadores de asignaturas actualmente contraídas en vista compacta.
+  final Set<String> _collapsedCategoryIds = {};
+
+  /// Alterna el estado contraído/desplegado de una asignatura concreta [categoryId].
+  void _toggleCategoryCollapsed(String categoryId) {
+    setState(() {
+      if (_collapsedCategoryIds.contains(categoryId)) {
+        _collapsedCategoryIds.remove(categoryId);
+      } else {
+        _collapsedCategoryIds.add(categoryId);
+      }
+    });
+  }
+
+  /// Contrae todas las asignaturas visibles o las despliega todas si ya estaban contraídas.
+  void _toggleAllCategories(List<StudyCategory> categories) {
+    final allCollapsed = categories.isNotEmpty &&
+        categories.every((c) => _collapsedCategoryIds.contains(c.id));
+    setState(() {
+      if (allCollapsed) {
+        _collapsedCategoryIds.clear();
+      } else {
+        _collapsedCategoryIds
+          ..clear()
+          ..addAll(categories.map((c) => c.id));
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -305,27 +334,55 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
                           Row(
                             children: [
-                              const Expanded(
+                              Expanded(
                                 child: Text(
-                                  'Elige una asignatura',
+                                  'Elige una asignatura (${filtered.length})',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 18,
+                                  style: const TextStyle(
+                                    fontSize: 17,
                                     fontWeight: FontWeight.w800,
                                     color: AppTheme.textPrimary,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                '${filtered.length} disponibles',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textMuted,
+                              if (filtered.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                Builder(
+                                  builder: (context) {
+                                    final allCollapsed = filtered.every(
+                                      (c) =>
+                                          _collapsedCategoryIds.contains(c.id),
+                                    );
+                                    return FilledButton.tonalIcon(
+                                      onPressed: () =>
+                                          _toggleAllCategories(filtered),
+                                      style: FilledButton.styleFrom(
+                                        visualDensity: VisualDensity.compact,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 8,
+                                        ),
+                                      ),
+                                      icon: Icon(
+                                        allCollapsed
+                                            ? Icons.unfold_more_rounded
+                                            : Icons.unfold_less_rounded,
+                                        size: 17,
+                                      ),
+                                      label: Text(
+                                        allCollapsed
+                                            ? 'Desplegar todo'
+                                            : 'Contraer todo',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                         ],
@@ -394,35 +451,23 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 : constraints.maxWidth >= 580
                                     ? 2
                                     : 1;
-                            return GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: filtered.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
-                                mainAxisExtent: 244,
-                              ),
-                              itemBuilder: (context, index) {
+                            const spacing = 14.0;
+                            final cardWidth = (constraints.maxWidth -
+                                    spacing * (crossAxisCount - 1)) /
+                                crossAxisCount;
+
+                            return Wrap(
+                              spacing: spacing,
+                              runSpacing: 12,
+                              children: List.generate(filtered.length, (index) {
                                 final category = filtered[index];
                                 final catLessons =
                                     store.lessonsForCategory(category.id);
-                                return TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0.0, end: 1.0),
-                                  duration:
-                                      Duration(milliseconds: 240 + index * 55),
-                                  curve: Curves.easeOutCubic,
-                                  builder: (context, value, child) {
-                                    return Opacity(
-                                      opacity: value,
-                                      child: Transform.translate(
-                                        offset: Offset(0, (1 - value) * 14),
-                                        child: child,
-                                      ),
-                                    );
-                                  },
+                                final isCollapsed = _collapsedCategoryIds
+                                    .contains(category.id);
+
+                                return SizedBox(
+                                  width: cardWidth,
                                   child: _CategoryCard(
                                     category: category,
                                     profile: store.profile,
@@ -433,6 +478,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                               .isLessonCompleted(l.id),
                                         )
                                         .length,
+                                    isCollapsed: isCollapsed,
+                                    onToggleCollapse: () =>
+                                        _toggleCategoryCollapsed(category.id),
                                     onTap: () {
                                       store.selectCategory(category.id);
                                       // Navegamos en el Navigator anidado para mantener
@@ -470,7 +518,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                     },
                                   ),
                                 );
-                              },
+                              }),
                             );
                           },
                         ),
@@ -617,13 +665,16 @@ class _CreativeSubjectSearchBar extends StatelessWidget {
 }
 
 /// Tarjeta visual de una asignatura con su propia tonalidad suave de color
-/// pastel (diferente por asignatura), sprite creativo e indicadores de avance.
+/// pastel (diferente por asignatura), sprite creativo, modo contraído/desplegado
+/// e indicadores de avance.
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.category,
     required this.profile,
     required this.lessonsCount,
     required this.completedLessonsCount,
+    required this.isCollapsed,
+    required this.onToggleCollapse,
     required this.onTap,
   });
 
@@ -631,6 +682,8 @@ class _CategoryCard extends StatelessWidget {
   final UserProfile profile;
   final int lessonsCount;
   final int completedLessonsCount;
+  final bool isCollapsed;
+  final VoidCallback onToggleCollapse;
   final VoidCallback onTap;
 
   @override
@@ -653,6 +706,11 @@ class _CategoryCard extends StatelessWidget {
         .expand((t) => t.cards)
         .where((c) => c.isInVault)
         .length;
+    final hasAnyCards = category.totalCards > 0;
+    final hasAnyPlayableGames = category.topics.any(
+      (t) => t.cards.length >= CategoryDetailScreen.minCardsForGames,
+    );
+    final hasAnyLessons = lessonsCount > 0;
     final totalUnits = category.topics.length + lessonsCount;
     final doneUnits = reviewedTopicsCount + completedLessonsCount;
     final progress =
@@ -667,7 +725,7 @@ class _CategoryCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [pastelStart, pastelEnd],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(isCollapsed ? 18 : 22),
         border: Border.all(
           color: accent.withValues(alpha: 0.34),
           width: 1.4,
@@ -675,14 +733,14 @@ class _CategoryCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: accent.withValues(alpha: 0.12),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: isCollapsed ? 10 : 16,
+            offset: Offset(0, isCollapsed ? 4 : 6),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(isCollapsed ? 18 : 22),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -702,8 +760,9 @@ class _CategoryCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(isCollapsed ? 12 : 16),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -711,75 +770,164 @@ class _CategoryCard extends StatelessWidget {
                         SubjectSpriteIcon(
                           iconKey: category.icon,
                           colorHex: category.colorHex,
-                          size: 48,
+                          size: isCollapsed ? 42 : 48,
                         ),
-                        const Spacer(),
-                        if (vaultCardsCount > 0) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                        const SizedBox(width: 12),
+                        if (isCollapsed)
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  category.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Wrap(
+                                  spacing: 5,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    _SubjectStatusIconDot(
+                                      icon: Icons.style_rounded,
+                                      active: hasAnyCards,
+                                      activeColor: const Color(0xFF0284C7),
+                                      tooltip: hasAnyCards
+                                          ? '${category.totalCards} tarjetas'
+                                          : 'Sin tarjetas',
+                                    ),
+                                    _SubjectStatusIconDot(
+                                      icon: Icons.sports_esports_rounded,
+                                      active: hasAnyPlayableGames,
+                                      activeColor: const Color(0xFFE11D48),
+                                      tooltip: hasAnyPlayableGames
+                                          ? 'Juegos disponibles'
+                                          : 'Faltan tarjetas para jugar',
+                                    ),
+                                    _SubjectStatusIconDot(
+                                      icon: Icons.school_rounded,
+                                      active: hasAnyLessons,
+                                      activeColor: const Color(0xFF4F46E5),
+                                      tooltip: hasAnyLessons
+                                          ? '$lessonsCount clases del Profesor Memo'
+                                          : 'Sin clases del Profesor Memo',
+                                    ),
+                                    if (vaultCardsCount > 0)
+                                      _SubjectStatusIconDot(
+                                        icon: Icons.inventory_2_rounded,
+                                        active: true,
+                                        activeColor: const Color(0xFFD97706),
+                                        tooltip: 'Baúl ($vaultCardsCount)',
+                                      ),
+                                    Text(
+                                      '${category.topics.length} temas',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: accent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: const Color(0xFFF59E0B),
+                          )
+                        else ...[
+                          const Spacer(),
+                          if (vaultCardsCount > 0) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFEF3C7),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: const Color(0xFFF59E0B),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.inventory_2_rounded,
+                                    size: 12.5,
+                                    color: Color(0xFFB45309),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Baúl $vaultCardsCount',
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF78350F),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.inventory_2_rounded,
-                                  size: 12.5,
-                                  color: Color(0xFFB45309),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Baúl $vaultCardsCount',
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF78350F),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                        ] else if (allReviewed) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.verified_rounded,
-                                  size: 13,
-                                  color: AppTheme.accentMint,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Repasada',
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
+                            const SizedBox(width: 4),
+                          ] else if (allReviewed) ...[
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.verified_rounded,
+                                    size: 13,
                                     color: AppTheme.accentMint,
                                   ),
-                                ),
-                              ],
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Repasada',
+                                    style: TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.accentMint,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                        ],
+                        IconButton(
+                          tooltip: isCollapsed
+                              ? 'Desplegar asignatura'
+                              : 'Contraer asignatura',
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 30,
+                            minHeight: 30,
+                          ),
+                          onPressed: onToggleCollapse,
+                          icon: AnimatedRotation(
+                            turns: isCollapsed ? 0.0 : 0.5,
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 20,
+                              color: accent.withValues(alpha: 0.85),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                        ],
+                        ),
                         Icon(
                           Icons.arrow_forward_ios_rounded,
                           size: 14,
@@ -787,66 +935,81 @@ class _CategoryCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      category.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: Text(
-                        category.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: AppTheme.textPrimary.withValues(alpha: 0.72),
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        _MiniBadge(
-                          icon: Icons.style_outlined,
-                          label: '${category.totalCards} tarjetas',
-                          color: accent,
-                        ),
-                        _MiniBadge(
-                          icon: Icons.sports_esports_outlined,
-                          label:
-                              '$playedGamesTopicsCount/${category.topics.length} juegos',
-                          color: playedGamesTopicsCount > 0
-                              ? AppTheme.accentMint
-                              : AppTheme.textPrimary.withValues(alpha: 0.62),
-                        ),
-                        if (lessonsCount > 0)
-                          _MiniBadge(
-                            icon: Icons.school_outlined,
-                            label: '$completedLessonsCount/$lessonsCount clases',
-                            color: completedLessonsCount > 0
-                                ? const Color(0xFF7C3AED)
-                                : AppTheme.textPrimary.withValues(alpha: 0.62),
+                    AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 220),
+                      crossFadeState: isCollapsed
+                          ? CrossFadeState.showFirst
+                          : CrossFadeState.showSecond,
+                      firstChild: const SizedBox.shrink(),
+                      secondChild: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 12),
+                          Text(
+                            category.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.textPrimary,
+                            ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.72),
-                        color: allReviewed ? AppTheme.accentMint : accent,
+                          const SizedBox(height: 4),
+                          Text(
+                            category.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color:
+                                  AppTheme.textPrimary.withValues(alpha: 0.72),
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              _MiniBadge(
+                                icon: Icons.style_outlined,
+                                label: '${category.totalCards} tarjetas',
+                                color: accent,
+                              ),
+                              _MiniBadge(
+                                icon: Icons.sports_esports_outlined,
+                                label:
+                                    '$playedGamesTopicsCount/${category.topics.length} juegos',
+                                color: playedGamesTopicsCount > 0
+                                    ? AppTheme.accentMint
+                                    : AppTheme.textPrimary
+                                        .withValues(alpha: 0.62),
+                              ),
+                              if (lessonsCount > 0)
+                                _MiniBadge(
+                                  icon: Icons.school_outlined,
+                                  label:
+                                      '$completedLessonsCount/$lessonsCount clases',
+                                  color: completedLessonsCount > 0
+                                      ? const Color(0xFF7C3AED)
+                                      : AppTheme.textPrimary
+                                          .withValues(alpha: 0.62),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: progress,
+                              minHeight: 6,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.72),
+                              color: allReviewed ? AppTheme.accentMint : accent,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -855,6 +1018,44 @@ class _CategoryCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Icono compacto mostrado en la vista contraída de una asignatura para señalar
+/// qué categorías (*Tarjetas*, *Juegos*, *Profesor Memo*, *Baúl*) están activas.
+class _SubjectStatusIconDot extends StatelessWidget {
+  const _SubjectStatusIconDot({
+    required this.icon,
+    required this.active,
+    required this.activeColor,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final bool active;
+  final Color activeColor;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? activeColor : AppTheme.textMuted.withValues(alpha: 0.45);
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        width: 24,
+        height: 22,
+        decoration: BoxDecoration(
+          color: active
+              ? Colors.white.withValues(alpha: 0.85)
+              : Colors.white.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(
+            color: active ? color.withValues(alpha: 0.45) : AppTheme.border,
+          ),
+        ),
+        child: Icon(icon, size: 13, color: color),
       ),
     );
   }

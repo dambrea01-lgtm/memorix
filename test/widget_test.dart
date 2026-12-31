@@ -310,6 +310,23 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(NavigationBar), findsOneWidget);
 
+        // Probar Contraer todo / Desplegar todo en la pantalla principal de Asignaturas.
+        await tester.scrollUntilVisible(
+          find.text('Contraer todo'),
+          240,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Contraer todo'));
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.text('Contraer todo'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.text('Desplegar todo'), findsOneWidget);
+
+        await tester.tap(find.text('Desplegar todo'));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Contraer todo'), findsOneWidget);
+
         // Entrar en la asignatura Tutorial -> menú inferior visible.
         await tester.scrollUntilVisible(
           find.text('Tutorial de Bienvenida'),
